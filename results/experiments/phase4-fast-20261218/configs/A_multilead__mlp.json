@@ -1,0 +1,464 @@
+{
+  "experiment_id": "phase4-fast-20261218",
+  "status": "complete",
+  "model_id": "A_multilead__mlp__v1",
+  "pathway": "A_multilead",
+  "model_family": "mlp",
+  "algorithm": "mlp",
+  "sampler": "passthrough",
+  "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__mlp__v1.joblib",
+  "artifact_sha256": "dda6b60cb51b11cd826b477ca2b71f338beebe76d045e8cf56e39ba3a759d5db",
+  "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__mlp__v1.metadata.json",
+  "metadata_sha256": "fd73c8a5e408f08e9d080feff4721954a113354559759ef1992ab08ae70cb301",
+  "prediction_path": "results/experiments/phase4-fast-20261218/predictions/A_multilead__mlp__v1__validation.parquet",
+  "threshold_curve_path": "results/experiments/phase4-fast-20261218/threshold_curves/A_multilead__mlp__v1.json",
+  "baseline": {
+    "cv_metrics": {
+      "threshold": 0.5,
+      "n": 15901,
+      "positives": 3306,
+      "negatives": 12595,
+      "tp": 2501,
+      "tn": 11934,
+      "fp": 661,
+      "fn": 805,
+      "accuracy": 0.9078045405949311,
+      "balanced_accuracy": 0.8520110919864445,
+      "precision": 0.790955091714105,
+      "recall": 0.7565033272837266,
+      "sensitivity": 0.7565033272837266,
+      "specificity": 0.9475188566891624,
+      "f1": 0.7733457019171305,
+      "roc_auc": 0.9389352235772798,
+      "average_precision": 0.8458254842313567,
+      "pr_auc": 0.8458081055736311,
+      "npv": 0.9368082267053929,
+      "false_positive_rate": 0.052481143310837634,
+      "false_negative_rate": 0.24349667271627345,
+      "mcc": 0.7157943285951991,
+      "brier": 0.08103633993710155,
+      "predicted_positive_rate": 0.1988554178982454
+    },
+    "validation_metrics": {
+      "threshold": 0.5,
+      "n": 2009,
+      "positives": 412,
+      "negatives": 1597,
+      "tp": 294,
+      "tn": 1505,
+      "fp": 92,
+      "fn": 118,
+      "accuracy": 0.8954703832752613,
+      "balanced_accuracy": 0.8279921089907655,
+      "precision": 0.7616580310880829,
+      "recall": 0.7135922330097088,
+      "sensitivity": 0.7135922330097088,
+      "specificity": 0.9423919849718222,
+      "f1": 0.7368421052631579,
+      "roc_auc": 0.9208148166161065,
+      "average_precision": 0.8153546492198268,
+      "pr_auc": 0.8151205321897693,
+      "npv": 0.9272951324707333,
+      "false_positive_rate": 0.057608015028177834,
+      "false_negative_rate": 0.28640776699029125,
+      "mcc": 0.672266615430985,
+      "brier": 0.0911341962745666,
+      "predicted_positive_rate": 0.19213539074166253
+    },
+    "convergence_warnings": []
+  },
+  "search": {
+    "method": "RandomizedSearchCV",
+    "scoring": "roc_auc",
+    "n_iter": 3,
+    "cv": "GroupKFold(3) on official cv_fold",
+    "search_space": {
+      "sample": [
+        "passthrough",
+        "oversample"
+      ],
+      "model__hidden_layer_sizes": [
+        [
+          32
+        ],
+        [
+          64,
+          32
+        ]
+      ],
+      "model__activation": [
+        "relu",
+        "tanh"
+      ],
+      "model__alpha": [
+        0.0001,
+        0.01
+      ],
+      "model__learning_rate_init": [
+        0.001
+      ],
+      "model__batch_size": [
+        256
+      ],
+      "model__max_iter": [
+        400
+      ]
+    },
+    "trials": [
+      {
+        "index": 0,
+        "params": {
+          "sample": "passthrough",
+          "model__max_iter": 400,
+          "model__learning_rate_init": 0.001,
+          "model__hidden_layer_sizes": [
+            32
+          ],
+          "model__batch_size": 256,
+          "model__alpha": 0.0001,
+          "model__activation": "relu"
+        },
+        "mean_test_roc_auc": 0.9264127536180382
+      },
+      {
+        "index": 1,
+        "params": {
+          "sample": "oversample",
+          "model__max_iter": 400,
+          "model__learning_rate_init": 0.001,
+          "model__hidden_layer_sizes": [
+            32
+          ],
+          "model__batch_size": 256,
+          "model__alpha": 0.0001,
+          "model__activation": "relu"
+        },
+        "mean_test_roc_auc": -1.0
+      },
+      {
+        "index": 2,
+        "params": {
+          "sample": "oversample",
+          "model__max_iter": 400,
+          "model__learning_rate_init": 0.001,
+          "model__hidden_layer_sizes": [
+            32
+          ],
+          "model__batch_size": 256,
+          "model__alpha": 0.01,
+          "model__activation": "relu"
+        },
+        "mean_test_roc_auc": -1.0
+      }
+    ],
+    "failed_configurations": [
+      {
+        "index": 1,
+        "params": {
+          "sample": "oversample",
+          "model__max_iter": 400,
+          "model__learning_rate_init": 0.001,
+          "model__hidden_layer_sizes": [
+            32
+          ],
+          "model__batch_size": 256,
+          "model__alpha": 0.0001,
+          "model__activation": "relu"
+        },
+        "mean_test_roc_auc": -1.0
+      },
+      {
+        "index": 2,
+        "params": {
+          "sample": "oversample",
+          "model__max_iter": 400,
+          "model__learning_rate_init": 0.001,
+          "model__hidden_layer_sizes": [
+            32
+          ],
+          "model__batch_size": 256,
+          "model__alpha": 0.01,
+          "model__activation": "relu"
+        },
+        "mean_test_roc_auc": -1.0
+      }
+    ],
+    "best_params": {
+      "sample": "passthrough",
+      "model__max_iter": 400,
+      "model__learning_rate_init": 0.001,
+      "model__hidden_layer_sizes": [
+        32
+      ],
+      "model__batch_size": 256,
+      "model__alpha": 0.0001,
+      "model__activation": "relu"
+    },
+    "best_cv_roc_auc": 0.9264127536180382,
+    "duration_seconds": 21.63288920800551,
+    "convergence_warnings": [
+      "FitFailedWarning: \n6 fits failed out of a total of 9.\nThe score on these train-test partitions for these parameters will be set to -1.0.\nIf these failures are not expected, you can try to debug them by setting error_score='raise'.\n\nBelow are more details about the failures:\n--------------------------------------------------------------------------------\n6 fits failed with the following error:\nTraceback (most recent call last):\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/sklearn/model_selection/_validation.py\", line 855, in _fit_and_score\n    estimator.fit(X_train, y_train, **fit_params)\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/sklearn/base.py\", line 1403, in wrapper\n    return fit_method(estimator, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/imblearn/pipeline.py\", line 514, in fit\n    Xt, yt = self._fit(X, y, routed_params, raw_params=params)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/imblearn/pipeline.py\", line 396, in _fit\n    self._validate_steps()\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/imblearn/pipeline.py\", line 270, in _validate_steps\n    raise TypeError(\nTypeError: All intermediate steps of the chain should be estimators that implement fit and transform or fit_resample (but not both) or be a string 'passthrough' 'oversample' (type <class 'str'>) doesn't)\n"
+    ]
+  },
+  "cv_metrics": {
+    "threshold": 0.14801887860504975,
+    "n": 15901,
+    "positives": 3306,
+    "negatives": 12595,
+    "tp": 2864,
+    "tn": 10676,
+    "fp": 1919,
+    "fn": 442,
+    "accuracy": 0.8515187724042513,
+    "balanced_accuracy": 0.8569708209141078,
+    "precision": 0.5987873719422956,
+    "recall": 0.8663036902601331,
+    "sensitivity": 0.8663036902601331,
+    "specificity": 0.8476379515680825,
+    "f1": 0.7081221411793794,
+    "roc_auc": 0.9236406456724418,
+    "average_precision": 0.8042499671893542,
+    "pr_auc": 0.8192887037795679,
+    "npv": 0.9602446483180428,
+    "false_positive_rate": 0.15236204843191742,
+    "false_negative_rate": 0.1336963097398669,
+    "mcc": 0.6317564707853892,
+    "brier": 0.0759076789445946,
+    "predicted_positive_rate": 0.3007986919061694
+  },
+  "cv_oof_metrics_raw": {
+    "threshold": 0.14801887860504975,
+    "n": 15901,
+    "positives": 3306,
+    "negatives": 12595,
+    "tp": 2604,
+    "tn": 11535,
+    "fp": 1060,
+    "fn": 702,
+    "accuracy": 0.8891893591598012,
+    "balanced_accuracy": 0.8517492105371229,
+    "precision": 0.7106986899563319,
+    "recall": 0.7876588021778584,
+    "sensitivity": 0.7876588021778584,
+    "specificity": 0.9158396188963874,
+    "f1": 0.7472022955523673,
+    "roc_auc": 0.926342351065958,
+    "average_precision": 0.8153785439479146,
+    "pr_auc": 0.8159069878509213,
+    "npv": 0.9426329982838931,
+    "false_positive_rate": 0.08416038110361254,
+    "false_negative_rate": 0.21234119782214156,
+    "mcc": 0.6779511863805312,
+    "brier": 0.09243585898974556,
+    "predicted_positive_rate": 0.23042575938620213
+  },
+  "calibration": {
+    "method": {
+      "method": "platt_logit",
+      "a": 0.22208093995295222,
+      "b": -0.5097731166919026
+    },
+    "oof_raw": {
+      "brier": 0.09243585898974556,
+      "ece": 0.08566805383571377,
+      "intercept": -0.5097731166919026,
+      "slope": 0.22208093995295222,
+      "reliability": {
+        "bin_center": [
+          0.0025142146021331366,
+          0.14196699183764588,
+          0.24711726118316624,
+          0.3477260029096349,
+          0.4466118532008201,
+          0.553194198931616,
+          0.6514276418980315,
+          0.7480550957201131,
+          0.855815435412541,
+          0.9930029355219006
+        ],
+        "observed": [
+          0.05490972050457581,
+          0.3089005235602094,
+          0.38345864661654133,
+          0.4215686274509804,
+          0.3488372093023256,
+          0.3673469387755102,
+          0.4777777777777778,
+          0.5520833333333334,
+          0.4906832298136646,
+          0.7978685612788632
+        ],
+        "count": [
+          12129,
+          191,
+          133,
+          102,
+          86,
+          98,
+          90,
+          96,
+          161,
+          2815
+        ]
+      }
+    },
+    "oof_calibrated": {
+      "brier": 0.0759076789445946,
+      "ece": 0.010652607586739676,
+      "intercept": -3.752951948597346e-05,
+      "slope": 0.9999724668594498,
+      "reliability": {
+        "bin_center": [
+          0.035163180816234076,
+          0.14343896177926183,
+          0.24661886655376272,
+          0.34874219896896985,
+          0.44926335551514707,
+          0.548003997405431,
+          0.6488516185325878,
+          0.7504960794299578,
+          0.8516728762356343,
+          0.9264750316188065
+        ],
+        "observed": [
+          0.03134342752435143,
+          0.16575449569976544,
+          0.2857142857142857,
+          0.3714902807775378,
+          0.5087209302325582,
+          0.5144508670520231,
+          0.6347305389221557,
+          0.7368421052631579,
+          0.8175519630484989,
+          0.9194729136163983
+        ],
+        "count": [
+          10369,
+          1279,
+          644,
+          463,
+          344,
+          346,
+          334,
+          323,
+          433,
+          1366
+        ]
+      }
+    },
+    "validation_calibrated": {
+      "brier": 0.08169227710250793,
+      "ece": 0.017256096373970038,
+      "intercept": -0.024948664802493626,
+      "slope": 0.9739891483264015,
+      "reliability": {
+        "bin_center": [
+          0.03569802391217672,
+          0.14357648748731056,
+          0.24630009382632936,
+          0.3481987189272239,
+          0.4481129691044584,
+          0.5544286128562688,
+          0.6470289135219213,
+          0.7538912638012519,
+          0.8477274077849102,
+          0.926497832373366
+        ],
+        "observed": [
+          0.03804347826086957,
+          0.16770186335403728,
+          0.27884615384615385,
+          0.26229508196721313,
+          0.43333333333333335,
+          0.4634146341463415,
+          0.7,
+          0.6744186046511628,
+          0.7796610169491526,
+          0.9577464788732394
+        ],
+        "count": [
+          1288,
+          161,
+          104,
+          61,
+          60,
+          41,
+          50,
+          43,
+          59,
+          142
+        ]
+      }
+    },
+    "problems": [],
+    "convergence_warnings": []
+  },
+  "threshold_selection": {
+    "threshold": 0.14801887860504975,
+    "recall_target_met": true,
+    "n_candidates": 1006,
+    "rule": "max specificity subject to recall >= target, specificity >= 0.10 and positive rate <= 0.90",
+    "validation_metrics_at_threshold": {
+      "threshold": 0.14801887860504975,
+      "n": 2009,
+      "positives": 412,
+      "negatives": 1597,
+      "tp": 351,
+      "tn": 1320,
+      "fp": 277,
+      "fn": 61,
+      "accuracy": 0.8317570930811349,
+      "balanced_accuracy": 0.8392457642059443,
+      "precision": 0.5589171974522293,
+      "recall": 0.8519417475728155,
+      "sensitivity": 0.8519417475728155,
+      "specificity": 0.8265497808390733,
+      "f1": 0.675,
+      "roc_auc": 0.9094524928415537,
+      "average_precision": 0.7910901740648774,
+      "pr_auc": 0.7990552496606944,
+      "npv": 0.9558291093410572,
+      "false_positive_rate": 0.17345021916092673,
+      "false_negative_rate": 0.14805825242718446,
+      "mcc": 0.5909746258855383,
+      "brier": 0.08169227710250793,
+      "predicted_positive_rate": 0.3125933300149328,
+      "recall_target_met": true
+    }
+  },
+  "validation_metrics": {
+    "threshold": 0.14801887860504975,
+    "n": 2009,
+    "positives": 412,
+    "negatives": 1597,
+    "tp": 351,
+    "tn": 1320,
+    "fp": 277,
+    "fn": 61,
+    "accuracy": 0.8317570930811349,
+    "balanced_accuracy": 0.8392457642059443,
+    "precision": 0.5589171974522293,
+    "recall": 0.8519417475728155,
+    "sensitivity": 0.8519417475728155,
+    "specificity": 0.8265497808390733,
+    "f1": 0.675,
+    "roc_auc": 0.9094524928415537,
+    "average_precision": 0.7910901740648774,
+    "pr_auc": 0.7990552496606944,
+    "npv": 0.9558291093410572,
+    "false_positive_rate": 0.17345021916092673,
+    "false_negative_rate": 0.14805825242718446,
+    "mcc": 0.5909746258855383,
+    "brier": 0.08169227710250793,
+    "predicted_positive_rate": 0.3125933300149328,
+    "recall_target_met": true
+  },
+  "benchmark": {
+    "records": 2009,
+    "repeats": 3,
+    "batch_total_ms_median": 12.423749984009191,
+    "per_record_ms_median": 0.0061840467814879,
+    "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+  },
+  "training_seconds": 52.8217557920143
+}

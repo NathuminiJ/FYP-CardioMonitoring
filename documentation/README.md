@@ -10,7 +10,7 @@ All documents distinguish what is **implemented and verified** in each phase fro
 |---|---|
 | [System architecture](architecture/system-architecture.md) | Components, deployment view, mapping to the five research objectives, implemented vs planned |
 | [Requirements traceability matrix](requirements/requirements-traceability-matrix.md) | Requirements traced to objectives, design, implementation, tests and evidence |
-| [Technical decision records](architecture/technical-decision-records.md) | TDR-001 to TDR-023: the context, decision and consequences of each significant choice, with alternatives where relevant |
+| [Technical decision records](architecture/technical-decision-records.md) | TDR-001 to TDR-050: the context, decision and consequences of each significant choice, with alternatives where relevant |
 | [Data flow](architecture/data-flow.md) | Operational flows F0–F6 (health check implemented; telemetry, inference, alerting, connectivity and patient reports planned) and research flows R1–R3 (PTB-XL acquisition implemented; modelling planned), with Mermaid diagrams |
 | [API and data contracts](architecture/api-data-contracts.md) | REST envelope, identifiers, units, timestamps, validation, missing data, provenance; ECG waveform kept separate from vital signs |
 | [Research limitations](requirements/research-limitations.md) | Scientific, clinical, data, hardware and engineering limitations, with mitigations |
@@ -29,6 +29,15 @@ All documents distinguish what is **implemented and verified** in each phase fro
 | [Phase 2–3 testing report](testing/phase2-phase3-testing-report.md) | Actual test/coverage results, artifact verification, acceptance gate and Phase 4 readiness check |
 | [OpenCode handover audit](evidence/opencode-handover-audit.md) | Recovery audit, verified dataset facts and remaining gaps |
 
+## Phase 4 documents
+
+| Document | Contents |
+|---|---|
+| [Machine-learning pipeline](architecture/machine-learning-pipeline.md) | Leakage controls, frozen protocol, reproducible commands, artifact and inference contracts |
+| [Phase 4 research results](../documentation/evidence/phase4-research-results.md) | Generated report from the verified experiment manifest and held-out metrics |
+| [Phase 4 testing report](testing/phase4-testing-report.md) | Actual test, coverage, figure and artifact verification results |
+| [Phase 4 development log](evidence/phase4-development-log.md) | Authorisation, implementation, defects found and fixed, and executed commands |
+
 ## Supporting documents
 
 | Document | Contents |
@@ -38,7 +47,7 @@ All documents distinguish what is **implemented and verified** in each phase fro
 | [Reproducibility plan and controls](architecture/reproducibility.md) | What is controlled (dependency pinning, seeds, dataset version and folds), rebuilding from a clean checkout, non-determinism, the planned experiment manifest |
 | [MQTT infrastructure](../infrastructure/mqtt/README.md) | Broker configuration and the planned authenticated ESP32 set-up |
 | [Development environment report](evidence/phase1/environment_report.md) | Tool versions captured by `scripts/verify_environment.sh` |
-| [Phase 4 readiness config](../config/phase4_readiness.json) | Frozen modelling protocol; `run_training` remains `false` until an explicit decision |
+| [Phase 4 readiness config](../config/phase4_readiness.json) | Frozen modelling protocol, recorded training authorisation and sealed-fold rules |
 | [Phase 4 readiness checker](../scripts/check_phase4_readiness.py) | Read-only acceptance check; never trains a model |
 | [Changelog](../CHANGELOG.md) | Changes per release (0.1.0 = Phase 1; 0.2.0 = verified Phase 2–3) |
 

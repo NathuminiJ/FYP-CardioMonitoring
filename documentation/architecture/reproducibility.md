@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Document status | v1.0, end of Phase 1 (18 December 2026) |
+| Document status | v1.1, Phase 4 protocol implemented (18 December 2026) |
 | Goal | Anyone with this repository, the public PTB-XL 1.0.3 data and a comparable Mac can rebuild the environment, re-acquire and verify the data, re-run the tests and (from Phase 2) regenerate every reported result. |
 | Related | [TDR-002](technical-decision-records.md#tdr-002-python-311-virtual-environment-with-a-pinned-lock-file), [TDR-011](technical-decision-records.md#tdr-011-ptb-xl-103-at-100-hz-with-the-recommended-folds), [data flow R1–R2](data-flow.md), [research limitations](../requirements/research-limitations.md) |
 
@@ -20,8 +20,8 @@
 | Acquisition history | Append-only provenance runs (3 so far) with tool version, Python, platform, start and finish times, files selected, downloaded, already verified and failed, and bytes | IMPLEMENTED | `ptbxl_provenance.json` |
 | Data split | Authors' `strat_fold`: folds 1–8 train, 9 validation, 10 test. 0 patients span folds (verified). | IMPLEMENTED (verified); used from Phase 2 | verification report |
 | Randomness | `GLOBAL_RANDOM_SEED = 42` (`.env.example`). Already used by the environment smoke test (`scripts/verify_python_env.py`, `SEED = 42`). | PARTLY IMPLEMENTED | see §3 |
-| Experiment records | One manifest per experiment run (§4) | PLANNED (Phase 2) | `results/experiments/` |
-| Results | Metrics and figures are generated only by code from manifests. No hand-edited or placeholder numbers. `results/` is currently empty because no experiments have been run. | Policy IMPLEMENTED | `results/` |
+| Experiment records | One checksummed manifest per frozen experiment, with model artifact checksums (§4) | IMPLEMENTED | `results/experiments/<id>/experiment_manifest.json` |
+| Results | Metrics, figures and the research report are generated only by code from the frozen manifest and artifacts. No hand-edited or placeholder performance numbers. | Policy IMPLEMENTED | `results/metrics/phase4/`, `results/figures/phase4/` |
 
 ## 2. Rebuilding from a clean checkout
 
@@ -56,22 +56,26 @@ The commands above were run in Phase 1. Their outcomes, such as an idempotent re
 | Floating point and BLAS | Results can differ in the last digits between machines and BLAS builds. The manifest records the platform and library versions, and results are compared with tolerances, not exact equality. |
 | Timing measurements (inference and explanation latency) | Not deterministic by nature. Reported as median and IQR over repeated runs, with the hardware recorded and warm-up runs excluded. |
 
-## 4. Planned experiment manifest (Phase 2)
+## 4. Frozen experiment manifest (Phase 4)
 
-Every experiment run will write `results/experiments/<experiment_id>/manifest.json`, containing:
+The freeze stage writes `results/experiments/<experiment_id>/experiment_manifest.json` and a separate SHA-256 checksum. It contains:
 
-* `experiment_id`, start and end time (UTC), and the git commit hash with a dirty-tree flag
-* SHA-256 of `requirements-lock.txt`, and the Python, OS and architecture
-* the dataset name, version, `sha256sums_digest`, scope and the record IDs per split
-* `GLOBAL_RANDOM_SEED` and every other seed used
-* the complete configuration (preprocessing, features, model hyperparameter search space, CV scheme, threshold-selection rule)
-* output paths for metrics (`results/metrics/`), figures (`results/figures/`) and models (git-ignored binaries with their SHA-256 recorded)
+* `experiment_id`, freeze time (UTC), git commit hash and dirty-tree flag, installed package versions;
+* the authorisation record, readiness-gate evidence, execution profile and complete frozen protocol;
+* dataset version, processed version, split manifest checksum and fold definitions;
+* SHA-256 and feature count of both frozen feature schemas;
+* the selection and threshold rules, preferred models and an explicit `selected_before_fold_10_access` flag;
+* every trained model's artifact path, artifact SHA-256, metadata hash, hyperparameters, threshold, calibration and sampler;
+* checksummed deployment aliases for the selected clinical and wearable models.
+
+`evaluate` refuses to run unless the manifest checksum and every artifact checksum verify. Canonical outputs are copied to `results/metrics/phase4/` with an experiment-ID marker that prevents one experiment from overwriting another.
 
 Rules:
 
-1. A result appears in the dissertation only if a manifest exists for it.
-2. The test fold (fold 10) is evaluated **once per final model family**, after model selection on folds 1–9. Its use is logged in the manifest.
-3. Failed or negative experiments are kept and reported, not deleted.
+1. A performance figure appears in the dissertation only if a frozen manifest and checksum exist for it.
+2. Fold 10 is evaluated only after freeze, once per configured model, and its predictions are written beside the metrics.
+3. Failed, bounded and negative experiments are kept and reported, not deleted.
+4. Model binaries and experiment artifacts are git-ignored; their checksums in the manifest are the reproducibility record.
 
 ## 5. Known reproducibility limits
 

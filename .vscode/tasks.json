@@ -47,6 +47,15 @@
     { "label": "PTB-XL: method-validation experiments", "type": "shell", "command": "scripts/process_ptbxl.sh experiments", "problemMatcher": [] },
     { "label": "PTB-XL: research summary", "type": "shell", "command": "scripts/process_ptbxl.sh summary", "problemMatcher": [] },
     { "label": "PTB-XL: processing status", "type": "shell", "command": "scripts/process_ptbxl.sh status", "problemMatcher": [], "presentation": { "reveal": "always" } },
-    { "label": "Test: PTB-XL real-data checks", "type": "shell", "command": ".venv/bin/python -m pytest -m dataset -q", "group": "test", "problemMatcher": [] }
+    { "label": "Test: PTB-XL real-data checks", "type": "shell", "command": ".venv/bin/python -m pytest -m dataset -q", "group": "test", "problemMatcher": [] },
+
+    { "label": "Phase 4: readiness gate", "type": "shell", "command": ".venv/bin/python scripts/check_phase4_readiness.py", "problemMatcher": [] },
+    { "label": "Phase 4: fast training (resumable)", "type": "shell", "command": ".venv/bin/python scripts/run_phase4.py train --profile fast --experiment-id phase4-fast-20261218", "problemMatcher": [] },
+    { "label": "Phase 4: extended training (resumable)", "type": "shell", "command": ".venv/bin/python scripts/run_phase4.py train --profile extended --experiment-id phase4-extended", "problemMatcher": [] },
+    { "label": "Phase 4: freeze experiment", "type": "shell", "command": ".venv/bin/python scripts/run_phase4.py freeze --experiment-id phase4-fast-20261218", "problemMatcher": [] },
+    { "label": "Phase 4: frozen held-out evaluation", "type": "shell", "command": ".venv/bin/python scripts/run_phase4.py evaluate --experiment-id phase4-fast-20261218", "problemMatcher": [] },
+    { "label": "Phase 4: explainability readiness", "type": "shell", "command": ".venv/bin/python scripts/run_phase4.py explainability --experiment-id phase4-fast-20261218", "problemMatcher": [] },
+    { "label": "Phase 4: generate figures", "type": "shell", "command": ".venv/bin/python scripts/generate_phase4_figures.py --experiment-id phase4-fast-20261218", "problemMatcher": [] },
+    { "label": "Phase 4: generate research report", "type": "shell", "command": ".venv/bin/python scripts/generate_phase4_report.py --experiment-id phase4-fast-20261218", "problemMatcher": [] }
   ]
 }

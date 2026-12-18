@@ -511,3 +511,45 @@ Phase numbers follow the Phase 2–3 brief: Phases 2–3 are the dataset, prepro
   * Age and sex are stored as covariates, never as features.
 * **Consequences.** (+) No implausible age remains; confounding by age and sex can be analysed in Phase 4 (L-36). (−) Ages above 89 are collapsed to 90.
 * **Evidence.** [dataset-selection-and-justification.md §9](../requirements/dataset-selection-and-justification.md#9-demographics-and-cleaning-rules-tdr-044), `test_labels_and_splits.py`.
+
+## TDR-045: Frozen authorisation gate before any model training
+
+* **Context.** Phase 4 training is irreversible in the scientific sense: once fold 10 is opened, threshold and model selection cannot honestly be changed. The readiness gate had to pass and the configuration change had to be explicit and recorded.
+* **Decision.** `config/phase4_readiness.json` records `status: TRAINING_AUTHORISED`, `run_training: true`, `authorised_at: 2026-12-18T18:03:13+0530` and the authorisation scope. `scripts/run_phase4.py` refuses to train unless these fields are present. The read-only gate was rerun after authorisation and its output saved in `documentation/evidence/phase2-phase3/training_authorisation_gate.txt`.
+* **Consequences.** (+) Training cannot begin accidentally or without an auditable gate result. (−) Any subsequent protocol change needs a new authorisation record and a new experiment ID.
+* **Evidence.** `config/phase4_readiness.json`, `documentation/evidence/phase2-phase3/training_authorisation_gate.txt`, 7 tests in `tests/test_phase4_readiness.py`.
+
+## TDR-046: Patient-grouped folds and training-only preprocessing inside the estimator
+
+* **Context.** Multiple recordings per patient, missing values and class imbalance can leak information if preprocessing or resampling sees validation/test rows.
+* **Decision.** The loader exposes train and validation by default and asserts patient separation. Median imputation with missingness indicators, conditional scaling, samplers and imbalance weights are inside each pipeline fitted by `GridSearchCV`/`RandomizedSearchCV` on the current grouped training fold. The fitted pipeline itself is the deployment artifact.
+* **Consequences.** (+) Validation and test rows are transformed, never used to fit a transformation. (−) Each search candidate repeats preprocessing, increasing training time.
+* **Evidence.** `ml_engine/models/data.py`, `ml_engine/models/pipelines.py`, `tests/ml_engine/test_phase4_models.py`.
+
+## TDR-047: Bounded searches, restricted SMOTE and no random MLP early stopping
+
+* **Context.** Exhaustive tuning is infeasible, interpolating clinical ECG features can be physiologically implausible, and scikit-learn MLP `early_stopping=True` splits records randomly and can separate recordings from one patient.
+* **Decision.** Two bounded profiles (`fast` for demonstration, `extended` for the following research week) are frozen in `config/`. SMOTE is available only to the linear reference model. RF, XGBoost and MLP compare passthrough, class weighting and random oversampling of real records. MLP early stopping is disabled and convergence is recorded without a validation split.
+* **Consequences.** (+) Honest, reproducible and bounded optimisation. (−) Results are not a claim of globally optimal hyperparameters; MLPs may train longer.
+* **Evidence.** `config/phase4_fast.json`, `config/phase4_extended.json`, `ml_engine/models/pipelines.py`, `tests/test_phase4_readiness.py`.
+
+## TDR-048: Fold-9 threshold rule and sealed fold 10
+
+* **Context.** Choosing a threshold or model after seeing fold-10 results would convert the held-out set into a validation set.
+* **Decision.** Thresholds are selected on fold 9 only. Candidates must have recall ≥ 0.85, specificity ≥ 0.10 and predicted-positive rate ≤ 0.90; among eligible candidates the rule maximises ROC-AUC, then specificity, average precision, F1, speed and interpretability rank. The manifest and artifact checksums are frozen before `evaluate` can load fold 10. A strict-scoring fallback is recorded if no candidate meets all targets, and shortfalls are reported rather than hidden.
+* **Consequences.** (+) The final numbers remain an honest held-out estimate. (−) If the target is unmet, the project must report that instead of retuning on test data.
+* **Evidence.** `ml_engine/evaluation/thresholds.py`, `scripts/run_phase4.py` (`freeze`, `evaluate`, `verify_manifest`), `config/phase4_readiness.json`.
+
+## TDR-049: Training-fold out-of-fold Platt calibration and patient-clustered uncertainty
+
+* **Context.** Validation/test labels must not influence calibration, and repeated recordings from one patient violate an independent-record bootstrap assumption.
+* **Decision.** Platt scaling is fitted on out-of-fold training predictions; validation and test probabilities are only transformed. Reliability diagrams use 10 bins. Confidence intervals resample whole patients with 200 (fast) or 1,000 (extended) repetitions; paired model comparisons resample the same patient IDs. Single-class resamples report an undefined interval rather than a fabricated value.
+* **Consequences.** (+) Calibration and uncertainty respect the patient unit. (−) Some subgroup cells have undefined uncertainty and are labelled as such.
+* **Evidence.** `ml_engine/evaluation/calibration.py`, `ml_engine/evaluation/bootstrap.py`, `tests/ml_engine/test_phase4_models.py`.
+
+## TDR-050: Checksummed inference artifact and Phase 5 explainability readiness
+
+* **Context.** A model that silently changes, receives an unexpected schema, or computes its own preprocessing statistics is unsafe for research reuse and invalidates reported metrics.
+* **Decision.** Frozen artifacts store the fitted pipeline, exact feature order, threshold, calibration and metadata, with a SHA-256 checked on load. `Phase4InferenceService` returns structured errors and timing, and rejects forbidden columns. SHAP background records are sampled from training data only; LIME uses the frozen prediction function. No explanation result is reported before Phase 5 executes it.
+* **Consequences.** (+) Inference reproduces the evaluated pipeline; explanation inputs cannot leak validation/test rows into the background. (−) Artifact binaries are excluded from Git and must be regenerated from the documented command.
+* **Evidence.** `ml_engine/models/artifact.py`, `ml_engine/inference/phase4.py`, `ml_engine/explainability/readiness.py`.

@@ -19,10 +19,12 @@ def config() -> dict:
         return json.load(handle)
 
 
-def test_config_is_readiness_only(config):
-    assert config["run_training"] is False
-    assert config["status"] == "READINESS_CHECK_ONLY"
-    assert "no model is trained" in config["rationale"].lower()
+def test_config_records_training_authorisation(config):
+    assert config["run_training"] is True
+    assert config["status"] == "TRAINING_AUTHORISED"
+    assert config["training_authorization"]["gate_result"] == "PASS"
+    assert "authorised" in config["rationale"].lower()
+    assert config["training_authorization"]["authorised_at"].startswith("2026-12-18")
 
 
 def test_protocol_guards_against_leakage(config):
@@ -42,7 +44,8 @@ def test_both_pathways_and_four_model_families_are_declared(config):
     assert set(config["models"]["pathways"]) == {"A_multilead", "B_single_lead"}
     assert set(config["models"]["families"]) == {"logistic_regression", "random_forest", "xgboost", "mlp"}
     assert set(config["models"]["search_spaces"]) == set(config["models"]["families"])
-    assert config["models"]["search_spaces"]["mlp"]["early_stopping_inside_training_folds"] is True
+    assert config["models"]["search_spaces"]["mlp"]["early_stopping_inside_training_folds"] is False
+    assert "random" in config["models"]["search_spaces"]["mlp"]["early_stopping_rationale"].lower()
 
 
 def test_scientific_guardrails_are_explicit(config):

@@ -1,0 +1,30 @@
+{
+  "experiment_id": "phase4-fast-20261218",
+  "profile": {
+    "profile": "fast",
+    "description": "Demonstration-safe configuration: all eight primary models, bounded grouped-CV search, patient-clustered demonstration bootstrap.",
+    "search_iterations": 3,
+    "cv_splits": 3,
+    "bootstrap_repetitions": 200,
+    "calibration_bootstrap_repetitions": 100,
+    "n_jobs": 2,
+    "random_forest_max_estimators": 300,
+    "xgboost_max_estimators": 400,
+    "mlp_max_iter": 400,
+    "include_smote": true,
+    "notes": "This is a bounded search, not exhaustive optimisation. Every model is refit on folds 1-8 for validation and final evaluation.",
+    "name": "fast",
+    "random_seed": 42
+  },
+  "created_at": "2026-12-18T12:47:44Z",
+  "authorization": {
+    "authorised_at": "2026-12-18T18:03:13+0530",
+    "authorised_by": "User Phase 4 task brief (explicit authorisation after readiness verification)",
+    "scope": "Comparative training of LR, RF, XGBoost and MLP on Pathways A and B; validation threshold selection; frozen held-out evaluation",
+    "gate_result": "PASS",
+    "gate_evidence": "documentation/evidence/phase2-phase3/phase4_readiness_check.txt",
+    "constraint": "run_training is now true only for this recorded Phase 4 scope; no fold-10 result may be used for selection"
+  },
+  "git_commit": "09b7a4f1de8e232487e64d5ee0562ee56a10bfa7",
+  "git_dirty": true
+}

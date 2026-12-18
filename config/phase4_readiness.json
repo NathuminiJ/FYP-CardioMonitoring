@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "generated_at": "2026-12-18",
-  "status": "READINESS_CHECK_ONLY",
-  "run_training": false,
-  "rationale": "No model is trained or compared until the Phase 2-3 acceptance gate and the readiness checklist below are verified. run_training is an explicit human decision, not a default. Any training entry point must abort while it is false.",
+  "status": "TRAINING_AUTHORISED",
+  "run_training": true,
+  "rationale": "Phase 2-3 acceptance evidence was verified by scripts/check_phase4_readiness.py, and the user explicitly authorised Phase 4 training in the 2026-12-18 task brief. Model execution is limited to the frozen protocol below and the selected fast/extended execution profile; every transformer remains inside training folds.",
   "data": {
     "processed_version": "v1",
     "subset": "full",
@@ -35,8 +35,18 @@
       "scheme": "GroupKFold over official folds 1-8, grouped by patient",
       "group_column": "cv_fold",
       "patient_column": "patient_id",
-      "training_folds": [1, 2, 3, 4, 5, 6, 7, 8],
-      "hyperparameter_search_scope": "training folds only"
+      "training_folds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "hyperparameter_search_scope": "training folds only",
+      "patient_grouping_rule": "Official cv_fold is the GroupKFold group; a runtime assertion verifies that no patient_id occurs in more than one cv_fold before any fit. patient_id is never a model input."
     },
     "fit_scope": {
       "imputation": "training folds only",
@@ -46,7 +56,11 @@
     },
     "model_selection": {
       "partition": "validation (fold 9)",
-      "allowed_on_validation": ["hyperparameter choice", "decision-threshold choice", "calibration"],
+      "allowed_on_validation": [
+        "hyperparameter choice",
+        "decision-threshold choice",
+        "calibration"
+      ],
       "forbidden": [
         "any use of fold 10 for selection, tuning, threshold choice, feature selection or calibration",
         "fitting any transformer on validation or test rows",
@@ -68,44 +82,114 @@
         "confusion_matrix",
         "inference_latency"
       ],
-      "subgroup_reports": ["sex", "age band", "MI territory on validation fold 9 (L-38)"]
+      "subgroup_reports": [
+        "sex",
+        "age band",
+        "MI territory on validation fold 9 (L-38)"
+      ]
     },
-    "sensitivity_analyses": ["label_mi_any", "label_mi_strict", "sensitivity_mi_vs_norm"]
+    "sensitivity_analyses": [
+      "label_mi_any",
+      "label_mi_strict",
+      "sensitivity_mi_vs_norm"
+    ]
   },
   "models": {
-    "families": ["logistic_regression", "random_forest", "xgboost", "mlp"],
-    "pathways": ["A_multilead", "B_single_lead"],
+    "families": [
+      "logistic_regression",
+      "random_forest",
+      "xgboost",
+      "mlp"
+    ],
+    "pathways": [
+      "A_multilead",
+      "B_single_lead"
+    ],
     "search_spaces": {
       "logistic_regression": {
-        "C": [0.01, 0.1, 1.0, 10.0],
-        "class_weight": [null, "balanced"],
-        "penalty": ["l2"],
+        "C": [
+          0.01,
+          0.1,
+          1.0,
+          10.0
+        ],
+        "class_weight": [
+          null,
+          "balanced"
+        ],
+        "penalty": [
+          "l2"
+        ],
         "max_iter": 2000
       },
       "random_forest": {
-        "n_estimators": [300, 600],
-        "max_depth": [null, 10, 20],
-        "min_samples_leaf": [1, 5, 10],
-        "class_weight": [null, "balanced_subsample"]
+        "n_estimators": [
+          300,
+          600
+        ],
+        "max_depth": [
+          null,
+          10,
+          20
+        ],
+        "min_samples_leaf": [
+          1,
+          5,
+          10
+        ],
+        "class_weight": [
+          null,
+          "balanced_subsample"
+        ]
       },
       "xgboost": {
-        "n_estimators": [200, 500],
-        "max_depth": [3, 6],
-        "learning_rate": [0.03, 0.1],
-        "subsample": [0.8, 1.0],
+        "n_estimators": [
+          200,
+          500
+        ],
+        "max_depth": [
+          3,
+          6
+        ],
+        "learning_rate": [
+          0.03,
+          0.1
+        ],
+        "subsample": [
+          0.8,
+          1.0
+        ],
         "scale_pos_weight": "computed from the training fold only"
       },
       "mlp": {
-        "hidden_layer_sizes": [[32], [64, 32]],
-        "alpha": [0.0001, 0.01],
-        "max_iter": [300, 600],
-        "early_stopping_inside_training_folds": true
+        "hidden_layer_sizes": [
+          [
+            32
+          ],
+          [
+            64,
+            32
+          ]
+        ],
+        "alpha": [
+          0.0001,
+          0.01
+        ],
+        "max_iter": [
+          300,
+          600
+        ],
+        "early_stopping_inside_training_folds": false,
+        "early_stopping_rationale": "sklearn MLPClassifier early_stopping makes a random record-level holdout, which can separate recordings from the same patient. It is disabled; max_iter and alpha are tuned inside grouped CV instead."
       }
     }
   },
   "explainability": {
     "status": "planned",
-    "methods": ["SHAP", "LIME"],
+    "methods": [
+      "SHAP",
+      "LIME"
+    ],
     "rules": [
       "explanations are generated only from frozen trained models",
       "SHAP additivity and seeded LIME stability are checked",
@@ -128,12 +212,20 @@
     "Feature QA report present with 0 failures.",
     "Phase 2-3 tests pass and the testing report is committed.",
     "Research limitations v1.1, dataset/preprocessing/feature-engineering docs and RTM v1.1 committed.",
-    "run_training explicitly set to true by the researcher after the gate passes."
+    "run_training explicitly set to true by the researcher after the gate passed (recorded in training_authorization)."
   ],
   "outputs": {
     "experiments": "results/experiments/",
     "metrics": "results/metrics/",
     "figures": "results/figures/phase4/",
     "require_manifest_and_artifact_sha256": true
+  },
+  "training_authorization": {
+    "authorised_at": "2026-12-18T18:03:13+0530",
+    "authorised_by": "User Phase 4 task brief (explicit authorisation after readiness verification)",
+    "scope": "Comparative training of LR, RF, XGBoost and MLP on Pathways A and B; validation threshold selection; frozen held-out evaluation",
+    "gate_result": "PASS",
+    "gate_evidence": "documentation/evidence/phase2-phase3/phase4_readiness_check.txt",
+    "constraint": "run_training is now true only for this recorded Phase 4 scope; no fold-10 result may be used for selection"
   }
 }

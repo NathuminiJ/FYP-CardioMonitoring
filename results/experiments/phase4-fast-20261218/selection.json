@@ -1,0 +1,89 @@
+{
+  "experiment_id": "phase4-fast-20261218",
+  "selection_rule": "Before fold 10 was read: among validation models with recall >= 0.85, specificity >= 0.10 and predicted positive rate <= 0.90, maximise ROC-AUC, then specificity, average precision, F1, observed inference speed and interpretability rank (LR > RF > XGBoost > MLP). If no model meets recall, report the shortfall and choose the safe model with the largest recall + specificity; never lower the target after seeing test results.",
+  "threshold_rule": "On validation fold 9 only, maximise specificity subject to recall >= 0.85, specificity >= 0.10 and predicted positive rate <= 0.90; report recall_target_met when infeasible.",
+  "preferred": {
+    "A_multilead": {
+      "model_id": "A_multilead__xgboost__v1",
+      "model_family": "xgboost",
+      "recall_target_met": true,
+      "fallback_used": false,
+      "validation_metrics": {
+        "threshold": 0.2613757721281562,
+        "n": 2009,
+        "positives": 412,
+        "negatives": 1597,
+        "tp": 351,
+        "tn": 1453,
+        "fp": 144,
+        "fn": 61,
+        "accuracy": 0.8979591836734694,
+        "balanced_accuracy": 0.8808863402860947,
+        "precision": 0.7090909090909091,
+        "recall": 0.8519417475728155,
+        "sensitivity": 0.8519417475728155,
+        "specificity": 0.9098309329993738,
+        "f1": 0.7739801543550165,
+        "roc_auc": 0.9589673599163481,
+        "average_precision": 0.8844324727628501,
+        "pr_auc": 0.8842894030058474,
+        "npv": 0.9597093791281374,
+        "false_positive_rate": 0.09016906700062617,
+        "false_negative_rate": 0.14805825242718446,
+        "mcc": 0.7137743259070586,
+        "brier": 0.06011120759087569,
+        "predicted_positive_rate": 0.2463912394225983,
+        "recall_target_met": true
+      },
+      "eligible_model_ids": [
+        "A_multilead__logistic_regression__v1",
+        "A_multilead__random_forest__v1",
+        "A_multilead__xgboost__v1",
+        "A_multilead__mlp__v1"
+      ],
+      "rule": "Before fold 10 was read: among validation models with recall >= 0.85, specificity >= 0.10 and predicted positive rate <= 0.90, maximise ROC-AUC, then specificity, average precision, F1, observed inference speed and interpretability rank (LR > RF > XGBoost > MLP). If no model meets recall, report the shortfall and choose the safe model with the largest recall + specificity; never lower the target after seeing test results."
+    },
+    "B_single_lead": {
+      "model_id": "B_single_lead__random_forest__v1",
+      "model_family": "random_forest",
+      "recall_target_met": true,
+      "fallback_used": false,
+      "validation_metrics": {
+        "threshold": 0.15085023184503468,
+        "n": 2009,
+        "positives": 412,
+        "negatives": 1597,
+        "tp": 351,
+        "tn": 1048,
+        "fp": 549,
+        "fn": 61,
+        "accuracy": 0.6963663514186162,
+        "balanced_accuracy": 0.7540860898164641,
+        "precision": 0.39,
+        "recall": 0.8519417475728155,
+        "sensitivity": 0.8519417475728155,
+        "specificity": 0.6562304320601127,
+        "f1": 0.5350609756097561,
+        "roc_auc": 0.8601139272057438,
+        "average_precision": 0.6659178629959294,
+        "pr_auc": 0.665489813815007,
+        "npv": 0.9449954914337241,
+        "false_positive_rate": 0.3437695679398873,
+        "false_negative_rate": 0.14805825242718446,
+        "mcc": 0.4125959149689676,
+        "brier": 0.10901607189355338,
+        "predicted_positive_rate": 0.44798407167745147,
+        "recall_target_met": true
+      },
+      "eligible_model_ids": [
+        "B_single_lead__logistic_regression__v1",
+        "B_single_lead__random_forest__v1",
+        "B_single_lead__xgboost__v1",
+        "B_single_lead__mlp__v1"
+      ],
+      "rule": "Before fold 10 was read: among validation models with recall >= 0.85, specificity >= 0.10 and predicted positive rate <= 0.90, maximise ROC-AUC, then specificity, average precision, F1, observed inference speed and interpretability rank (LR > RF > XGBoost > MLP). If no model meets recall, report the shortfall and choose the safe model with the largest recall + specificity; never lower the target after seeing test results."
+    }
+  },
+  "access_to_fold_10": false,
+  "created_at": "2026-12-18T13:04:53Z"
+}

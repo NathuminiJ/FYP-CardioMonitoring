@@ -1,0 +1,415 @@
+{
+  "experiment_id": "phase4-fast-20261218",
+  "status": "complete",
+  "model_id": "A_multilead__logistic_regression__v1",
+  "pathway": "A_multilead",
+  "model_family": "logistic_regression",
+  "algorithm": "logistic_regression",
+  "sampler": "passthrough",
+  "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__logistic_regression__v1.joblib",
+  "artifact_sha256": "2602fdb911232b9f477849ed9524b63ff56db551aa1f8024837525ace178208f",
+  "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__logistic_regression__v1.metadata.json",
+  "metadata_sha256": "9a3c6c9586f1df973635c1fe863d021febc3e4eb503381e8442eb5ab4321089b",
+  "prediction_path": "results/experiments/phase4-fast-20261218/predictions/A_multilead__logistic_regression__v1__validation.parquet",
+  "threshold_curve_path": "results/experiments/phase4-fast-20261218/threshold_curves/A_multilead__logistic_regression__v1.json",
+  "baseline": {
+    "cv_metrics": {
+      "threshold": 0.5,
+      "n": 15901,
+      "positives": 3306,
+      "negatives": 12595,
+      "tp": 2266,
+      "tn": 12048,
+      "fp": 547,
+      "fn": 1040,
+      "accuracy": 0.9001949562920571,
+      "balanced_accuracy": 0.8209952575789997,
+      "precision": 0.8055456807678635,
+      "recall": 0.6854204476709014,
+      "sensitivity": 0.6854204476709014,
+      "specificity": 0.956570067487098,
+      "f1": 0.740643896061448,
+      "roc_auc": 0.9317041182716136,
+      "average_precision": 0.8148907954452085,
+      "pr_auc": 0.8147520865419837,
+      "npv": 0.9205378973105135,
+      "false_positive_rate": 0.04342993251290195,
+      "false_negative_rate": 0.3145795523290986,
+      "mcc": 0.6827435611840661,
+      "brier": 0.07516929357960865,
+      "predicted_positive_rate": 0.17690711276020377
+    },
+    "validation_metrics": {
+      "threshold": 0.5,
+      "n": 2009,
+      "positives": 412,
+      "negatives": 1597,
+      "tp": 277,
+      "tn": 1504,
+      "fp": 93,
+      "fn": 135,
+      "accuracy": 0.8865107018417123,
+      "balanced_accuracy": 0.8070479539914037,
+      "precision": 0.7486486486486487,
+      "recall": 0.6723300970873787,
+      "sensitivity": 0.6723300970873787,
+      "specificity": 0.9417658108954289,
+      "f1": 0.7084398976982097,
+      "roc_auc": 0.9298517852040538,
+      "average_precision": 0.7931688221966593,
+      "pr_auc": 0.7927242344076624,
+      "npv": 0.9176327028676022,
+      "false_positive_rate": 0.05823418910457107,
+      "false_negative_rate": 0.3276699029126214,
+      "mcc": 0.6396566669170144,
+      "brier": 0.0817897510568275,
+      "predicted_positive_rate": 0.18417122946739672
+    },
+    "convergence_warnings": [
+      "ConvergenceWarning: lbfgs failed to converge after 100 iteration(s) (status=1):\nSTOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n\nIncrease the number of iterations to improve the convergence (max_iter=100).\nYou might also want to scale the data as shown in:\n    https://scikit-learn.org/stable/modules/preprocessing.html\nPlease also refer to the documentation for alternative solver options:\n    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression"
+    ]
+  },
+  "search": {
+    "method": "RandomizedSearchCV",
+    "scoring": "roc_auc",
+    "n_iter": 3,
+    "cv": "GroupKFold(3) on official cv_fold",
+    "search_space": {
+      "sample": [
+        "passthrough",
+        "oversample",
+        "smote"
+      ],
+      "model__C": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "model__class_weight": [
+        null,
+        "balanced"
+      ]
+    },
+    "trials": [
+      {
+        "index": 0,
+        "params": {
+          "sample": "passthrough",
+          "model__class_weight": null,
+          "model__C": 0.1
+        },
+        "mean_test_roc_auc": 0.9352647065202744
+      },
+      {
+        "index": 1,
+        "params": {
+          "sample": "oversample",
+          "model__class_weight": null,
+          "model__C": 0.1
+        },
+        "mean_test_roc_auc": -1.0
+      },
+      {
+        "index": 2,
+        "params": {
+          "sample": "smote",
+          "model__class_weight": null,
+          "model__C": 1.0
+        },
+        "mean_test_roc_auc": -1.0
+      }
+    ],
+    "failed_configurations": [
+      {
+        "index": 1,
+        "params": {
+          "sample": "oversample",
+          "model__class_weight": null,
+          "model__C": 0.1
+        },
+        "mean_test_roc_auc": -1.0
+      },
+      {
+        "index": 2,
+        "params": {
+          "sample": "smote",
+          "model__class_weight": null,
+          "model__C": 1.0
+        },
+        "mean_test_roc_auc": -1.0
+      }
+    ],
+    "best_params": {
+      "sample": "passthrough",
+      "model__class_weight": null,
+      "model__C": 0.1
+    },
+    "best_cv_roc_auc": 0.9352647065202744,
+    "duration_seconds": 3.210942291014362,
+    "convergence_warnings": [
+      "ConvergenceWarning: lbfgs failed to converge after 100 iteration(s) (status=1):\nSTOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n\nIncrease the number of iterations to improve the convergence (max_iter=100).\nYou might also want to scale the data as shown in:\n    https://scikit-learn.org/stable/modules/preprocessing.html\nPlease also refer to the documentation for alternative solver options:\n    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression",
+      "FitFailedWarning: \n6 fits failed out of a total of 9.\nThe score on these train-test partitions for these parameters will be set to -1.0.\nIf these failures are not expected, you can try to debug them by setting error_score='raise'.\n\nBelow are more details about the failures:\n--------------------------------------------------------------------------------\n3 fits failed with the following error:\nTraceback (most recent call last):\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/sklearn/model_selection/_validation.py\", line 855, in _fit_and_score\n    estimator.fit(X_train, y_train, **fit_params)\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/sklearn/base.py\", line 1403, in wrapper\n    return fit_method(estimator, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/imblearn/pipeline.py\", line 514, in fit\n    Xt, yt = self._fit(X, y, routed_params, raw_params=params)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/imblearn/pipeline.py\", line 396, in _fit\n    self._validate_steps()\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/imblearn/pipeline.py\", line 270, in _validate_steps\n    raise TypeError(\nTypeError: All intermediate steps of the chain should be estimators that implement fit and transform or fit_resample (but not both) or be a string 'passthrough' 'oversample' (type <class 'str'>) doesn't)\n\n--------------------------------------------------------------------------------\n3 fits failed with the following error:\nTraceback (most recent call last):\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/sklearn/model_selection/_validation.py\", line 855, in _fit_and_score\n    estimator.fit(X_train, y_train, **fit_params)\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/sklearn/base.py\", line 1403, in wrapper\n    return fit_method(estimator, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/imblearn/pipeline.py\", line 514, in fit\n    Xt, yt = self._fit(X, y, routed_params, raw_params=params)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/imblearn/pipeline.py\", line 396, in _fit\n    self._validate_steps()\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/imblearn/pipeline.py\", line 270, in _validate_steps\n    raise TypeError(\nTypeError: All intermediate steps of the chain should be estimators that implement fit and transform or fit_resample (but not both) or be a string 'passthrough' 'smote' (type <class 'str'>) doesn't)\n"
+    ]
+  },
+  "cv_metrics": {
+    "threshold": 0.19684491903898024,
+    "n": 15901,
+    "positives": 3306,
+    "negatives": 12595,
+    "tp": 2840,
+    "tn": 11008,
+    "fp": 1587,
+    "fn": 466,
+    "accuracy": 0.8708886233570216,
+    "balanced_accuracy": 0.8665208901159416,
+    "precision": 0.6415179579850915,
+    "recall": 0.8590441621294616,
+    "sensitivity": 0.8590441621294616,
+    "specificity": 0.8739976181024216,
+    "f1": 0.734514418724945,
+    "roc_auc": 0.9348256457216744,
+    "average_precision": 0.8196749886881891,
+    "pr_auc": 0.8197365042937275,
+    "npv": 0.9593864389053512,
+    "false_positive_rate": 0.1260023818975784,
+    "false_negative_rate": 0.14095583787053842,
+    "mcc": 0.6636927217061643,
+    "brier": 0.07422227093872186,
+    "predicted_positive_rate": 0.27841016288283754
+  },
+  "cv_oof_metrics_raw": {
+    "threshold": 0.19684491903898024,
+    "n": 15901,
+    "positives": 3306,
+    "negatives": 12595,
+    "tp": 2820,
+    "tn": 11083,
+    "fp": 1512,
+    "fn": 486,
+    "accuracy": 0.8743475253128734,
+    "balanced_accuracy": 0.866473458701167,
+    "precision": 0.6509695290858726,
+    "recall": 0.852994555353902,
+    "sensitivity": 0.852994555353902,
+    "specificity": 0.879952362048432,
+    "f1": 0.7384131971720346,
+    "roc_auc": 0.9348255616660026,
+    "average_precision": 0.8194200409740763,
+    "pr_auc": 0.8192168862831838,
+    "npv": 0.957991183334774,
+    "false_positive_rate": 0.12004763795156809,
+    "false_negative_rate": 0.147005444646098,
+    "mcc": 0.668083735012193,
+    "brier": 0.07405859335796265,
+    "predicted_positive_rate": 0.2724356958681844
+  },
+  "calibration": {
+    "method": {
+      "method": "platt_logit",
+      "a": 0.875074775175334,
+      "b": -0.12225592709149632
+    },
+    "oof_raw": {
+      "brier": 0.07405859335796265,
+      "ece": 0.016210634499372257,
+      "intercept": -0.12225592709149632,
+      "slope": 0.875074775175334,
+      "reliability": {
+        "bin_center": [
+          0.026743603003703896,
+          0.14113818413726198,
+          0.24438796992053152,
+          0.34977397677792105,
+          0.44815668798350866,
+          0.5483878941420233,
+          0.6512744622148947,
+          0.7530638568173239,
+          0.8503761611440579,
+          0.9713121808735734
+        ],
+        "observed": [
+          0.024698676150958308,
+          0.16359918200409,
+          0.2718168812589413,
+          0.39215686274509803,
+          0.5238095238095238,
+          0.634375,
+          0.6148648648648649,
+          0.7441176470588236,
+          0.8,
+          0.9184581171237954
+        ],
+        "count": [
+          10122,
+          1467,
+          699,
+          459,
+          399,
+          320,
+          296,
+          340,
+          450,
+          1349
+        ]
+      }
+    },
+    "oof_calibrated": {
+      "brier": 0.07422227093872186,
+      "ece": 0.01770109436014959,
+      "intercept": -0.00017517849534970332,
+      "slope": 0.9999395383915001,
+      "reliability": {
+        "bin_center": [
+          0.03197768124062147,
+          0.14144080757827612,
+          0.24458825392417394,
+          0.3496207260394815,
+          0.447726387695748,
+          0.547430026606572,
+          0.6496351427681192,
+          0.7517015117699244,
+          0.8542057418109589,
+          0.9672042974220108
+        ],
+        "observed": [
+          0.022587268993839837,
+          0.143583945732052,
+          0.26533166458072593,
+          0.4057142857142857,
+          0.5790697674418605,
+          0.625748502994012,
+          0.6687306501547987,
+          0.7568238213399504,
+          0.8452655889145496,
+          0.9275109170305676
+        ],
+        "count": [
+          9740,
+          1769,
+          799,
+          525,
+          430,
+          334,
+          323,
+          403,
+          433,
+          1145
+        ]
+      }
+    },
+    "validation_calibrated": {
+      "brier": 0.07971617104016104,
+      "ece": 0.027076050082381682,
+      "intercept": -0.15526959476335947,
+      "slope": 0.9200456594119519,
+      "reliability": {
+        "bin_center": [
+          0.030952713675943957,
+          0.13913538548117668,
+          0.24689967405485672,
+          0.34711628087775054,
+          0.44557594083639135,
+          0.5513068753375983,
+          0.6484860892453619,
+          0.754904355656649,
+          0.8471042521046507,
+          0.969551477201853
+        ],
+        "observed": [
+          0.019464720194647202,
+          0.17452830188679244,
+          0.3829787234042553,
+          0.3283582089552239,
+          0.4222222222222222,
+          0.5490196078431373,
+          0.5227272727272727,
+          0.6779661016949152,
+          0.855072463768116,
+          0.9185185185185185
+        ],
+        "count": [
+          1233,
+          212,
+          94,
+          67,
+          45,
+          51,
+          44,
+          59,
+          69,
+          135
+        ]
+      }
+    },
+    "problems": [],
+    "convergence_warnings": []
+  },
+  "threshold_selection": {
+    "threshold": 0.19684491903898024,
+    "recall_target_met": true,
+    "n_candidates": 2008,
+    "rule": "max specificity subject to recall >= target, specificity >= 0.10 and positive rate <= 0.90",
+    "validation_metrics_at_threshold": {
+      "threshold": 0.19684491903898024,
+      "n": 2009,
+      "positives": 412,
+      "negatives": 1597,
+      "tp": 353,
+      "tn": 1384,
+      "fp": 213,
+      "fn": 59,
+      "accuracy": 0.8646092583374814,
+      "balanced_accuracy": 0.8617105191165474,
+      "precision": 0.6236749116607774,
+      "recall": 0.8567961165048543,
+      "sensitivity": 0.8567961165048543,
+      "specificity": 0.8666249217282405,
+      "f1": 0.721881390593047,
+      "roc_auc": 0.9312181213561838,
+      "average_precision": 0.7982613258585954,
+      "pr_auc": 0.7978799522427922,
+      "npv": 0.9591129591129591,
+      "false_positive_rate": 0.13337507827175954,
+      "false_negative_rate": 0.14320388349514562,
+      "mcc": 0.6493080983206594,
+      "brier": 0.07971617104016104,
+      "predicted_positive_rate": 0.2817322050771528,
+      "recall_target_met": true
+    }
+  },
+  "validation_metrics": {
+    "threshold": 0.19684491903898024,
+    "n": 2009,
+    "positives": 412,
+    "negatives": 1597,
+    "tp": 353,
+    "tn": 1384,
+    "fp": 213,
+    "fn": 59,
+    "accuracy": 0.8646092583374814,
+    "balanced_accuracy": 0.8617105191165474,
+    "precision": 0.6236749116607774,
+    "recall": 0.8567961165048543,
+    "sensitivity": 0.8567961165048543,
+    "specificity": 0.8666249217282405,
+    "f1": 0.721881390593047,
+    "roc_auc": 0.9312181213561838,
+    "average_precision": 0.7982613258585954,
+    "pr_auc": 0.7978799522427922,
+    "npv": 0.9591129591129591,
+    "false_positive_rate": 0.13337507827175954,
+    "false_negative_rate": 0.14320388349514562,
+    "mcc": 0.6493080983206594,
+    "brier": 0.07971617104016104,
+    "predicted_positive_rate": 0.2817322050771528,
+    "recall_target_met": true
+  },
+  "benchmark": {
+    "records": 2009,
+    "repeats": 3,
+    "batch_total_ms_median": 13.778583001112565,
+    "per_record_ms_median": 0.006858428571982362,
+    "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+  },
+  "training_seconds": 10.680255624989513
+}

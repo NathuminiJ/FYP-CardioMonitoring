@@ -47,6 +47,8 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S108"]
+# This CLI adjusts sys.path before importing repository packages so it works when executed directly.
+"scripts/run_phase4.py" = ["E402"]
 # The acquisition tool must also run under the macOS system Python 3.9, so it keeps
 # typing.Dict/List/Optional and timezone.utc rather than Python 3.10+ syntax.
 "ml_engine/data/**" = ["UP006", "UP007", "UP017", "UP035", "UP045"]

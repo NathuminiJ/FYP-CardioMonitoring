@@ -1,0 +1,455 @@
+{
+  "experiment_id": "phase4-fast-20261218",
+  "status": "complete",
+  "model_id": "A_multilead__xgboost__v1",
+  "pathway": "A_multilead",
+  "model_family": "xgboost",
+  "algorithm": "xgboost",
+  "sampler": "passthrough",
+  "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__xgboost__v1.joblib",
+  "artifact_sha256": "3d05b1c3a352b3ed53c2f81adcc02f397cf44f741919e8d3efdb0ad1bb17215b",
+  "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__xgboost__v1.metadata.json",
+  "metadata_sha256": "d089bf3fa9a17b9bb5ad0c82cd796e1f9c46e67fd09f447a2722f02d7a68d6c8",
+  "prediction_path": "results/experiments/phase4-fast-20261218/predictions/A_multilead__xgboost__v1__validation.parquet",
+  "threshold_curve_path": "results/experiments/phase4-fast-20261218/threshold_curves/A_multilead__xgboost__v1.json",
+  "baseline": {
+    "cv_metrics": {
+      "threshold": 0.5,
+      "n": 15901,
+      "positives": 3306,
+      "negatives": 12595,
+      "tp": 2686,
+      "tn": 11958,
+      "fp": 637,
+      "fn": 620,
+      "accuracy": 0.9209483680271681,
+      "balanced_accuracy": 0.8809432823547692,
+      "precision": 0.8083057478182365,
+      "recall": 0.8124621899576527,
+      "sensitivity": 0.8124621899576527,
+      "specificity": 0.9494243747518857,
+      "f1": 0.8103786393121134,
+      "roc_auc": 0.9641850430377048,
+      "average_precision": 0.8946056718873922,
+      "pr_auc": 0.8945888086400748,
+      "npv": 0.950707584671649,
+      "false_positive_rate": 0.050575625248114334,
+      "false_negative_rate": 0.18753781004234724,
+      "mcc": 0.7604485915954198,
+      "brier": 0.06004997104423787,
+      "predicted_positive_rate": 0.20898056725992076
+    },
+    "validation_metrics": {
+      "threshold": 0.5,
+      "n": 2009,
+      "positives": 412,
+      "negatives": 1597,
+      "tp": 330,
+      "tn": 1502,
+      "fp": 95,
+      "fn": 82,
+      "accuracy": 0.9118964659034345,
+      "balanced_accuracy": 0.8707421682645251,
+      "precision": 0.7764705882352941,
+      "recall": 0.8009708737864077,
+      "sensitivity": 0.8009708737864077,
+      "specificity": 0.9405134627426425,
+      "f1": 0.7885304659498208,
+      "roc_auc": 0.9580676146415306,
+      "average_precision": 0.8816440692686369,
+      "pr_auc": 0.8815062137320685,
+      "npv": 0.9482323232323232,
+      "false_positive_rate": 0.059486537257357544,
+      "false_negative_rate": 0.19902912621359223,
+      "mcc": 0.7330456039635169,
+      "brier": 0.06456594434469265,
+      "predicted_positive_rate": 0.21154803384768542
+    },
+    "convergence_warnings": []
+  },
+  "search": {
+    "method": "RandomizedSearchCV",
+    "scoring": "roc_auc",
+    "n_iter": 3,
+    "cv": "GroupKFold(3) on official cv_fold",
+    "search_space": {
+      "sample": [
+        "passthrough",
+        "oversample"
+      ],
+      "model__n_estimators": [
+        200,
+        400
+      ],
+      "model__max_depth": [
+        3,
+        5
+      ],
+      "model__learning_rate": [
+        0.05,
+        0.1
+      ],
+      "model__min_child_weight": [
+        1,
+        5
+      ],
+      "model__subsample": [
+        0.8,
+        1.0
+      ],
+      "model__colsample_bytree": [
+        0.8,
+        1.0
+      ],
+      "model__reg_lambda": [
+        1.0,
+        5.0
+      ],
+      "model__scale_pos_weight": [
+        "auto_fold",
+        1.0
+      ]
+    },
+    "trials": [
+      {
+        "index": 0,
+        "params": {
+          "sample": "passthrough",
+          "model__subsample": 1.0,
+          "model__scale_pos_weight": 1.0,
+          "model__reg_lambda": 1.0,
+          "model__n_estimators": 200,
+          "model__min_child_weight": 5,
+          "model__max_depth": 5,
+          "model__learning_rate": 0.05,
+          "model__colsample_bytree": 0.8
+        },
+        "mean_test_roc_auc": 0.964327052733605
+      },
+      {
+        "index": 1,
+        "params": {
+          "sample": "oversample",
+          "model__subsample": 1.0,
+          "model__scale_pos_weight": "auto_fold",
+          "model__reg_lambda": 1.0,
+          "model__n_estimators": 400,
+          "model__min_child_weight": 5,
+          "model__max_depth": 3,
+          "model__learning_rate": 0.1,
+          "model__colsample_bytree": 1.0
+        },
+        "mean_test_roc_auc": -1.0
+      },
+      {
+        "index": 2,
+        "params": {
+          "sample": "passthrough",
+          "model__subsample": 0.8,
+          "model__scale_pos_weight": 1.0,
+          "model__reg_lambda": 5.0,
+          "model__n_estimators": 400,
+          "model__min_child_weight": 1,
+          "model__max_depth": 5,
+          "model__learning_rate": 0.05,
+          "model__colsample_bytree": 1.0
+        },
+        "mean_test_roc_auc": 0.9651062704986755
+      }
+    ],
+    "failed_configurations": [
+      {
+        "index": 1,
+        "params": {
+          "sample": "oversample",
+          "model__subsample": 1.0,
+          "model__scale_pos_weight": "auto_fold",
+          "model__reg_lambda": 1.0,
+          "model__n_estimators": 400,
+          "model__min_child_weight": 5,
+          "model__max_depth": 3,
+          "model__learning_rate": 0.1,
+          "model__colsample_bytree": 1.0
+        },
+        "mean_test_roc_auc": -1.0
+      }
+    ],
+    "best_params": {
+      "sample": "passthrough",
+      "model__subsample": 0.8,
+      "model__scale_pos_weight": 1.0,
+      "model__reg_lambda": 5.0,
+      "model__n_estimators": 400,
+      "model__min_child_weight": 1,
+      "model__max_depth": 5,
+      "model__learning_rate": 0.05,
+      "model__colsample_bytree": 1.0
+    },
+    "best_cv_roc_auc": 0.9651062704986755,
+    "duration_seconds": 60.20964716700837,
+    "convergence_warnings": [
+      "FitFailedWarning: \n3 fits failed out of a total of 9.\nThe score on these train-test partitions for these parameters will be set to -1.0.\nIf these failures are not expected, you can try to debug them by setting error_score='raise'.\n\nBelow are more details about the failures:\n--------------------------------------------------------------------------------\n3 fits failed with the following error:\nTraceback (most recent call last):\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/sklearn/model_selection/_validation.py\", line 855, in _fit_and_score\n    estimator.fit(X_train, y_train, **fit_params)\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/sklearn/base.py\", line 1403, in wrapper\n    return fit_method(estimator, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/imblearn/pipeline.py\", line 514, in fit\n    Xt, yt = self._fit(X, y, routed_params, raw_params=params)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/imblearn/pipeline.py\", line 396, in _fit\n    self._validate_steps()\n  File \"/Users/minosha/Documents/FYP-CardioMonitoring/.venv/lib/python3.11/site-packages/imblearn/pipeline.py\", line 270, in _validate_steps\n    raise TypeError(\nTypeError: All intermediate steps of the chain should be estimators that implement fit and transform or fit_resample (but not both) or be a string 'passthrough' 'oversample' (type <class 'str'>) doesn't)\n"
+    ]
+  },
+  "cv_metrics": {
+    "threshold": 0.2613757721281562,
+    "n": 15901,
+    "positives": 3306,
+    "negatives": 12595,
+    "tp": 2887,
+    "tn": 11612,
+    "fp": 983,
+    "fn": 419,
+    "accuracy": 0.9118294446890133,
+    "balanced_accuracy": 0.897606947033159,
+    "precision": 0.7459948320413436,
+    "recall": 0.8732607380520266,
+    "sensitivity": 0.8732607380520266,
+    "specificity": 0.9219531560142914,
+    "f1": 0.8046265328874025,
+    "roc_auc": 0.9651143505366473,
+    "average_precision": 0.8973996313026931,
+    "pr_auc": 0.8973836080726412,
+    "npv": 0.9651733023023855,
+    "false_positive_rate": 0.07804684398570862,
+    "false_negative_rate": 0.1267392619479734,
+    "mcc": 0.7520178066025799,
+    "brier": 0.05624227921294086,
+    "predicted_positive_rate": 0.24338091943902898
+  },
+  "cv_oof_metrics_raw": {
+    "threshold": 0.2613757721281562,
+    "n": 15901,
+    "positives": 3306,
+    "negatives": 12595,
+    "tp": 2820,
+    "tn": 11762,
+    "fp": 833,
+    "fn": 486,
+    "accuracy": 0.917049242186026,
+    "balanced_accuracy": 0.893428599630107,
+    "precision": 0.7719682452778538,
+    "recall": 0.852994555353902,
+    "sensitivity": 0.852994555353902,
+    "specificity": 0.933862643906312,
+    "f1": 0.8104612731714327,
+    "roc_auc": 0.9651143505366473,
+    "average_precision": 0.8973996313026931,
+    "pr_auc": 0.8973836080726412,
+    "npv": 0.9603200522534291,
+    "false_positive_rate": 0.06613735609368797,
+    "false_negative_rate": 0.147005444646098,
+    "mcc": 0.7590825507456324,
+    "brier": 0.05686649523352001,
+    "predicted_positive_rate": 0.22973397899503176
+  },
+  "calibration": {
+    "method": {
+      "method": "platt_logit",
+      "a": 0.8808185094970251,
+      "b": 0.10099451057898758
+    },
+    "oof_raw": {
+      "brier": 0.05686649523352001,
+      "ece": 0.016807494548674348,
+      "intercept": 0.10099451057898758,
+      "slope": 0.8808185094970251,
+      "reliability": {
+        "bin_center": [
+          0.01339486903450311,
+          0.14306422290205956,
+          0.24566469038099184,
+          0.3471684714226186,
+          0.4511694932781805,
+          0.5526732291494098,
+          0.6526164688113937,
+          0.7520103629558317,
+          0.8533699104965748,
+          0.9684767914079904
+        ],
+        "observed": [
+          0.021075191998571174,
+          0.21333333333333335,
+          0.31447963800904977,
+          0.4061433447098976,
+          0.5354330708661418,
+          0.563265306122449,
+          0.631578947368421,
+          0.7129032258064516,
+          0.7980535279805353,
+          0.9590069284064665
+        ],
+        "count": [
+          11198,
+          750,
+          442,
+          293,
+          254,
+          245,
+          266,
+          310,
+          411,
+          1732
+        ]
+      }
+    },
+    "oof_calibrated": {
+      "brier": 0.05624227921294086,
+      "ece": 0.006411265292032505,
+      "intercept": 8.048597981625779e-06,
+      "slope": 0.9998320173802744,
+      "reliability": {
+        "bin_center": [
+          0.01833627287148816,
+          0.1445585722978015,
+          0.24804555122105373,
+          0.3473061455209934,
+          0.4517991659240388,
+          0.5515458099026923,
+          0.6512213265469087,
+          0.7523178061167404,
+          0.8560736291207734,
+          0.9641878499361052
+        ],
+        "observed": [
+          0.017001114827201784,
+          0.1652452025586354,
+          0.26601941747572816,
+          0.362116991643454,
+          0.48986486486486486,
+          0.5730337078651685,
+          0.6245954692556634,
+          0.7146892655367232,
+          0.8329853862212944,
+          0.9617283950617284
+        ],
+        "count": [
+          10764,
+          938,
+          515,
+          359,
+          296,
+          267,
+          309,
+          354,
+          479,
+          1620
+        ]
+      }
+    },
+    "validation_calibrated": {
+      "brier": 0.06011120759087569,
+      "ece": 0.014238542919705078,
+      "intercept": -0.05014327597818437,
+      "slope": 0.9935368384154019,
+      "reliability": {
+        "bin_center": [
+          0.0196072167651568,
+          0.1428517740780618,
+          0.2478295583941277,
+          0.3448767694709581,
+          0.44713015660376826,
+          0.5476289003734882,
+          0.6483854114232324,
+          0.7531515642031206,
+          0.8546099242907432,
+          0.9627499294722331
+        ],
+        "observed": [
+          0.017977528089887642,
+          0.208955223880597,
+          0.24285714285714285,
+          0.2916666666666667,
+          0.40425531914893614,
+          0.5454545454545454,
+          0.40540540540540543,
+          0.7678571428571429,
+          0.8412698412698413,
+          0.9731182795698925
+        ],
+        "count": [
+          1335,
+          134,
+          70,
+          48,
+          47,
+          33,
+          37,
+          56,
+          63,
+          186
+        ]
+      }
+    },
+    "problems": [],
+    "convergence_warnings": []
+  },
+  "threshold_selection": {
+    "threshold": 0.2613757721281562,
+    "recall_target_met": true,
+    "n_candidates": 2011,
+    "rule": "max specificity subject to recall >= target, specificity >= 0.10 and positive rate <= 0.90",
+    "validation_metrics_at_threshold": {
+      "threshold": 0.2613757721281562,
+      "n": 2009,
+      "positives": 412,
+      "negatives": 1597,
+      "tp": 351,
+      "tn": 1453,
+      "fp": 144,
+      "fn": 61,
+      "accuracy": 0.8979591836734694,
+      "balanced_accuracy": 0.8808863402860947,
+      "precision": 0.7090909090909091,
+      "recall": 0.8519417475728155,
+      "sensitivity": 0.8519417475728155,
+      "specificity": 0.9098309329993738,
+      "f1": 0.7739801543550165,
+      "roc_auc": 0.9589673599163481,
+      "average_precision": 0.8844324727628501,
+      "pr_auc": 0.8842894030058474,
+      "npv": 0.9597093791281374,
+      "false_positive_rate": 0.09016906700062617,
+      "false_negative_rate": 0.14805825242718446,
+      "mcc": 0.7137743259070586,
+      "brier": 0.06011120759087569,
+      "predicted_positive_rate": 0.2463912394225983,
+      "recall_target_met": true
+    }
+  },
+  "validation_metrics": {
+    "threshold": 0.2613757721281562,
+    "n": 2009,
+    "positives": 412,
+    "negatives": 1597,
+    "tp": 351,
+    "tn": 1453,
+    "fp": 144,
+    "fn": 61,
+    "accuracy": 0.8979591836734694,
+    "balanced_accuracy": 0.8808863402860947,
+    "precision": 0.7090909090909091,
+    "recall": 0.8519417475728155,
+    "sensitivity": 0.8519417475728155,
+    "specificity": 0.9098309329993738,
+    "f1": 0.7739801543550165,
+    "roc_auc": 0.9589673599163481,
+    "average_precision": 0.8844324727628501,
+    "pr_auc": 0.8842894030058474,
+    "npv": 0.9597093791281374,
+    "false_positive_rate": 0.09016906700062617,
+    "false_negative_rate": 0.14805825242718446,
+    "mcc": 0.7137743259070586,
+    "brier": 0.06011120759087569,
+    "predicted_positive_rate": 0.2463912394225983,
+    "recall_target_met": true
+  },
+  "benchmark": {
+    "records": 2009,
+    "repeats": 3,
+    "batch_total_ms_median": 18.127208983059973,
+    "per_record_ms_median": 0.00902300098708809,
+    "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+  },
+  "training_seconds": 129.06845449999673
+}

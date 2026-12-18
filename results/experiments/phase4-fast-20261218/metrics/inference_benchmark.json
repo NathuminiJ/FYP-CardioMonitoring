@@ -1,0 +1,89 @@
+{
+  "experiment_id": "phase4-fast-20261218",
+  "validation": {
+    "A_multilead__logistic_regression__v1": {
+      "records": 2009,
+      "repeats": 3,
+      "batch_total_ms_median": 13.778583001112565,
+      "per_record_ms_median": 0.006858428571982362,
+      "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+    },
+    "A_multilead__random_forest__v1": {
+      "records": 2009,
+      "repeats": 3,
+      "batch_total_ms_median": 65.97891700221226,
+      "per_record_ms_median": 0.03284167098168853,
+      "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+    },
+    "A_multilead__xgboost__v1": {
+      "records": 2009,
+      "repeats": 3,
+      "batch_total_ms_median": 18.127208983059973,
+      "per_record_ms_median": 0.00902300098708809,
+      "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+    },
+    "A_multilead__mlp__v1": {
+      "records": 2009,
+      "repeats": 3,
+      "batch_total_ms_median": 12.423749984009191,
+      "per_record_ms_median": 0.0061840467814879,
+      "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+    },
+    "A_multilead__dummy_majority__v1": {
+      "records": 2009,
+      "repeats": 3,
+      "batch_total_ms_median": 10.608749988023192,
+      "per_record_ms_median": 0.0052806122389363825,
+      "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+    },
+    "A_multilead__dummy_stratified__v1": {
+      "records": 2009,
+      "repeats": 3,
+      "batch_total_ms_median": 10.780333017464727,
+      "per_record_ms_median": 0.00536601942133635,
+      "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+    },
+    "B_single_lead__logistic_regression__v1": {
+      "records": 2009,
+      "repeats": 3,
+      "batch_total_ms_median": 2.65108302119188,
+      "per_record_ms_median": 0.0013196032957649975,
+      "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+    },
+    "B_single_lead__random_forest__v1": {
+      "records": 2009,
+      "repeats": 3,
+      "batch_total_ms_median": 48.15833398606628,
+      "per_record_ms_median": 0.02397129616031174,
+      "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+    },
+    "B_single_lead__xgboost__v1": {
+      "records": 2009,
+      "repeats": 3,
+      "batch_total_ms_median": 4.493125015869737,
+      "per_record_ms_median": 0.0022364982657390427,
+      "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+    },
+    "B_single_lead__mlp__v1": {
+      "records": 2009,
+      "repeats": 3,
+      "batch_total_ms_median": 2.26695800665766,
+      "per_record_ms_median": 0.0011284011979381084,
+      "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+    },
+    "B_single_lead__dummy_majority__v1": {
+      "records": 2009,
+      "repeats": 3,
+      "batch_total_ms_median": 1.9077080069109797,
+      "per_record_ms_median": 0.0009495808894529516,
+      "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+    },
+    "B_single_lead__dummy_stratified__v1": {
+      "records": 2009,
+      "repeats": 3,
+      "batch_total_ms_median": 1.9138749921694398,
+      "per_record_ms_median": 0.0009526505685263513,
+      "method": "frozen pipeline predict_proba on validation rows after one warm-up batch"
+    }
+  }
+}

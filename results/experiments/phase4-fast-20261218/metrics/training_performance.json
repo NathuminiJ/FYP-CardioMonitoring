@@ -1,0 +1,17 @@
+{
+  "experiment_id": "phase4-fast-20261218",
+  "models": {
+    "A_multilead__logistic_regression__v1": 10.680255624989513,
+    "A_multilead__random_forest__v1": 702.5124490839953,
+    "A_multilead__xgboost__v1": 129.06845449999673,
+    "A_multilead__mlp__v1": 52.8217557920143,
+    "A_multilead__dummy_majority__v1": 1.4678499170113355,
+    "A_multilead__dummy_stratified__v1": 1.4581198329979088,
+    "B_single_lead__logistic_regression__v1": 1.1562012500071432,
+    "B_single_lead__random_forest__v1": 97.04223220801214,
+    "B_single_lead__xgboost__v1": 8.124617583001964,
+    "B_single_lead__mlp__v1": 24.24383508399478,
+    "B_single_lead__dummy_majority__v1": 0.3254005409835372,
+    "B_single_lead__dummy_stratified__v1": 0.3257532920106314
+  }
+}
