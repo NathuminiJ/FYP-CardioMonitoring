@@ -141,7 +141,7 @@
 | FR-F10 | Patient-friendly explanations | P3 | SPEC (C8/C9) | D |
 | FR-F11 | Privacy and consent information | P3 | SPEC (C1 consent) | D, I |
 | FR-F12 | Settings | P3 | PLANNED | D |
-| FR-F13a | Flutter Web demonstration fallback on `localhost:3000` | P1 | **IMPL** | T: 15 Flutter tests. D: `heart_guard_web_system_status.png`. Served without CDN dependencies (TDR-016). |
+| FR-F13a | Flutter Web demonstration fallback on `localhost:3000` | P1 | **IMPL** | T: 15 Flutter tests. D: `heart_guard_web_system_status.png`. Served without CDN dependencies; a Chrome network log found no third-party requests (TDR-016, `ui_network_check.txt`). |
 | FR-F13b | Native iOS build through Xcode | P1 attempt | **BLOCKED** | `heart_guard_ios_build_blocker.txt`. Needs `sudo xcodebuild -runFirstLaunch` and the iOS platform download (USER ACTION). |
 
 ### G. Backend infrastructure (RO5; supports all)

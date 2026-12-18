@@ -1,0 +1,41 @@
+# UI network-request check (Phase 1)
+# Generated: 2026-12-18 10:16:14 +0530 (command-line lines added at 10:22 from the same net logs)
+# Browser: Google Chrome 159.0.8154.112, fresh temporary profile per page. Command (as recorded in the net log):
+#   "Google Chrome" --headless=new --disable-gpu --no-first-run --no-default-browser-check --disable-background-networking
+#   --disable-component-update --disable-sync --disable-default-apps --disable-extensions
+#   --disable-features=OptimizationHints,Translate,MediaRouter,AutofillServerCommunication --metrics-recording-only
+#   --user-data-dir=/tmp/<app>-netcheck/profile --log-net-log=/tmp/<app>-netcheck/netlog.json --net-log-capture-mode=Default
+#   --window-size=1280,900 --virtual-time-budget=20000 (Heart Guard) or 15000 (Cardio Track) --screenshot=... <URL>
+#   Chrome still made a few internal requests despite --disable-background-networking; they are listed separately below.
+# Method: load each page once with --log-net-log; group every URL_REQUEST_START_JOB by its network isolation key (NIK).
+#   Requests made by the page carry the page's site as NIK. Browser-internal requests carry a null or google.com NIK
+#   and occur identically for both pages, so they are Chrome's own services, not the applications'.
+#   Query strings of browser-internal requests are omitted.
+
+== Heart Guard (Flutter Web release build): http://localhost:3000/
+Requests in the page's context: 13
+  GET http://127.0.0.1:5001/api/v1/health
+  GET http://localhost:3000/
+  GET http://localhost:3000/assets/FontManifest.json
+  GET http://localhost:3000/assets/fonts/MaterialIcons-Regular.otf
+  GET http://localhost:3000/assets/fonts/fallback/Roboto-Regular.ttf
+  GET http://localhost:3000/assets/packages/cupertino_icons/assets/CupertinoIcons.ttf
+  GET http://localhost:3000/canvaskit/chromium/canvaskit.js
+  GET http://localhost:3000/canvaskit/chromium/canvaskit.wasm
+  GET http://localhost:3000/favicon.png
+  GET http://localhost:3000/flutter_bootstrap.js
+  GET http://localhost:3000/icons/Icon-192.png
+  GET http://localhost:3000/main.dart.js
+  GET http://localhost:3000/manifest.json
+Third-party requests in the page's context: 0
+Browser-internal requests (not from the page): accounts.google.com x1, clients2.google.com x1, wpad x3, www.google.com x1, www.gstatic.com x1
+
+== Cardio Track (Laravel system-status page): http://127.0.0.1:8000/
+Requests in the page's context: 4
+  GET http://127.0.0.1:8000/
+  GET http://127.0.0.1:8000/build/assets/app-Bdn95xbc.js
+  GET http://127.0.0.1:8000/build/assets/app-xcCUTzUc.css
+  GET http://127.0.0.1:8000/favicon.ico
+Third-party requests in the page's context: 0
+Browser-internal requests (not from the page): accounts.google.com x1, clients2.google.com x1, wpad x3, www.google.com x1, www.gstatic.com x1
+

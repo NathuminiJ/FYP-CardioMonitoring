@@ -5,8 +5,9 @@
 #   scripts/start_heart_guard_web.sh --rebuild [--background] # force a fresh release build first
 #   scripts/start_heart_guard_web.sh --dev                   # flutter run -d web-server with hot reload
 # The backend URL is compiled in; override with HEART_GUARD_API_BASE_URL (default http://127.0.0.1:5001/api/v1).
-# Builds use --no-web-resources-cdn so CanvasKit and fallback fonts are served locally (no third-party
-# requests from the patient app, and the demonstration works without internet access).
+# Builds use --no-web-resources-cdn so CanvasKit and the Roboto font are served locally: the current screens
+# make no third-party requests and work without internet access. Glyphs outside Roboto (e.g. emoji) would
+# still fetch Google fallback fonts at runtime (TDR-016).
 source "$(dirname "$0")/lib/common.sh"
 
 MODE="--foreground"

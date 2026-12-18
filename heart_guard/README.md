@@ -44,7 +44,12 @@ scripts/start_heart_guard_web.sh --dev          # flutter run -d web-server with
 
 The backend URL is compiled into the build. To change it, set `HEART_GUARD_API_BASE_URL` for the script, or pass `--dart-define=API_BASE_URL=…` to `flutter run`. The backend's `CORS_ALLOWED_ORIGINS` must include the web origin. The defaults in `.env.example` include `http://localhost:3000` and `http://127.0.0.1:3000`.
 
-Web builds use `--no-web-resources-cdn`, so CanvasKit and the fonts are served locally. The app therefore makes no third-party requests. It rendered identically with external DNS blocked ([development log](../documentation/evidence/development-log.md), step 64).
+Web builds use `--no-web-resources-cdn`, so CanvasKit and the Roboto font are served locally. Two checks back this up:
+
+* A Chrome network log of the current screen recorded no third-party requests ([`ui_network_check.txt`](../documentation/evidence/phase1/ui_network_check.txt)).
+* The app rendered identically with external DNS blocked ([development log](../documentation/evidence/development-log.md), step 64).
+
+Glyphs outside Roboto, such as emoji or non-Latin scripts, would still make the engine fetch fallback fonts from Google Fonts. New screens should avoid them or bundle the fonts (TDR-016).
 
 Once the iOS blocker is cleared, run on iOS with:
 

@@ -64,6 +64,7 @@ Security checks:
 
 - All four services listen on `127.0.0.1` only and are unreachable from the LAN address.
 - `composer audit`, `npm audit` and `pip-audit` (165 pinned packages) report no known vulnerabilities.
+- A Chrome network log of both user interfaces shows no third-party requests. Every request goes to the local services ([`ui_network_check.txt`](documentation/evidence/phase1/ui_network_check.txt)). Glyphs outside the bundled Roboto font would still fetch Google fallback fonts ([L-28](documentation/requirements/research-limitations.md#7-engineering-and-environment)).
 - Git: all 26 sensitive or generated paths checked are ignored. A scan of the staged content found no secrets, personal paths or LAN addresses. The repository is local only; there is no remote ([testing report §9](documentation/testing/phase1-testing-report.md#9-git-repository-verification)).
 
 ## 4. Open blockers and user actions

@@ -5,7 +5,7 @@
 | Project | Explainable AI-Based Remote Cardiovascular Risk Monitoring and Early Warning Framework for Post-Discharge ACS Patients |
 | Student | W.M. Nathumini Pramuditha Jayathilake (CB012526) |
 | Phase | 1: foundation and environment setup |
-| Final full run | 2026-12-18 09:39:37 +0530, `scripts/run_tests.sh`, exit 0, **11/11 checks passed** |
+| Final full run | 2026-12-18 10:17:25 +0530, `scripts/run_tests.sh`, exit 0, **11/11 checks passed** (after the final Heart Guard rebuild and documentation edits, step 107) |
 | Raw evidence | [`run_tests_output.txt`](../evidence/phase1/run_tests_output.txt), per-suite logs in `logs/tests/` (git-ignored) |
 
 > **Scope statement.** Phase 1 tests verify the *engineering foundation*: tooling, service start-up, the health endpoint, error handling, configuration safety, MQTT messaging, dataset acquisition and integrity, and the two client skeletons. **No machine-learning model has been trained and no classification, explanation or alert result exists yet.** Every number below came from a command executed in this environment. Synthetic data appears only in labelled library smoke checks and is never reported as a research result. Planned evaluation (Phases 2–4) is described in [`data-flow.md`](../architecture/data-flow.md) (R2, R3) and [`reproducibility.md`](../architecture/reproducibility.md).
@@ -43,17 +43,17 @@ The single entry point is `scripts/run_tests.sh [python] [dashboard] [flutter] [
 
 ## 3. Summary of the final run
 
-Source: [`run_tests_output.txt`](../evidence/phase1/run_tests_output.txt). All four services were running (started by `scripts/start_all.sh`).
+Source: [`run_tests_output.txt`](../evidence/phase1/run_tests_output.txt). All four services were running. MQTT, the backend and the dashboard were started by `scripts/start_all.sh`. The web app was served by `scripts/start_heart_guard_web.sh --rebuild --background` after its final release rebuild (step 106).
 
 | # | Check | Result | Duration | Key output |
 |---|---|---|---|---|
 | 1 | python: ruff check | PASS | 0 s | `All checks passed!` |
-| 2 | python: ruff format --check | PASS | 0 s | `50 files already formatted` (39 `.py` files plus Python code blocks in 11 Markdown files) |
-| 3 | python: pytest + coverage | PASS | 7 s | `57 passed in 6.41s`, 0 skipped; branch coverage 62% |
+| 2 | python: ruff format --check | PASS | 1 s | `59 files already formatted` (39 `.py` files plus Python code blocks in 20 Markdown files) |
+| 3 | python: pytest + coverage | PASS | 7 s | `57 passed in 7.33s`, 0 skipped; branch coverage 62% |
 | 4 | dashboard: pint --test | PASS | 0 s | `{"tool":"pint","result":"passed"}` |
-| 5 | dashboard: php artisan test | PASS | 1 s | 5 tests, 5 passed, 19 assertions, 148 ms |
-| 6 | flutter: analyze | PASS | 9 s | `No issues found!` |
-| 7 | flutter: test | PASS | 3 s | `+15: All tests passed!` |
+| 5 | dashboard: php artisan test | PASS | 1 s | 5 tests, 5 passed, 19 assertions, 129 ms |
+| 6 | flutter: analyze | PASS | 6 s | `No issues found!` |
+| 7 | flutter: test | PASS | 9 s | `+15: All tests passed!` |
 | 8 | integration: backend GET /api/v1/health | PASS | 0 s | `success: true`, `status: healthy`, version 0.1.0 |
 | 9 | integration: Cardio Track GET / | PASS | 0 s | HTTP 200, page contains "Cardio Track" |
 | 10 | integration: Heart Guard web assets | PASS | 0 s | `/`, `/main.dart.js`, `/flutter_bootstrap.js`, `/canvaskit/canvaskit.wasm` all HTTP 200 |
@@ -100,7 +100,7 @@ The coverage gaps in the data-acquisition CLI are acknowledged, not hidden. Thos
 ### 4.2 Python static analysis
 
 - `ruff check .`: all checks pass. The rule set is `E, F, W, I, B, UP, S, BLE` (including flake8-bandit security rules), line length 120.
-- `ruff format --check .`: 50 files already formatted.
+- `ruff format --check .`: 59 files already formatted.
 - Three initial findings were fixed rather than suppressed wholesale (defect D-05). Eight targeted, single-rule `noqa` annotations remain in the code base. Seven carry an inline justification (for example `S311 - retry jitter`, `BLE001 - any failure means the database is unavailable`). The eighth is `S310` on a fixed loopback URL in `test_devserver.py`. No rule is disabled globally. The only per-path ignores in `pyproject.toml` are `assert` and dummy credentials/temp paths in `tests/`, and Python 3.9-compatible typing syntax in `ml_engine/data/`.
 
 ### 4.3 Cardio Track (Laravel)
@@ -133,7 +133,7 @@ The coverage gaps in the data-acquisition CLI are acknowledged, not hidden. Thos
 | Broker configuration validation (`mosquitto --test-config`, development config and rendered TLS device template) | OK | [log steps 14, 22, 23](../evidence/development-log.md#appendix-a-command-and-outcome-log) |
 | CLI round trip (`mosquitto_sub -C 1 -q 1` / `mosquitto_pub -q 1`) | PASS, exact topic and payload | [log step 16](../evidence/development-log.md#appendix-a-command-and-outcome-log) |
 | Scripted round trip, 20 messages, QoS 1 | **20/20 in order**; loopback latency min 0.12 / median 0.153 / max 0.197 ms | [`mqtt_pubsub_result.json`](../evidence/phase1/mqtt_pubsub_result.json) |
-| Final run, 10 messages, QoS 1 | 10/10 in order; median 0.112 ms | run_tests output |
+| Final run, 10 messages, QoS 1 | 10/10 in order; loopback latency min 0.088 / median 0.103 / max 0.179 ms | [`run_tests_output.txt`](../evidence/phase1/run_tests_output.txt) |
 | pytest: payload integrity at QoS 0 and 1; retained status delivered to a late subscriber | 3/3 | §4.1 |
 | Broker not reachable from the LAN address | Confirmed | [log steps 17, 89](../evidence/development-log.md#appendix-a-command-and-outcome-log) |
 
@@ -239,7 +239,7 @@ Full narrative, causes and evidence are in the [development log](../evidence/dev
 | D-08 | Dashboard layout overflow at narrow widths | Screenshot review | Stacked labels, `break-all`, wrapping header and tables | Screenshot evidence |
 | D-09 | `flutter analyze`: 8 errors from a missing test fixture file | Analyzer | Added `test/support/health_fixtures.dart` | Analyzer gate |
 | D-10 | iOS simulator build fails | Build attempt | **Not fixable without administrator rights**; documented | n/a (blocked) |
-| D-11 | Flutter web build loaded CanvasKit from a Google CDN | Build output review | `--no-web-resources-cdn` | Offline render check |
+| D-11 | Flutter web build loaded CanvasKit from a Google CDN | Build output review | `--no-web-resources-cdn` | Offline render check; Chrome network log, 0 third-party requests (step 106) |
 | D-12 | Chart axis labels non-round (1.92, 0.26) | Screenshot review | `AxisScale` helper | 4 unit tests |
 | D-13 | Script could not detect missing commands (`PIPESTATUS` inside `$(...)`) | Code review | `command -v` check | Fixed before first use |
 | D-14 | `cardio-track/.env` created 0644 by the scaffold | Permission check during the install-script rerun | `chmod 600` in the install script | Idempotent rerun |
@@ -254,9 +254,10 @@ This section records the verification done when creating the initial local commi
 | Identity | `git config --local` | The repository-local `user.name` is the student's name. `user.email` is the GitHub no-reply address, so no personal e-mail address is recorded. Global Git configuration is unchanged. `core.autocrlf=input`. |
 | Remote | `git remote -v` | **None configured. Nothing has been pushed.** |
 | Ignore rules | `git check-ignore -v -n` on 26 representative paths ([`git_ignore_check.txt`](../evidence/phase1/git_ignore_check.txt)) | **26/26 ignored**, each by the intended rule (categories listed below the table) |
-| Staged content | `git diff --cached --name-only`, `git diff --cached --numstat` | **235 files** before this section was added. The largest is `cardio-track/composer.lock` (320 KB). The only binary files are the 3 evidence screenshots and the icons and launch images from the Flutter template. No dataset, database, model, log or build output. |
+| Staged content | `git diff --cached --name-only`, `git diff --cached --numstat` | **235 files** reviewed, then the ignore-check evidence file was added (236 in the commit). The largest is `cardio-track/composer.lock` (320 KB). The only binary files are the 3 evidence screenshots and the icons and launch images from the Flutter template. No dataset, database, model, log or build output. |
 | Secret scan | `git grep --cached` for `APP_KEY` values, private-key blocks and token patterns (GitHub, AWS, OpenAI-style, Slack) | **No matches.** Secret keys appear only in the two `.env.example` files: `SECRET_KEY`/`JWT_SECRET_KEY` = `change-me`, and empty `APP_KEY` and `MQTT_PASSWORD`. The backend never uses these values as keys. In production it refuses to start; in development it substitutes an ephemeral random value with a warning (`tests/backend/test_config.py`). |
 | Personal and machine data | `git grep --cached -i` for the macOS user name, computer name, `/Users/`, private LAN addresses and e-mail addresses | **No matches.** The only e-mail addresses are Laravel's `example.com` defaults. The dataset provenance files contain relative paths only. |
+| Initial commit | `git commit`, `git log -1`, `git status --short` | `bbb9eef35fc955d5b8763ecffdbefd567417413a` on `main`, 18 December 2026 10:10:45 +0530, 236 files. The working tree was clean afterwards. **No push.** |
 
 The 26 ignore checks cover:
 

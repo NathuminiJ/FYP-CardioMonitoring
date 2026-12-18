@@ -42,12 +42,14 @@ Phase 1: foundation and environment set-up. No clinical, machine-learning or exp
 
 - `.env` files are generated with random secrets and owner-only permissions (0600). They are excluded from Git, together with datasets, databases, logs and build output.
 - Every development service binds to `127.0.0.1` only. This was verified from the LAN address.
+- A Chrome network log of both user interfaces recorded no third-party requests ([`ui_network_check.txt`](documentation/evidence/phase1/ui_network_check.txt)).
 - Dependency audits found no known vulnerabilities: `composer audit`, `npm audit`, and `pip-audit` on 165 pinned Python packages.
 
 ### Known issues
 
 - Native iOS builds are blocked until the Xcode first-launch tasks and the iOS platform are installed (administrator action). Flutter Web is the verified fallback.
 - The ESP32 Arduino core is not installed yet; firmware work starts in Phase 3.
+- The Heart Guard web build bundles only the Roboto font. Glyphs outside it, such as emoji or Sinhala and Tamil script, would fetch fallback fonts from Google Fonts ([L-28](documentation/requirements/research-limitations.md#7-engineering-and-environment)).
 - See [PROJECT_STATUS.md](PROJECT_STATUS.md) for all open blockers and user actions.
 
 [Unreleased]: #unreleased

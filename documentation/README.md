@@ -52,6 +52,7 @@ All documents distinguish what is **implemented and verified** in Phase 1 from w
 | `pip_audit.txt` | Python dependency vulnerability audit: 165 pinned packages, 0 known vulnerabilities |
 | `ptbxl_verify_records100.txt` | Full SHA-256 verification of the PTB-XL metadata and 100 Hz records |
 | `network_exposure.txt` | Listening sockets: every service bound to loopback |
+| `ui_network_check.txt` | Chrome network log of both user interfaces: no third-party requests |
 | `git_ignore_check.txt` | `git check-ignore` results for 26 sensitive or generated paths (26/26 ignored) |
 | `flutter_doctor.txt`, `flutter_devices.txt` | Flutter toolchain and devices |
 | `heart_guard_ios_build_blocker.txt` | The native iOS build failure and its cause |

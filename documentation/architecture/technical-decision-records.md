@@ -188,11 +188,16 @@
 
 ## TDR-016: Self-contained Flutter Web build and development-only iOS transport exception
 
-* **Context.** By default, Flutter Web downloads CanvasKit and fonts from Google's CDN (`www.gstatic.com`). That leaks usage to a third party and breaks offline demonstrations. On iOS, App Transport Security blocks plain-HTTP calls to the local backend.
+* **Context.** By default, Flutter Web downloads CanvasKit from Google's CDN (`www.gstatic.com`) and fonts from Google Fonts (`fonts.gstatic.com`). That leaks usage to a third party and breaks offline demonstrations. On iOS, App Transport Security blocks plain-HTTP calls to the local backend.
 * **Decision.**
-  * Build web with `flutter build web --release --no-web-resources-cdn`, so CanvasKit and fonts are served locally by `scripts/serve_static.py` with correct MIME types and security headers.
+  * Build web with `flutter build web --release --no-web-resources-cdn`. CanvasKit and the Roboto font are then bundled and served locally by `scripts/serve_static.py`, with correct MIME types and security headers.
   * In `ios/Runner/Info.plist`, `NSAllowsLocalNetworking` is enabled for development only, with a comment. Production builds must use HTTPS.
-* **Consequences.** (+) Works offline: identical rendering was verified with external DNS blocked. No third-party requests. (−) A larger local build output. The iOS setting must be revisited before any non-local deployment.
+* **Consequences.**
+  * (+) Works offline: rendering was identical with external DNS blocked (step 64).
+  * (+) A Chrome network log shows that all 13 requests made by the current screen go to `localhost:3000` or the backend on `127.0.0.1:5001`; there are no third-party requests (step 106, [`ui_network_check.txt`](../evidence/phase1/ui_network_check.txt)).
+  * (−) The build output is larger.
+  * (−) Only Roboto is bundled. Text needing glyphs outside Roboto, such as emoji or non-Latin scripts, would make the engine download fallback fonts from Google Fonts. The engine still contains that default URL. Later screens must avoid such glyphs or host the fallback fonts locally (engine `fontFallbackBaseUrl` setting).
+  * (−) The iOS setting must be revisited before any non-local deployment.
 
 ## TDR-017: Never present stale or missing data as current
 

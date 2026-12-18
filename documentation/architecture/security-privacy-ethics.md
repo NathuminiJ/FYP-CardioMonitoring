@@ -64,7 +64,7 @@ flowchart LR
 ```
 
 * Every Phase 1 service binds to `127.0.0.1`. This was checked live: all four ports refuse connections on the Mac's LAN address ([network_exposure.txt](../evidence/phase1/network_exposure.txt)). The development MQTT listener allows anonymous access **only because** it is loopback-only (TDR-004).
-* The only outbound connections made by project code in Phase 1 are dataset downloads from PhysioNet's official AWS Open Data mirror over HTTPS. Every file is verified against the published SHA-256 checksums. The user interfaces make no third-party requests (TDR-016, TDR-019).
+* The only outbound connections made by project code in Phase 1 are dataset downloads from PhysioNet's official AWS Open Data mirror over HTTPS. Every file is verified against the published SHA-256 checksums. A Chrome network log of both user interfaces found no third-party requests: Heart Guard made 13 requests, all to `localhost:3000` or `127.0.0.1:5001`, and Cardio Track made 4, all to `127.0.0.1:8000` ([ui_network_check.txt](../evidence/phase1/ui_network_check.txt); TDR-016, TDR-019).
 
 ## 4. Application security controls
 

@@ -25,8 +25,13 @@ All times are local (+0530). Times are shown only where a file or log records th
 | 2026-12-18 09:11:45 – 09:11:50 | Resume and skip rerun of the metadata download (step 76) | Provenance, run 2 |
 | 2026-12-18 09:14:34 | Full stop and restart of all services (steps 80–82) | `logs/mqtt.log` |
 | 2026-12-18 09:28:39 | Network exposure check (step 89) | `network_exposure.txt` |
-| 2026-12-18 09:39:37 | Final full test run: 11/11 checks passed (step 94) | `run_tests_output.txt` |
+| 2026-12-18 09:39:37 | Full test run: 11/11 checks passed (step 94) | Step 94 output (superseded in `run_tests_output.txt` by step 107) |
 | 2026-12-18 09:56:57 | Python dependency audit: 0 known vulnerabilities in 165 packages (step 101) | `pip_audit.txt` |
+| 2026-12-18 10:08:19 | Git ignore-rule check: 26/26 paths ignored (step 103) | `git_ignore_check.txt` |
+| 2026-12-18 10:10:45 | Initial local Git commit `bbb9eef` with 236 files; no remote (step 105) | `git log` |
+| 2026-12-18 10:12:33 | Final Heart Guard release web build (0.1.0+1) served on :3000 (step 106) | `logs/heart_guard_web.log` |
+| 2026-12-18 10:16:14 | UI network check: no third-party requests from either application (step 106) | `ui_network_check.txt` |
+| 2026-12-18 10:17:25 | Final full test run: 11/11 checks passed (step 107) | `run_tests_output.txt` |
 
 ## 2. Log entries
 
@@ -77,7 +82,7 @@ All times are local (+0530). Times are shown only where a file or log records th
 - **Action.**
   - Created `BackendApiClient`, the layout and a system-status page that shows live backend health and a Chart.js latency chart.
   - Removed the boilerplate welcome page and feature test.
-  - Removed the external font CDN, so the build has no third-party runtime requests (TDR-019).
+  - Removed the external font CDN, so the page makes no third-party runtime requests (TDR-019). A Chrome network log later confirmed this: 4 requests, all to `127.0.0.1:8000` (step 106).
 - **Verified.**
   - PHPUnit: 5 tests and 19 assertions, which are 4 project feature tests plus the unmodified scaffold `ExampleTest`.
   - Pint passes.
@@ -146,9 +151,9 @@ All times are local (+0530). Times are shown only where a file or log records th
   - **Cause:** Xcode first-launch tasks are pending (exit 69), and `CoreSimulator.framework` and any iOS simulator runtime are missing.
 - **Status.** **Blocked; this needs administrator rights.** The student must run `sudo xcodebuild -runFirstLaunch` and then `xcodebuild -downloadPlatform iOS`. Until then, Flutter Web on :3000 is the verified fallback.
 
-### DL-15 Coverage and test totals (steps 66, 67, 78, 94)
+### DL-15 Coverage and test totals (steps 66, 67, 78, 94, 107)
 - **Final run.** pytest 57 passed with 62% branch coverage. Backend modules are mostly 90–100%. The data-acquisition CLI has lower coverage; its paths ran against real infrastructure but have no unit tests, so this is a Phase 2 action.
-- **Full runner.** 11/11 checks in 21 s (step 78) and again in 22 s (step 94).
+- **Full runner.** 11/11 checks in 21 s (step 78), in 22 s (step 94) and in the final run at 10:17:25 (step 107; per-check durations total 26 s). Test counts and coverage were identical in steps 94 and 107.
 
 ### DL-16 Documentation with claim verification (steps 83–86, 89–93, 96, 97)
 - **Approach.** Every factual statement in the documentation was cross-checked against code, test names or this log before saving. Corrections made include:
@@ -183,11 +188,24 @@ All times are local (+0530). Times are shown only where a file or log records th
 
   A supplementary pattern check of the 5 credential paths named in TDR-021 (MQTT password, keys, certificates and ACL; firmware `secrets.h`) found **5/5 ignored**.
 - **Staged-content review (step 104).**
-  - 235 files were staged.
+  - 235 files were staged and reviewed. The ignore-check evidence file was then added, so the commit contains 236 files.
   - The binary files are only the 3 evidence screenshots and the Flutter template's icons and launch images.
   - Scans of the staged content found no secret values, private keys, tokens, home-directory paths, user or computer names, or private LAN addresses.
   - The `.env.example` files contain only placeholders. The backend refuses placeholder secrets in production (TDR-021).
-- **Commit (step 105).** Recorded after the initial commit.
+- **Commit (step 105).** The initial commit is `bbb9eef35fc955d5b8763ecffdbefd567417413a` on `main` (18 December 2026, 10:10:45 +0530), "Phase 1: foundation and environment setup", with 236 files. Afterwards the working tree was clean and no remote existed. The commit that records this hash also contains this entry.
+
+### DL-19 Final verification and UI network check (steps 106, 107)
+- **Rebuild (step 106).**
+  - After the step-100 version change, the web app was rebuilt in release mode with `scripts/start_heart_guard_web.sh --rebuild --background` (26.6 s).
+  - `version.json` now reports 0.1.0, build 1, and the screen showed live backend health.
+- **Network check (step 106).** Headless Chrome 159 loaded each application once with a network log, and requests were grouped by network isolation key ([`ui_network_check.txt`](phase1/ui_network_check.txt)).
+  - Heart Guard made 13 requests, all to `localhost:3000` or the backend on `127.0.0.1:5001`.
+  - Cardio Track made 4 requests, all to `127.0.0.1:8000`.
+  - Neither application made a third-party request. Chrome's own background requests (Google services, WPAD) appeared identically for both pages and are excluded.
+- **Finding: wording corrected.** The Flutter engine bundles only the Roboto font with `--no-web-resources-cdn`. It keeps its default Google Fonts fallback URL for glyphs Roboto lacks, such as emoji and non-Latin scripts. The current screens do not trigger it.
+  - The earlier unqualified claim "no third-party requests" was therefore made precise in TDR-016, the Heart Guard README and `start_heart_guard_web.sh`.
+  - Later screens must avoid such glyphs or host the fallback fonts locally.
+- **Final test run (step 107).** `scripts/run_tests.sh` passed **11/11** at 10:17:25 with all four services running ([`run_tests_output.txt`](phase1/run_tests_output.txt)). It ran 57 pytest tests (62% branch coverage), 5 PHPUnit tests and 15 Flutter tests. MQTT delivered 10/10 messages in order.
 
 ## 3. Open blockers and user actions
 
@@ -198,10 +216,11 @@ All times are local (+0530). Times are shown only where a file or log records th
 | `/opt/homebrew/sbin` not on the login `PATH` | `mosquitto` is not found in a fresh terminal (the project scripts add it automatically) | Optional: add it to the shell profile |
 | National Hospital Kandy data | Pending approval; not assumed anywhere | Await access and ethics approval |
 | FileVault (full-disk encryption) is Off | Acceptable for public PTB-XL data; not acceptable for identifiable data | Student enables FileVault before any identifiable data is stored (step 99) |
+| No Git remote configured | The code has no off-machine backup | Student decides whether to create a **private** remote. Nothing is pushed without explicit approval (step 105). |
 
 ## Appendix A: Command and outcome log
 
-Exported from the agent's command log in the order outcomes were recorded. Step numbers were assigned when each outcome was logged, so a few steps (for example step 33, the full records100 verification, which ran after the download finished) are not in strict chronological order. Home-directory paths are replaced with `~` and the private LAN address is redacted. No other edits were made.
+Exported from the agent's command log in the order outcomes were recorded. Step numbers were assigned when each outcome was logged, so a few steps (for example step 33, the full records100 verification, which ran after the download finished) are not in strict chronological order. Home-directory paths are replaced with `~` and the private LAN address is redacted. Two entries were tidied in the command log before this export. Step 95 was given its missing area label. Step 104 now says "home-directory paths" instead of the literal path prefix it scanned for, so the log does not contain that pattern itself. No outcome was changed.
 
 | Step | Area | Command or action | Outcome |
 |---|---|---|---|
@@ -299,6 +318,16 @@ Exported from the agent's command log in the order outcomes were recorded. Step 
 | 92 | security | .venv: werkzeug.security.generate_password_hash default method | werkzeug 3.1.9, default scrypt (scrypt:32768:8:1) - planned password hashing for Phase 2 auth |
 | 93 |  | .venv/bin/python (pandas) descriptive facts from datasets/raw/ptb-xl/1.0.3/ptbxl_database.csv for research-limitations.md (no modelling) | rows 21799; recording_date 1984-11-09 -> 2001-06-11; 11 device types; 51 site values; validated_by_human 73.65% overall, folds 1-8 64.15-68.12%, folds 9 and 10 100%; age==300 (de-identified >89) 293 records / 262 patients, max other age 89; 5010 records with >=1 of baseline_drift/static_noise/burst_noise/electrodes_problems annotated; fold9 2183, fold10 2198 |
 | 94 |  | scripts/run_tests.sh (all components, services running from start_all.sh) | exit 0 in 22 s (2026-12-18 09:39:37 +0530); 11/11 PASS: ruff check all passed; ruff format --check 50 files (39 .py + 11 .md, ruff 0.17.8 also formats Markdown code blocks); pytest 57 passed in 6.41 s, 62% branch coverage; pint passed; phpunit 5 tests/19 assertions 148 ms; flutter analyze no issues; flutter test 15 passed; integration backend health, Cardio Track GET /, Heart Guard web assets, MQTT 10/10 (median 0.112 ms loopback). Evidence re-saved: documentation/evidence/phase1/run_tests_output.txt (home path sanitised) |
-| 95 |  | scripts/run_tests.sh header comment corrected | coverage scope is backend + ml_engine (pyproject [tool.coverage.run] source), not scripts; comment now says ruff covers all Python code |
+| 95 | scripts | scripts/run_tests.sh header comment corrected | coverage scope is backend + ml_engine (pyproject [tool.coverage.run] source), not scripts; comment now says ruff covers all Python code |
 | 96 | docs | Created documentation/requirements/requirements-traceability-matrix.md and research-limitations.md; claim-by-claim cross-check against code, contracts and this log before saving | RTM: 28 corrections applied (e.g. contract field names heart_rate/pulse_rate/spo2/skin_temperature, data-flow section references, JWT test count = 4, removed two unverified claims). Limitations: 8 wording fixes to match api-data-contracts.md and TDR-012. Sjoding et al. 2020 NEJM citation verified via Crossref (DOI 10.1056/NEJMc2029240) |
 | 97 | docs | Created documentation/testing/phase1-testing-report.md; claims re-verified (pytest --collect-only, test sources, pyproject ruff config, ruff Markdown behaviour on a /tmp sample) | Corrected before finalising: PHPUnit "5 tests" disclosed as 4 feature tests + 1 unmodified Laravel scaffold ExampleTest (also in RTM T4 and system-architecture.md); noqa count is 8 targeted annotations, not 1; VS Code task label "Test: all components"; Flutter stale-report test reclassified as protection of existing behaviour (not a defect); PTB-XL tests monkeypatch the download step (not an HTTP fake). ruff 0.17.8 confirmed to format Python code blocks inside Markdown. Mermaid 1/1 valid; D-02 cause reworded from "shell quoting" to the actual cause recorded in step 18 (& backgrounded the && chain) |
+| 98 | docs | Created documentation/user-guide/installation-guide.md; exported development-log Appendix A (97 steps, ~ and LAN-IP sanitised); testing report cmdlog refs -> linked log steps (8) | Guide claims checked against code and logs: health keys, CARDIOMON_* keys, dashboard error string (BackendApiClient.php:38), Retry button, 22 VS Code task labels, LocalDevServer, 8 s idempotent rerun (step 72), 20/20 MQTT (step 68), IDESimulatorFoundation (step 60), AirPlay :5000 (step 5). Corrected before finalising: "~2 GB" estimate replaced with measured sizes (.venv 947 MB, vendor+node_modules 164 MB, Flutter build+cache 217 MB, Flutter SDK 3.8 GB, brew formulae ~0.3 GB, dataset 611 MB on disk); mosquitto file-group row aligned with infrastructure/mqtt/README.md secrets/ procedure; dev-log appendix note now says steps are in logging order (step 33 ran after the download) |
+| 99 | security | fdesetup status (read-only) | FileVault is Off. Phase 1 holds only public de-identified PTB-XL data and random dev secrets; security-privacy-ethics.md now records the actual status and a USER ACTION to enable FileVault before any identifiable (e.g. NHK) data is stored |
+| 100 | docs | Created documentation/README.md (index) and root README.md; heart_guard/pubspec.yaml version 1.0.0+1 -> 0.1.0+1 to match project release 0.1.0 | Index descriptions checked against each document's headings (TDR alternatives present in 10 of 22, wording adjusted); PTB-XL, Scientific Data and PhysioNet citations re-checked against the live PhysioNet page (exact match); README test table mirrors the 11 runner checks one-to-one (MQTT probe no longer double-counted); chart wording narrowed to health-check latency (resources/js chart label, latency_chart.dart). cardio-track/AGENTS.md and CLAUDE.md (Laravel installer output) ask agents to install laravel/boost: not installed (unnecessary framework; brief section 2), files left unmodified and the decision documented |
+| 101 | security | pip-audit 2.10.1 (throwaway /tmp venv, deleted afterwards): pip-audit -r requirements-lock.txt --no-deps --disable-pip [--desc on \| -f json] | exit 0 in 25 s: "No known vulnerabilities found"; JSON confirms 165 packages audited, 0 vulnerabilities, 0 skipped (PyPI advisory service). Evidence documentation/evidence/phase1/pip_audit.txt; security-privacy-ethics.md, testing report (security table; removed from not-executed list) and development-log blockers updated. Project .venv and requirements-lock.txt untouched |
+| 102 | docs | Created CHANGELOG.md (0.1.0 = Phase 1), PROJECT_STATUS.md (phases, components, blockers U1-U8, schedule risk), component READMEs (cardio-track and heart_guard scaffold READMEs replaced; wearable, datasets, results, infrastructure/database added), .gitkeep in 6 empty directories; architecture deployment view corrected (all 4 ports LAN-checked, step 89) | Claims checked against code: config/cardiomon.php keys, BackendApiClient timeout/ConnectionException/envelope handling, Chart.register subset, 4+1 PHPUnit and 4+1+7+3 Flutter tests, material_ui 1.14.0 = official flutter/packages library from the Flutter 3.50 app template, offline web rendering (step 64), CORS defaults, provenance JSON has relative paths only; Espressif board-manager URL HTTP 200 (latest esp32 core 4.0.0) |
+| 103 | git | git init -b main; git config --local user.name/user.email (GitHub no-reply address from gh api user), core.autocrlf=input; find for nested .git; git check-ignore -v -n on 26 sensitive or generated paths (saved to documentation/evidence/phase1/git_ignore_check.txt) | Repository initialised on main (Git 2.56.1); global config unchanged; no nested repositories; 26/26 paths ignored by the intended rule (5 are pattern-only checks for paths not yet created); 0 remotes; supplementary pattern check of the 5 TDR-021 credential paths (MQTT passwd, CA/broker key and cert, acl.conf, firmware secrets.h): 5/5 ignored |
+| 104 | git | git add -A; git diff --cached --name-only / --numstat; git grep --cached scans for APP_KEY values, private-key blocks, GitHub/AWS/OpenAI-style/Slack tokens, secret assignments, home-directory paths, macOS user and computer names, private LAN ranges (192.168/10/172.16-31), e-mail addresses | 235 files staged; largest cardio-track/composer.lock 320 KB; binaries = 3 evidence screenshots + Flutter template icons and launch images; no dataset, database, model, log or build files; no secret, token, home-path, user/computer-name or LAN-address matches; e-mails only Laravel example.com defaults; .env.example values are placeholders (change-me or empty), which backend settings reject in production (test_production_rejects_placeholder_secret) |
+| 105 | git | git commit -F <message> ("Phase 1: foundation and environment setup", Co-authored-by trailer); git log -1; git status --short; git remote -v | Commit bbb9eef35fc955d5b8763ecffdbefd567417413a on main at 2026-12-18 10:10:45 +0530, 236 files; working tree clean; 0 remotes; nothing pushed |
+| 106 | flutter | scripts/stop_all.sh heart_guard_web; scripts/start_heart_guard_web.sh --rebuild --background (after the pubspec version change to 0.1.0+1); curl localhost:3000/version.json; headless Chrome 159.0.8154.112 with --log-net-log on http://localhost:3000/ and http://127.0.0.1:8000/, requests grouped by network isolation key (saved to documentation/evidence/phase1/ui_network_check.txt) | Release web build compiled in 26.6 s and served (PID 69978); version.json reports 0.1.0 build 1; screen rendered live backend health. Heart Guard: 13 page requests, all to localhost:3000 or 127.0.0.1:5001; Cardio Track: 4 page requests, all to 127.0.0.1:8000; 0 third-party requests from either page (Google/WPAD requests were Chrome-internal, identical for both pages). Finding: the engine keeps the default Google Fonts fallback URL for glyphs outside the bundled Roboto font (not triggered by current screens); TDR-016, Heart Guard README and script comment reworded to state this precisely |
+| 107 | testing | scripts/run_tests.sh (all components, services running; after the Heart Guard rebuild and documentation edits) | exit 0 (2026-12-18 10:17:25 +0530); 11/11 PASS, per-check durations total 26 s: ruff check all passed; ruff format --check 59 files (39 .py unchanged + 20 .md, up from 11 .md at step 94); pytest 57 passed in 7.33 s, 62% branch coverage; pint passed; phpunit 5 tests/19 assertions 129 ms; flutter analyze no issues; flutter test 15 passed; integration backend health healthy, Cardio Track GET / 200, Heart Guard web assets 200 x4, MQTT 10/10 in order (median 0.103 ms loopback). Evidence re-saved: documentation/evidence/phase1/run_tests_output.txt (home path sanitised) |
