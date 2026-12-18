@@ -1,0 +1,45 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: Flask API (debug, 127.0.0.1:5001)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "backend",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "env": { "APP_ENV": "development", "FLASK_DEBUG": "0" },
+      "preLaunchTask": "Stop: backend",
+      "justMyCode": true,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Tests: pytest (current file)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["${file}", "-q"],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "justMyCode": false,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Heart Guard: Flutter (Chrome)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/heart_guard",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "args": ["--web-port", "3000"],
+      "preLaunchTask": "Stop: Heart Guard web"
+    },
+    {
+      "name": "Heart Guard: Flutter (iOS Simulator)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/heart_guard",
+      "program": "lib/main.dart"
+    }
+  ]
+}

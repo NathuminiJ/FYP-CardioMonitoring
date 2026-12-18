@@ -1,0 +1,328 @@
+{
+  "generated_at": "2026-12-18T03:34:03.139514Z",
+  "platform": {
+    "system": "macOS-26.6.1-arm64-arm-64bit",
+    "machine": "arm64"
+  },
+  "interpreter": {
+    "executable": ".venv/bin/python",
+    "version": "3.11.18",
+    "implementation": "CPython",
+    "required": "3.11",
+    "in_project_venv": true,
+    "passed": true
+  },
+  "imports": [
+    {
+      "module": "numpy",
+      "distribution": "numpy",
+      "version": "2.4.6",
+      "passed": true,
+      "import_seconds": 0.032
+    },
+    {
+      "module": "pandas",
+      "distribution": "pandas",
+      "version": "3.1.2",
+      "passed": true,
+      "import_seconds": 0.153
+    },
+    {
+      "module": "scipy",
+      "distribution": "scipy",
+      "version": "1.17.1",
+      "passed": true,
+      "import_seconds": 0.007
+    },
+    {
+      "module": "sklearn",
+      "distribution": "scikit-learn",
+      "version": "1.9.1",
+      "passed": true,
+      "import_seconds": 0.586
+    },
+    {
+      "module": "xgboost",
+      "distribution": "xgboost",
+      "version": "3.2.0",
+      "passed": true,
+      "import_seconds": 0.087
+    },
+    {
+      "module": "imblearn",
+      "distribution": "imbalanced-learn",
+      "version": "0.14.2",
+      "passed": true,
+      "import_seconds": 0.349
+    },
+    {
+      "module": "joblib",
+      "distribution": "joblib",
+      "version": "1.6.0",
+      "passed": true,
+      "import_seconds": 0.0
+    },
+    {
+      "module": "wfdb",
+      "distribution": "wfdb",
+      "version": "6.3.0",
+      "passed": true,
+      "import_seconds": 0.039
+    },
+    {
+      "module": "neurokit2",
+      "distribution": "neurokit2",
+      "version": "0.3.0",
+      "passed": true,
+      "import_seconds": 0.36
+    },
+    {
+      "module": "shap",
+      "distribution": "shap",
+      "version": "0.51.0",
+      "passed": true,
+      "import_seconds": 0.227
+    },
+    {
+      "module": "lime",
+      "distribution": "lime",
+      "version": "0.2.0.1",
+      "passed": true,
+      "import_seconds": 0.0
+    },
+    {
+      "module": "flask",
+      "distribution": "flask",
+      "version": "3.1.3",
+      "passed": true,
+      "import_seconds": 0.034
+    },
+    {
+      "module": "flask_cors",
+      "distribution": "flask-cors",
+      "version": "6.0.5",
+      "passed": true,
+      "import_seconds": 0.001
+    },
+    {
+      "module": "flask_sqlalchemy",
+      "distribution": "flask-sqlalchemy",
+      "version": "3.1.1",
+      "passed": true,
+      "import_seconds": 0.121
+    },
+    {
+      "module": "flask_jwt_extended",
+      "distribution": "flask-jwt-extended",
+      "version": "4.7.4",
+      "passed": true,
+      "import_seconds": 0.003
+    },
+    {
+      "module": "flask_migrate",
+      "distribution": "flask-migrate",
+      "version": "4.1.0",
+      "passed": true,
+      "import_seconds": 0.094
+    },
+    {
+      "module": "sqlalchemy",
+      "distribution": "sqlalchemy",
+      "version": "2.1.10",
+      "passed": true,
+      "import_seconds": 0.0
+    },
+    {
+      "module": "paho.mqtt.client",
+      "distribution": "paho-mqtt",
+      "version": "2.2.0",
+      "passed": true,
+      "import_seconds": 0.004
+    },
+    {
+      "module": "dotenv",
+      "distribution": "python-dotenv",
+      "version": "1.2.4",
+      "passed": true,
+      "import_seconds": 0.002
+    },
+    {
+      "module": "pydantic",
+      "distribution": "pydantic",
+      "version": "2.14.4",
+      "passed": true,
+      "import_seconds": 0.015
+    },
+    {
+      "module": "requests",
+      "distribution": "requests",
+      "version": "2.34.2",
+      "passed": true,
+      "import_seconds": 0.0
+    },
+    {
+      "module": "matplotlib",
+      "distribution": "matplotlib",
+      "version": "3.11.2",
+      "passed": true,
+      "import_seconds": 0.003
+    },
+    {
+      "module": "seaborn",
+      "distribution": "seaborn",
+      "version": "0.13.2",
+      "passed": true,
+      "import_seconds": 0.018
+    },
+    {
+      "module": "jupyterlab",
+      "distribution": "jupyterlab",
+      "version": "4.7.0",
+      "passed": true,
+      "import_seconds": 0.732
+    },
+    {
+      "module": "pytest",
+      "distribution": "pytest",
+      "version": "9.2.0",
+      "passed": true,
+      "import_seconds": 0.0
+    },
+    {
+      "module": "pytest_cov",
+      "distribution": "pytest-cov",
+      "version": "7.1.0",
+      "passed": true,
+      "import_seconds": 0.001
+    },
+    {
+      "module": "ruff",
+      "distribution": "ruff",
+      "version": "0.17.8",
+      "passed": true,
+      "import_seconds": 0.001
+    }
+  ],
+  "pip_check": {
+    "exit_code": 0,
+    "output": "No broken requirements found.",
+    "passed": true
+  },
+  "smoke_tests": [
+    {
+      "name": "signal_filtering_scipy",
+      "passed": true,
+      "skipped": false,
+      "details": {
+        "sampling_rate_hz": 100.0,
+        "samples": 1000,
+        "band_hz": [
+          0.5,
+          40.0
+        ]
+      },
+      "note": "Functional smoke check on synthetic data; not an experimental result.",
+      "seconds": 0.001
+    },
+    {
+      "name": "models_and_smote",
+      "passed": true,
+      "skipped": false,
+      "details": {
+        "models_fitted": [
+          "logistic_regression",
+          "random_forest",
+          "xgboost",
+          "mlp"
+        ],
+        "smote": "balanced two-class synthetic sample"
+      },
+      "note": "Functional smoke check on synthetic data; not an experimental result.",
+      "seconds": 0.159
+    },
+    {
+      "name": "explainability_shap_lime",
+      "passed": true,
+      "skipped": false,
+      "details": {
+        "shap": "TreeExplainer on XGBoost",
+        "shap_values_shape": [
+          10,
+          8
+        ],
+        "lime_features": 5
+      },
+      "note": "Functional smoke check on synthetic data; not an experimental result.",
+      "seconds": 0.035
+    },
+    {
+      "name": "ecg_processing_neurokit2",
+      "passed": true,
+      "skipped": false,
+      "details": {
+        "simulated_heart_rate_bpm": 70,
+        "duration_s": 10,
+        "r_peaks_detected": 11
+      },
+      "note": "Functional smoke check on synthetic data; not an experimental result.",
+      "seconds": 0.034
+    },
+    {
+      "name": "ptbxl_wfdb_read",
+      "passed": true,
+      "skipped": false,
+      "details": {
+        "dataset": "PTB-XL 1.0.3 (real recorded data)",
+        "records_in_database_csv": 21799,
+        "patients_in_database_csv": 18869,
+        "strat_folds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "record_read": "records100/00000/00001_lr",
+        "reader": "wfdb.read_record(layout='uniform')",
+        "sampling_rate_hz": 100,
+        "samples_per_lead": 1000,
+        "leads": [
+          "I",
+          "II",
+          "III",
+          "AVR",
+          "AVL",
+          "AVF",
+          "V1",
+          "V2",
+          "V3",
+          "V4",
+          "V5",
+          "V6"
+        ],
+        "units": [
+          "mV"
+        ],
+        "value_kind": "physical"
+      },
+      "seconds": 0.046
+    },
+    {
+      "name": "plotting_matplotlib_seaborn",
+      "passed": true,
+      "skipped": false,
+      "details": {
+        "backend": "Agg",
+        "png_bytes": 10783
+      },
+      "note": "Functional smoke check on synthetic data; not an experimental result.",
+      "seconds": 0.032
+    }
+  ],
+  "passed": true
+}

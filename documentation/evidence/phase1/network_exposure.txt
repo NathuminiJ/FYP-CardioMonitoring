@@ -1,0 +1,14 @@
+# Network exposure check - 2026-12-18 09:28:39 +0530
+# Command: lsof -nP -iTCP -sTCP:LISTEN (filtered to project ports; USER/DEVICE columns removed)
+mosquitto 66349 127.0.0.1:1883 (LISTEN)
+Python 66365 127.0.0.1:5001 (LISTEN)
+php 66385 127.0.0.1:8000 (LISTEN)
+Python 66403 127.0.0.1:3000 (LISTEN)
+
+# Command: nc -z -G1 -w1 <en0 private LAN address> <port>
+port 1883: not reachable from LAN address (connection refused)
+port 5001: not reachable from LAN address (connection refused)
+port 8000: not reachable from LAN address (connection refused)
+port 3000: not reachable from LAN address (connection refused)
+
+# Result: all four development services bind to 127.0.0.1 only.

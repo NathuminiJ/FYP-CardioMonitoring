@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}",
+    "env": { "PATH": "/opt/homebrew/bin:/opt/homebrew/sbin:${env:PATH}" }
+  },
+  "presentation": { "panel": "dedicated", "clear": true },
+  "tasks": [
+    { "label": "Setup: install dependencies", "type": "shell", "command": "scripts/install_dependencies.sh", "problemMatcher": [] },
+    { "label": "Verify: environment", "type": "shell", "command": "scripts/verify_environment.sh", "problemMatcher": [] },
+    { "label": "Verify: Python environment", "type": "shell", "command": ".venv/bin/python scripts/verify_python_env.py", "problemMatcher": [] },
+
+    { "label": "Start: all services", "type": "shell", "command": "scripts/start_all.sh", "problemMatcher": [] },
+    { "label": "Start: MQTT broker (1883)", "type": "shell", "command": "scripts/start_mqtt.sh --background", "problemMatcher": [] },
+    { "label": "Start: backend API (5001)", "type": "shell", "command": "scripts/start_backend.sh --background", "problemMatcher": [] },
+    { "label": "Start: Cardio Track (8000)", "type": "shell", "command": "scripts/start_dashboard.sh --background", "problemMatcher": [] },
+    { "label": "Start: Heart Guard web (3000)", "type": "shell", "command": "scripts/start_heart_guard_web.sh --background", "problemMatcher": [] },
+    { "label": "Start: Heart Guard web (rebuild)", "type": "shell", "command": "scripts/start_heart_guard_web.sh --rebuild --background", "problemMatcher": [] },
+    { "label": "Status: services", "type": "shell", "command": "scripts/status.sh", "problemMatcher": [] },
+    { "label": "Stop: all services", "type": "shell", "command": "scripts/stop_all.sh", "problemMatcher": [] },
+    { "label": "Stop: backend", "type": "shell", "command": "scripts/stop_all.sh backend", "problemMatcher": [], "presentation": { "reveal": "silent" } },
+    { "label": "Stop: Heart Guard web", "type": "shell", "command": "scripts/stop_all.sh heart_guard_web", "problemMatcher": [], "presentation": { "reveal": "silent" } },
+
+    {
+      "label": "Test: all components",
+      "type": "shell",
+      "command": "scripts/run_tests.sh",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    { "label": "Test: backend + ML (pytest, ruff)", "type": "shell", "command": "scripts/run_tests.sh python", "group": "test", "problemMatcher": [] },
+    { "label": "Test: Cardio Track (php artisan test)", "type": "shell", "command": "scripts/run_tests.sh dashboard", "group": "test", "problemMatcher": [] },
+    { "label": "Test: Heart Guard (flutter analyze, test)", "type": "shell", "command": "scripts/run_tests.sh flutter", "group": "test", "problemMatcher": [] },
+    { "label": "Test: MQTT publish-subscribe", "type": "shell", "command": ".venv/bin/python scripts/mqtt_pubsub_test.py", "group": "test", "problemMatcher": [] },
+
+    { "label": "Dataset: download PTB-XL (metadata + 100 Hz)", "type": "shell", "command": "scripts/download_ptbxl.sh", "problemMatcher": [] },
+    { "label": "Dataset: verify PTB-XL", "type": "shell", "command": "scripts/verify_ptbxl.sh", "problemMatcher": [] }
+  ]
+}

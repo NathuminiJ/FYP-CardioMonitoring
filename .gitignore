@@ -1,0 +1,150 @@
+# =============================================================================
+# FYP-CardioMonitoring — root .gitignore
+# Principle: commit source code, configuration templates and documentation only.
+# Never commit secrets, patient data, datasets, local databases or build output.
+# Sub-projects (cardio-track/, heart_guard/) also keep their own .gitignore.
+# =============================================================================
+
+# ---- Secrets & environment ---------------------------------------------------
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+*.keystore
+*.jks
+**/secrets/
+**/credentials/
+infrastructure/mqtt/passwords*
+infrastructure/mqtt/*.passwd
+infrastructure/mqtt/certs/
+infrastructure/mqtt/acl.conf
+infrastructure/mqtt/mosquitto.device.conf
+!infrastructure/mqtt/**/*.example
+wearable/firmware/**/secrets.h
+wearable/firmware/**/config_local.h
+
+# ---- Datasets & private medical information ----------------------------------
+datasets/raw/*
+datasets/processed/*
+!datasets/raw/.gitkeep
+!datasets/processed/.gitkeep
+datasets/metadata/*.csv
+**/*.dat
+**/*.hea
+**/*.edf
+**/*.mat
+**/*.wfdb
+**/patient_data/
+**/private/
+**/nhk_data/
+**/phi/
+*.part
+
+# ---- Local databases, broker state & runtime files ---------------------------
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+backend/instance/
+infrastructure/mqtt/data/
+infrastructure/mqtt/log/
+*.pid
+.run/
+logs/
+*.log
+
+# ---- ML artefacts (regenerated from code + seeds) -----------------------------
+*.joblib
+*.pkl
+*.pickle
+*.h5
+*.onnx
+*.pt
+*.ckpt
+*.ubj
+ml_engine/models/artifacts/
+results/experiments/**/artifacts/
+mlruns/
+
+# ---- Python -------------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.ipynb_checkpoints/
+.jupyter/
+
+# ---- PHP / Laravel (also covered by cardio-track/.gitignore) -------------------
+cardio-track/vendor/
+cardio-track/node_modules/
+cardio-track/public/build/
+cardio-track/public/hot
+cardio-track/storage/*.key
+cardio-track/storage/logs/
+cardio-track/storage/framework/cache/data/
+cardio-track/storage/framework/sessions/
+cardio-track/storage/framework/views/
+cardio-track/database/*.sqlite
+.phpunit.result.cache
+.phpunit.cache/
+
+# ---- Node ---------------------------------------------------------------------
+node_modules/
+npm-debug.log*
+
+# ---- Flutter / Dart / Xcode (also covered by heart_guard/.gitignore) -----------
+heart_guard/build/
+heart_guard/.dart_tool/
+heart_guard/.flutter-plugins
+heart_guard/.flutter-plugins-dependencies
+heart_guard/ios/Pods/
+heart_guard/ios/.symlinks/
+heart_guard/ios/Flutter/Generated.xcconfig
+heart_guard/ios/Flutter/flutter_export_environment.sh
+heart_guard/ios/Flutter/ephemeral/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# ---- Arduino / ESP32 build output ----------------------------------------------
+wearable/firmware/**/build/
+*.elf
+*.bin
+!wearable/firmware/**/*.bin.example
+
+# ---- OS & editor clutter ------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# ---- Temporary files ----------------------------------------------------------
+tmp/
+temp/
+*.tmp
+*.bak

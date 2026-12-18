@@ -1,0 +1,43 @@
+# git check-ignore evidence (Phase 1)
+# Generated: 2026-12-18 10:08:19 +0530  git 2.56.1
+# Command: git check-ignore -v -n <path>  (format: source:line:pattern<TAB>path; '::' would mean NOT ignored)
+# Paths that do not exist yet (pattern check only): datasets/processed/example_features.parquet, ml_engine/models/artifacts/model.joblib, results/experiments/run-001/model.pkl, cardio-track/storage/logs/laravel.log, .DS_Store
+
+.gitignore:9:.env	.env
+cardio-track/.gitignore:3:.env	cardio-track/.env
+.gitignore:77:.venv/	.venv
+.gitignore:32:datasets/raw/*	datasets/raw/ptb-xl/1.0.3/ptbxl_database.csv
+.gitignore:32:datasets/raw/*	datasets/raw/ptb-xl/1.0.3/records100/00000/00001_lr.dat
+.gitignore:33:datasets/processed/*	datasets/processed/example_features.parquet
+.gitignore:55:backend/instance/	backend/instance/cardiomonitoring_dev.db
+.gitignore:56:infrastructure/mqtt/data/	infrastructure/mqtt/data
+cardio-track/database/.gitignore:1:*.sqlite*	cardio-track/database/database.sqlite
+.gitignore:72:ml_engine/models/artifacts/	ml_engine/models/artifacts/model.joblib
+.gitignore:65:*.pkl	results/experiments/run-001/model.pkl
+cardio-track/.gitignore:23:/vendor	cardio-track/vendor
+cardio-track/.gitignore:16:/node_modules	cardio-track/node_modules
+cardio-track/.gitignore:17:/public/build	cardio-track/public/build
+heart_guard/.gitignore:33:/build/	heart_guard/build
+heart_guard/.gitignore:29:.dart_tool/	heart_guard/.dart_tool
+heart_guard/.gitignore:19:.idea/	heart_guard/.idea
+.gitignore:60:logs/	logs
+.gitignore:59:.run/	.run
+.gitignore:88:.coverage	.coverage
+.gitignore:79:__pycache__/	backend/__pycache__
+.gitignore:85:.pytest_cache/	.pytest_cache
+.gitignore:86:.ruff_cache/	.ruff_cache
+cardio-track/.gitignore:7:.phpunit.result.cache	cardio-track/.phpunit.result.cache
+.gitignore:101:cardio-track/storage/logs/	cardio-track/storage/logs/laravel.log
+.gitignore:134:.DS_Store	.DS_Store
+
+# Result: 26/26 ignored
+# Remotes configured: 0
+
+# Supplementary: credential paths named in TDR-021 (none exist yet; pattern check only)
+# Generated: 2026-12-18 10:10:11 +0530
+.gitignore:20:**/secrets/	infrastructure/mqtt/secrets/passwd
+.gitignore:24:infrastructure/mqtt/certs/	infrastructure/mqtt/certs/ca.key
+.gitignore:24:infrastructure/mqtt/certs/	infrastructure/mqtt/certs/broker.pem
+.gitignore:25:infrastructure/mqtt/acl.conf	infrastructure/mqtt/acl.conf
+.gitignore:28:wearable/firmware/**/secrets.h	wearable/firmware/cardio_monitor/secrets.h
+# Result: 5/5 ignored

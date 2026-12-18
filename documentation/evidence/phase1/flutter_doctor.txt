@@ -1,0 +1,37 @@
+[✓] Flutter (Channel stable, 3.50.1, on macOS 26.6.1 25G76 darwin-arm64, locale en-US) [752ms]
+    • Flutter version 3.50.1 on channel stable at /opt/homebrew/share/flutter
+    • Upstream repository https://github.com/flutter/flutter.git
+    • Framework revision ae9b586f34 (4 weeks ago), 2026-11-18 17:01:07 -0800
+    • Engine revision 4d35714800
+    • Dart version 3.14.0
+    • DevTools version 2.61.0
+    • Feature flags: enable-web, enable-linux-desktop, enable-macos-desktop, enable-windows-desktop, enable-android, enable-ios, cli-animations, enable-native-assets, enable-record-use, enable-swift-package-manager, omit-legacy-version-file, enable-lldb-debugging, enable-uiscene-migration
+
+[✗] Android toolchain - develop for Android devices [280ms]
+    ✗ Unable to locate Android SDK.
+      Install Android Studio from: https://developer.android.com/studio/index.html
+      On first launch it will assist you in installing the Android SDK components.
+      (or visit https://flutter.dev/to/macos-android-setup for detailed instructions).
+      If the Android SDK has been installed to a custom location, please use
+      `flutter config --android-sdk` to update to that location.
+
+
+[!] Xcode - develop for iOS and macOS (Xcode 27.2) [900ms]
+    • Xcode at /Applications/Xcode.app/Contents/Developer
+    • Build 27B52
+    ✗ Xcode requires additional components to be installed in order to run.
+      Launch Xcode and install additional required components when prompted or run:
+        sudo xcodebuild -runFirstLaunch
+    • CocoaPods version 1.17.0
+
+[✓] Chrome - develop for the web [5ms]
+    • Chrome at /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+
+[✓] Connected device (2 available) [2.1s]
+    • macOS (desktop) • macos  • darwin-arm64   • macOS 26.6.1 25G76 darwin-arm64
+    • Chrome (web)    • chrome • web-javascript • Google Chrome 159.0.8154.112
+
+[✓] Network resources [1,456ms]
+    • All expected network resources are available.
+
+! Doctor found issues in 2 categories.

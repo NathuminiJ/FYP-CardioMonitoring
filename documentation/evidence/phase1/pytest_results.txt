@@ -1,0 +1,53 @@
+# Backend/ML/infrastructure test run — captured 2026-12-18T03:30:22Z
+# Command: .venv/bin/python -m pytest --cov --cov-report=term-missing -p no:cacheprovider
+# Services running during the run: Mosquitto 127.0.0.1:1883 (integration tests not skipped)
+
+============================= test session starts ==============================
+platform darwin -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/Documents/FYP-CardioMonitoring
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.15.1, cov-7.1.0, anyio-4.16.0
+collected 57 items
+
+tests/backend/test_config.py ..........                                  [ 17%]
+tests/backend/test_devserver.py .                                        [ 19%]
+tests/backend/test_errors.py .........                                   [ 35%]
+tests/backend/test_health.py ...........                                 [ 54%]
+tests/infrastructure/test_mqtt_pubsub.py ...                             [ 59%]
+tests/ml_engine/test_ptbxl_acquisition.py .......................        [100%]
+
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.11.18-final-0 _______________
+
+Name                                   Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------------------------
+backend/__init__.py                        5      2      0      0    60%   10-12
+backend/app.py                            59      3      4      1    94%   44, 78, 82
+backend/config/__init__.py                 2      0      0      0   100%
+backend/config/settings.py                58      3     22      2    94%   36, 83-84
+backend/database/__init__.py               4      0      0      0   100%
+backend/devserver.py                      18      7      0      0    61%   27-34
+backend/errors.py                         38      0      2      0   100%
+backend/extensions.py                     10      0      0      0   100%
+backend/responses.py                      34      2      6      2    90%   45, 56
+backend/routes/__init__.py                 5      0      0      0   100%
+backend/routes/health.py                  10      0      2      0   100%
+backend/schemas/__init__.py                3      0      0      0   100%
+backend/schemas/envelope.py               14      0      0      0   100%
+backend/schemas/health.py                 23      0      0      0   100%
+backend/services/__init__.py               0      0      0      0   100%
+backend/services/health_service.py        42      0      6      0   100%
+backend/version.py                         3      0      0      0   100%
+ml_engine/__init__.py                      1      0      0      0   100%
+ml_engine/data/__init__.py                 0      0      0      0   100%
+ml_engine/data/downloader.py             226    100     70      5    52%   139-147, 153-156, 165-181, 185-193, 197-242, 260, 263->268, 288-320
+ml_engine/data/ptbxl.py                  219    150     58      2    31%   103, 117, 122-123, 166-170, 174-176, 179-182, 185-188, 192, 200-211, 214-287, 291-350, 354-376, 380-395, 399-411, 415
+ml_engine/evaluation/__init__.py           0      0      0      0   100%
+ml_engine/explainability/__init__.py       0      0      0      0   100%
+ml_engine/features/__init__.py             0      0      0      0   100%
+ml_engine/models/__init__.py               0      0      0      0   100%
+ml_engine/preprocessing/__init__.py        0      0      0      0   100%
+----------------------------------------------------------------------------------
+TOTAL                                    774    267    170     12    62%
+============================== 57 passed in 7.32s ==============================

@@ -1,0 +1,22 @@
+# Mosquitto ACL template for authenticated deployments (Phase 3). Copy to acl.conf.
+# Topic conventions: documentation/architecture/mqtt-topic-conventions.md
+#
+# Rules are deny-by-default: a client may only use the topics listed here.
+
+# Backend ingestion service: reads all device data, sends commands.
+user cardiomon-backend
+topic read cardiomon/v1/devices/+/ecg
+topic read cardiomon/v1/devices/+/vitals
+topic read cardiomon/v1/devices/+/backfill/#
+topic read cardiomon/v1/devices/+/status
+topic read cardiomon/v1/devices/+/heartbeat
+topic write cardiomon/v1/devices/+/commands/#
+
+# Devices: %u is replaced with the connecting username (= device_id), so each
+# device can only publish its own data and read its own commands.
+pattern write cardiomon/v1/devices/%u/ecg
+pattern write cardiomon/v1/devices/%u/vitals
+pattern write cardiomon/v1/devices/%u/backfill/#
+pattern write cardiomon/v1/devices/%u/status
+pattern write cardiomon/v1/devices/%u/heartbeat
+pattern read cardiomon/v1/devices/%u/commands/#

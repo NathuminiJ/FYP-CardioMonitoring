@@ -1,0 +1,47 @@
+# FYP-CardioMonitoring — direct Python dependencies (Python 3.11, macOS arm64 verified).
+# Pinned to the versions installed and verified on 2026-12-18 with scripts/verify_python_env.py.
+# The complete transitive set is pinned in requirements-lock.txt (pip freeze); install that file
+# for an exact reproduction:
+#   python3.11 -m venv .venv && .venv/bin/python -m pip install -r requirements-lock.txt
+# macOS: xgboost needs the OpenMP runtime (brew install libomp).
+
+# Numerical computing and data handling
+numpy==2.4.6
+pandas==3.1.2
+scipy==1.17.1
+
+# Machine learning
+scikit-learn==1.9.1
+xgboost==3.2.0
+imbalanced-learn==0.14.2
+joblib==1.6.0
+
+# ECG and physiological signal processing
+wfdb==6.3.0
+neurokit2==0.3.0
+
+# Explainable AI
+shap==0.51.0
+lime==0.2.0.1
+
+# Backend API, persistence and messaging
+flask==3.1.3
+flask-cors==6.0.5
+flask-sqlalchemy==3.1.1
+flask-jwt-extended==4.7.4
+flask-migrate==4.1.0
+sqlalchemy==2.1.10
+paho-mqtt==2.2.0
+python-dotenv==1.2.4
+pydantic==2.14.4
+requests==2.34.2
+
+# Analysis, figures and notebooks
+matplotlib==3.11.2
+seaborn==0.13.2
+jupyterlab==4.7.0
+
+# Testing and code quality
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.8

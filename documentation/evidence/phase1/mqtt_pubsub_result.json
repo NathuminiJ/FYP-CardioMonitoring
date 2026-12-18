@@ -1,0 +1,21 @@
+{
+  "test": "mqtt_publish_subscribe_round_trip",
+  "executed_at": "2026-12-18T03:30:30.585236Z",
+  "broker": "127.0.0.1:1883",
+  "topic": "cardiomon/v1/system/test/82fd5d9a9596",
+  "qos": 1,
+  "messages_published": 20,
+  "messages_received": 20,
+  "in_order_and_complete": true,
+  "latency_ms": {
+    "min": 0.12,
+    "median": 0.153,
+    "max": 0.197
+  },
+  "environment": {
+    "python": "3.11.18",
+    "paho_mqtt": "2.2.0"
+  },
+  "note": "Loopback broker verification only; not a wearable end-to-end latency measurement.",
+  "passed": true
+}

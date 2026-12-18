@@ -1,0 +1,49 @@
+{
+  "dataset": "PTB-XL 1.0.3",
+  "scope": "records100",
+  "verified_at": "2026-12-18T03:41:37Z",
+  "checksums_verified": true,
+  "local_path": "datasets/raw/ptb-xl/1.0.3",
+  "files": {
+    "expected": 43605,
+    "present": 43605,
+    "missing": 0,
+    "checksum_mismatches": 0,
+    "example_missing": [],
+    "example_mismatches": []
+  },
+  "database": {
+    "record_count": 21799,
+    "unique_ecg_ids": 21799,
+    "duplicate_ecg_ids": 0,
+    "unique_patients": 18869,
+    "records_per_strat_fold": {
+      "1": 2175,
+      "2": 2181,
+      "3": 2192,
+      "4": 2174,
+      "5": 2174,
+      "6": 2173,
+      "7": 2176,
+      "8": 2173,
+      "9": 2183,
+      "10": 2198
+    },
+    "patients_spanning_multiple_folds": 0,
+    "patient_level_separation_holds": true,
+    "example_patients_spanning_folds": [],
+    "published_record_counts": {
+      "abstract": 21799,
+      "meta_description": 21801
+    },
+    "published_patient_count": 18869
+  },
+  "records100": {
+    "records_expected": 21799,
+    "files_expected": 43598,
+    "files_missing": 0,
+    "example_missing_files": []
+  },
+  "scp_statement_count": 71,
+  "passed": true
+}

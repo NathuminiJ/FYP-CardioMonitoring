@@ -1,0 +1,54 @@
+# Tool configuration only. The project is not packaged for distribution;
+# dependencies are pinned in requirements.txt / requirements-lock.txt.
+
+[project]
+name = "fyp-cardiomonitoring"
+version = "0.1.0"
+description = "Explainable AI-based remote cardiovascular risk monitoring and early warning framework (research prototype)"
+requires-python = ">=3.11,<3.12"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
+markers = [
+    "integration: requires a locally running service (e.g. the Mosquitto broker); skipped when unavailable",
+]
+filterwarnings = [
+    "error::pytest.PytestUnraisableExceptionWarning",
+    "error::pytest.PytestUnhandledThreadExceptionWarning",
+]
+
+[tool.coverage.run]
+source = ["backend", "ml_engine"]
+branch = true
+omit = ["backend/wsgi.py", "backend/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = [
+    "cardio-track",
+    "heart_guard",
+    "datasets",
+    "results",
+    "wearable/firmware",
+    "infrastructure/mqtt/data",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108"]
+# The acquisition tool must also run under the macOS system Python 3.9, so it keeps
+# typing.Dict/List/Optional and timezone.utc rather than Python 3.10+ syntax.
+"ml_engine/data/**" = ["UP006", "UP007", "UP017", "UP035", "UP045"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["backend", "ml_engine"]

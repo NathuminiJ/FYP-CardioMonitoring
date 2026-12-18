@@ -1,0 +1,20 @@
+# Heart Guard native iOS build attempt — captured 2026-12-18T03:29:26Z
+# Home directory paths replaced with ~. Commands run from heart_guard/.
+
+$ xcodebuild -checkFirstLaunchStatus
+FIRSTLAUNCH_EXIT=69
+
+$ xcrun simctl list runtimes
+/Applications/Xcode.app/Contents/Developer/usr/bin/simctl: line 32: /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl: No such file or directory
+/Applications/Xcode.app/Contents/Developer/usr/bin/simctl: line 32: exec: /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl: cannot execute: No such file or directory
+SIMCTL_EXIT=126
+
+$ flutter build ios --simulator --debug --no-codesign   (exit 1 after 1 s)
+Xcode failed to resolve Swift Package Manager dependencies:
+A required plugin failed to load. Please ensure system content is up-to-date — try running 'xcodebuild -runFirstLaunch'.
+xcodebuild failed to load a required plug-in. Ensure your system frameworks are up-to-date by running 'xcodebuild -runFirstLaunch'
+Library not loaded: /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/CoreSimulator
+
+# Resolution (requires the developer's administrator password; not run by the agent):
+#   sudo xcodebuild -runFirstLaunch
+#   xcodebuild -downloadPlatform iOS

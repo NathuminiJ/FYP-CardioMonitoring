@@ -1,0 +1,111 @@
+{
+  "dataset": {
+    "name": "PTB-XL, a large publicly available electrocardiography dataset",
+    "short_name": "PTB-XL",
+    "slug": "ptb-xl",
+    "version": "1.0.3",
+    "published": "2022-11-09",
+    "landing_page": "https://physionet.org/content/ptb-xl/1.0.3/",
+    "files_url": "https://physionet.org/files/ptb-xl/1.0.3/",
+    "doi": "10.13026/kfzx-aw45",
+    "license": "Creative Commons Attribution 4.0 International Public License (CC BY 4.0)",
+    "access_policy": "Open Access",
+    "data_category": "real-world retrospective clinical 12-lead ECG (de-identified, public)",
+    "published_record_counts": {
+      "abstract": 21799,
+      "meta_description": 21801
+    },
+    "published_patient_count": 18869,
+    "citations": [
+      "Wagner, P., Strodthoff, N., Bousseljot, R., Samek, W., & Schaeffter, T. (2022). PTB-XL, a large publicly available electrocardiography dataset (version 1.0.3). PhysioNet. RRID:SCR_007345. https://doi.org/10.13026/kfzx-aw45",
+      "Wagner, P., Strodthoff, N., Bousseljot, R.-D., Kreiseler, D., Lunze, F.I., Samek, W., Schaeffter, T. (2020). PTB-XL: A Large Publicly Available ECG Dataset. Scientific Data. https://doi.org/10.1038/s41597-020-0495-6",
+      "Pollard, T., Moody, B. E., Lehman, L., Gow, B., Fernandes, C., Xie, C., Johnson, A., Mark, R. G., & Heldt, T. (2026). PhysioNet as a global platform for biomedical research. Nature Health. https://doi.org/10.1038/s44360-026-00096-z"
+    ]
+  },
+  "runs": [
+    {
+      "started_at": "2026-12-17T16:59:21Z",
+      "finished_at": "2026-12-17T17:06:05Z",
+      "scope": "metadata",
+      "outcome": "complete",
+      "official_source": "https://physionet.org/files/ptb-xl/1.0.3/",
+      "served_from": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/",
+      "files_selected": 7,
+      "files_downloaded": 7,
+      "files_already_present_and_verified": 0,
+      "files_failed": 0,
+      "bytes_downloaded": 7767865,
+      "failures": [],
+      "sha256sums_digest": "b7224b92b341511ec3ceb13dc6652079b2c36a06504bcb49506f157f51dc695d",
+      "tool": {
+        "name": "FYP-CardioMonitoring PTB-XL acquisition",
+        "version": "1.0.0"
+      },
+      "python": "3.9.6",
+      "platform": "macOS-26.6.1-arm64-arm-64bit"
+    },
+    {
+      "started_at": "2026-12-17T17:06:46Z",
+      "finished_at": "2026-12-17T19:13:16Z",
+      "scope": "records100",
+      "outcome": "complete",
+      "official_source": "https://physionet.org/files/ptb-xl/1.0.3/",
+      "served_from": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/",
+      "files_selected": 43605,
+      "files_downloaded": 43598,
+      "files_already_present_and_verified": 7,
+      "files_failed": 0,
+      "bytes_downloaded": 536340888,
+      "failures": [],
+      "sha256sums_digest": "b7224b92b341511ec3ceb13dc6652079b2c36a06504bcb49506f157f51dc695d",
+      "tool": {
+        "name": "FYP-CardioMonitoring PTB-XL acquisition",
+        "version": "1.0.0"
+      },
+      "python": "3.9.6",
+      "platform": "macOS-26.6.1-arm64-arm-64bit"
+    },
+    {
+      "started_at": "2026-12-18T03:41:45Z",
+      "finished_at": "2026-12-18T03:41:50Z",
+      "scope": "metadata",
+      "outcome": "complete",
+      "official_source": "https://physionet.org/files/ptb-xl/1.0.3/",
+      "served_from": "https://physionet-open.s3.amazonaws.com/ptb-xl/1.0.3/",
+      "files_selected": 7,
+      "files_downloaded": 0,
+      "files_already_present_and_verified": 7,
+      "files_failed": 0,
+      "bytes_downloaded": 0,
+      "failures": [],
+      "sha256sums_digest": "b7224b92b341511ec3ceb13dc6652079b2c36a06504bcb49506f157f51dc695d",
+      "tool": {
+        "name": "FYP-CardioMonitoring PTB-XL acquisition",
+        "version": "1.0.0"
+      },
+      "python": "3.11.18",
+      "platform": "macOS-26.6.1-arm64-arm-64bit"
+    }
+  ],
+  "local_path": "datasets/raw/ptb-xl/1.0.3",
+  "recommended_split": {
+    "train_folds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "validation_fold": 9,
+    "test_fold": 10,
+    "rationale": "Folds 9 and 10 contain records that underwent at least one human evaluation and are recommended by the dataset authors for validation and testing; all records of a patient share a fold."
+  },
+  "latest_status": {
+    "scope": "metadata",
+    "outcome": "complete",
+    "at": "2026-12-18T03:41:50Z"
+  }
+}

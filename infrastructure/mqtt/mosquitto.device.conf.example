@@ -1,0 +1,58 @@
+# =============================================================================
+# Mosquitto 2.1 — FUTURE authenticated configuration for ESP32 devices (TEMPLATE)
+# =============================================================================
+# STATUS: planned for Phase 3 (wearable integration). Not used in Phase 1.
+#
+# Copy to infrastructure/mqtt/mosquitto.device.conf (git-ignored), replace every
+# <PLACEHOLDER>, then validate before use:
+#   mosquitto --test-config -c infrastructure/mqtt/mosquitto.device.conf
+#
+# Principles
+#   * No anonymous access on any listener.
+#   * Each ESP32 has its own username (= device_id) and password, so a leaked
+#     credential can be revoked for one device only.
+#   * The ACL restricts every device to topics under its own device_id.
+#   * Devices connect over TLS (8883) on the LAN; plaintext 1883 stays on
+#     loopback for backend services only.
+#   * The broker must never be port-forwarded or exposed to the public internet.
+#
+# Credential creation (password file is git-ignored; never commit it):
+#   mosquitto_passwd -c infrastructure/mqtt/secrets/passwords cardiomon-backend
+#   mosquitto_passwd    infrastructure/mqtt/secrets/passwords cm-esp32-a1b2c3
+# TLS material (development CA; git-ignored): see infrastructure/mqtt/README.md
+# =============================================================================
+
+# Authentication and authorisation plugins (Mosquitto 2.1 recommended approach,
+# replacing the deprecated per_listener_settings / password_file options).
+global_plugin /opt/homebrew/lib/mosquitto_password_file.so
+plugin_opt_password_file <ABSOLUTE_PROJECT_PATH>/infrastructure/mqtt/secrets/passwords
+
+global_plugin /opt/homebrew/lib/mosquitto_acl_file.so
+plugin_opt_acl_file <ABSOLUTE_PROJECT_PATH>/infrastructure/mqtt/acl.conf
+
+allow_anonymous false
+
+# --- Listener 1: backend services on this machine (authenticated, loopback only)
+listener 1883 127.0.0.1
+listener_allow_anonymous false
+
+# --- Listener 2: ESP32 devices on the trusted LAN (authenticated + TLS)
+listener 8883 <LAN_IP_OF_THIS_MAC>
+listener_allow_anonymous false
+cafile   <ABSOLUTE_PROJECT_PATH>/infrastructure/mqtt/secrets/ca.crt
+certfile <ABSOLUTE_PROJECT_PATH>/infrastructure/mqtt/secrets/broker.crt
+keyfile  <ABSOLUTE_PROJECT_PATH>/infrastructure/mqtt/secrets/broker.key
+tls_version tlsv1.2
+require_certificate false
+
+max_packet_size 1048576
+persistence true
+persistence_location <ABSOLUTE_PROJECT_PATH>/infrastructure/mqtt/data
+persistent_client_expiration 7d
+log_dest stdout
+log_type error
+log_type warning
+log_type notice
+log_type information
+connection_messages true
+log_timestamp_format %Y-%m-%dT%H:%M:%S

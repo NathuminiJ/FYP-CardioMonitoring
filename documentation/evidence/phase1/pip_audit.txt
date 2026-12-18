@@ -1,0 +1,10 @@
+# Python dependency vulnerability audit - 2026-12-18 09:56:57 +0530
+# Tool: pip-audit 2.10.1 (installed in a throwaway /tmp virtual environment; project .venv untouched)
+# Command: pip-audit -r requirements-lock.txt --no-deps --disable-pip --progress-spinner off --desc on
+# Vulnerability service: PyPI (pip-audit default)
+# Packages audited: 165 pinned packages from requirements-lock.txt; skipped: 0
+
+No known vulnerabilities found
+
+# Result: exit 0; 0 known vulnerabilities in 165 audited packages.
+# Note: an empty result reflects the advisory database on the date above, not a guarantee that no vulnerabilities exist.
