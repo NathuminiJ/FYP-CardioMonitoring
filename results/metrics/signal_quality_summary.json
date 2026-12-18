@@ -1,0 +1,337 @@
+{
+  "generated_at": "2026-12-18T09:26:34Z",
+  "subset": "full",
+  "git_commit": "a11102c72cbfd1e6eefcfa3125cb7bdc7caa2992",
+  "git_dirty": true,
+  "scope": "No classification performance (accuracy, ROC-AUC, ...) is reported: no model is trained before Phase 4. MI labels are PTB-XL diagnostic annotations, not adjudicated clinical outcomes.",
+  "method": "ptbxl_offline_sqi_v2",
+  "thresholds": {
+    "flat_delta_mv": 0.001,
+    "flatline_soft_s": 1.0,
+    "flatline_hard_s": 5.0,
+    "saturation_abs_mv": 32.0,
+    "saturation_hard_fraction": 0.01,
+    "clipping_plateau_samples": 3,
+    "clipping_tolerance_mv": 0.001,
+    "excessive_amplitude_mv": 10.0,
+    "negligible_amplitude_mv": 0.02,
+    "max_missing_fraction": 0.05,
+    "welch_nperseg": 500,
+    "baseline_band_hz": [
+      0.0,
+      0.5
+    ],
+    "baseline_reference_band_hz": [
+      0.0,
+      40.0
+    ],
+    "bas_sqi_min": 0.8,
+    "qrs_band_hz": [
+      5.0,
+      15.0
+    ],
+    "qrs_reference_band_hz": [
+      5.0,
+      40.0
+    ],
+    "p_sqi_min": 0.4,
+    "hf_band_hz": [
+      40.0,
+      50.0
+    ],
+    "hf_reference_band_hz": [
+      0.5,
+      50.0
+    ],
+    "hf_ratio_max": 0.1,
+    "b_sqi_min": 0.8,
+    "beat_match_tolerance_s": 0.15,
+    "b_sqi_edge_s": 0.5,
+    "rr_min_s": 0.25,
+    "rr_max_s": 2.0,
+    "implausible_rr_fraction_max": 0.2,
+    "min_beats": 4,
+    "unusable_leads_for_record_exclusion": 4,
+    "good_leads_for_good_record": 9
+  },
+  "records": 21799,
+  "record_class_all_records": {
+    "A_multilead": {
+      "good": 17093,
+      "acceptable": 4597,
+      "poor": 109
+    },
+    "B_single_lead": {
+      "good": 17678,
+      "acceptable": 3774,
+      "poor": 347
+    }
+  },
+  "record_class_train_primary_by_label": {
+    "mi": {
+      "A_multilead": {
+        "good": 2663,
+        "acceptable": 624,
+        "poor": 19
+      },
+      "B_single_lead": {
+        "good": 2492,
+        "acceptable": 727,
+        "poor": 87
+      }
+    },
+    "non_mi": {
+      "A_multilead": {
+        "good": 9987,
+        "acceptable": 2556,
+        "poor": 52
+      },
+      "B_single_lead": {
+        "good": 10550,
+        "acceptable": 1904,
+        "poor": 141
+      }
+    }
+  },
+  "lead_class_all_records": {
+    "I": {
+      "good": 19235,
+      "acceptable": 2383,
+      "poor": 181
+    },
+    "II": {
+      "good": 17678,
+      "acceptable": 3774,
+      "poor": 347
+    },
+    "III": {
+      "good": 14634,
+      "acceptable": 5721,
+      "poor": 1444
+    },
+    "AVR": {
+      "good": 19151,
+      "acceptable": 2492,
+      "poor": 156
+    },
+    "AVL": {
+      "good": 16390,
+      "acceptable": 4365,
+      "poor": 1044
+    },
+    "AVF": {
+      "good": 15233,
+      "acceptable": 5483,
+      "poor": 1083
+    },
+    "V1": {
+      "good": 18502,
+      "acceptable": 3082,
+      "poor": 215
+    },
+    "V2": {
+      "good": 19708,
+      "acceptable": 1989,
+      "poor": 102
+    },
+    "V3": {
+      "good": 19538,
+      "acceptable": 2174,
+      "poor": 87
+    },
+    "V4": {
+      "good": 19515,
+      "acceptable": 2199,
+      "poor": 85
+    },
+    "V5": {
+      "good": 18970,
+      "acceptable": 2702,
+      "poor": 126,
+      "unusable": 1
+    },
+    "V6": {
+      "good": 17746,
+      "acceptable": 3848,
+      "poor": 202,
+      "unusable": 3
+    }
+  },
+  "lead_flag_pct_all_records": {
+    "I": {
+      "baseline_wander": 6.47,
+      "beat_detector_disagreement": 5.52,
+      "low_qrs_band_power": 0.57,
+      "implausible_rr": 0.05,
+      "clipping": 0.04,
+      "insufficient_beats": 0.01
+    },
+    "II": {
+      "baseline_wander": 11.52,
+      "beat_detector_disagreement": 7.47,
+      "low_qrs_band_power": 1.27,
+      "clipping": 0.23,
+      "implausible_rr": 0.03,
+      "insufficient_beats": 0.02
+    },
+    "III": {
+      "baseline_wander": 22.56,
+      "beat_detector_disagreement": 12.0,
+      "low_qrs_band_power": 4.87,
+      "clipping": 0.22,
+      "implausible_rr": 0.05,
+      "insufficient_beats": 0.02,
+      "high_frequency_noise": 0.01
+    },
+    "AVR": {
+      "baseline_wander": 6.73,
+      "beat_detector_disagreement": 5.42,
+      "low_qrs_band_power": 0.62,
+      "clipping": 0.09,
+      "implausible_rr": 0.05,
+      "insufficient_beats": 0.01
+    },
+    "AVL": {
+      "baseline_wander": 16.31,
+      "beat_detector_disagreement": 9.74,
+      "low_qrs_band_power": 3.62,
+      "implausible_rr": 0.13,
+      "clipping": 0.09,
+      "insufficient_beats": 0.03
+    },
+    "AVF": {
+      "baseline_wander": 20.03,
+      "beat_detector_disagreement": 11.94,
+      "low_qrs_band_power": 3.04,
+      "clipping": 0.14,
+      "implausible_rr": 0.07,
+      "insufficient_beats": 0.03
+    },
+    "V1": {
+      "baseline_wander": 11.3,
+      "beat_detector_disagreement": 3.82,
+      "low_qrs_band_power": 0.58,
+      "clipping": 0.39,
+      "implausible_rr": 0.02,
+      "excessive_amplitude": 0.02,
+      "insufficient_beats": 0.0
+    },
+    "V2": {
+      "baseline_wander": 6.03,
+      "beat_detector_disagreement": 2.77,
+      "low_qrs_band_power": 1.2,
+      "clipping": 0.05,
+      "implausible_rr": 0.01,
+      "insufficient_beats": 0.01,
+      "excessive_amplitude": 0.0
+    },
+    "V3": {
+      "baseline_wander": 6.56,
+      "beat_detector_disagreement": 2.5,
+      "low_qrs_band_power": 1.62,
+      "clipping": 0.06,
+      "excessive_amplitude": 0.04,
+      "insufficient_beats": 0.0,
+      "flatline_segment": 0.0
+    },
+    "V4": {
+      "baseline_wander": 6.94,
+      "beat_detector_disagreement": 1.95,
+      "low_qrs_band_power": 1.87,
+      "clipping": 0.1,
+      "excessive_amplitude": 0.01,
+      "flatline_segment": 0.0,
+      "implausible_rr": 0.0
+    },
+    "V5": {
+      "baseline_wander": 10.31,
+      "beat_detector_disagreement": 1.89,
+      "low_qrs_band_power": 1.09,
+      "clipping": 0.25,
+      "excessive_amplitude": 0.01,
+      "implausible_rr": 0.01,
+      "high_frequency_noise": 0.01,
+      "insufficient_beats": 0.0
+    },
+    "V6": {
+      "baseline_wander": 16.27,
+      "beat_detector_disagreement": 2.07,
+      "clipping": 0.62,
+      "low_qrs_band_power": 0.57,
+      "insufficient_beats": 0.01,
+      "high_frequency_noise": 0.01
+    }
+  },
+  "single_lead": "II",
+  "single_lead_flag_pct_train_primary_by_label": {
+    "mi": {
+      "beat_detector_disagreement": 12.7,
+      "baseline_wander": 10.31,
+      "low_qrs_band_power": 4.08,
+      "clipping": 0.18,
+      "implausible_rr": 0.03,
+      "insufficient_beats": 0.03
+    },
+    "non_mi": {
+      "baseline_wander": 10.82,
+      "beat_detector_disagreement": 5.87,
+      "low_qrs_band_power": 0.43,
+      "clipping": 0.25
+    }
+  },
+  "lead_hard_failures": {
+    "I": {},
+    "II": {},
+    "III": {},
+    "AVR": {},
+    "AVL": {},
+    "AVF": {},
+    "V1": {},
+    "V2": {},
+    "V3": {},
+    "V4": {},
+    "V5": {
+      "flat_lead": 1,
+      "negligible_amplitude": 1
+    },
+    "V6": {
+      "flat_lead": 3
+    }
+  },
+  "detection_on_inverted_signal_records_by_lead": {
+    "AVR": 20816,
+    "V1": 20626,
+    "V2": 19075,
+    "V3": 13791,
+    "III": 13122,
+    "AVF": 8218,
+    "V4": 5190,
+    "AVL": 3870,
+    "II": 3643,
+    "V5": 1540,
+    "V6": 847,
+    "I": 783
+  },
+  "consensus_beats": {
+    "n": 21799,
+    "mean": 11.93,
+    "sd": 2.74,
+    "min": 2.0,
+    "q1": 10.0,
+    "median": 11.0,
+    "q3": 13.0,
+    "max": 30.0
+  },
+  "hf_ratio_all_leads": {
+    "max": 0.12301147395093885,
+    "p99": 0.02210606815306432,
+    "threshold": 0.1,
+    "lead_recordings": 261587,
+    "lead_recordings_above_threshold": 6
+  },
+  "signal_stage_exclusions": {
+    "records": 0,
+    "by_pathway_cohort": {}
+  },
+  "policy": "Only an unusable signal (pathway A: at least 4 leads with hard failures such as missing samples, flat line or saturation; pathway B: the single lead unusable) or a processing failure excludes a record. Soft classes (good / acceptable / poor) and flags never exclude records; they are carried as context, and a hard lead failure sets that lead's features to missing. Quality is not abnormality: several soft flags are more frequent in MI-annotated records (single_lead_flag_pct_train_primary_by_label), so filtering on them would risk selection bias."
+}

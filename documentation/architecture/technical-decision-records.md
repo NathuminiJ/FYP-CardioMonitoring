@@ -2,9 +2,9 @@
 
 | Item | Value |
 |---|---|
-| Document status | v1.0, end of Phase 1 (18 December 2026) |
+| Document status | v1.1, end of Phases 2–3 (18 December 2026). v1.0 (end of Phase 1) held TDR-001 to TDR-023. |
 | Format | Lightweight architecture decision records: context, decision, alternatives, consequences, evidence |
-| Status values | **Accepted**: in force and implemented where applicable. **Proposed**: the intended direction, to be confirmed with evidence in a later phase. **Superseded**: replaced by a later TDR, which is linked. |
+| Status values | **Accepted**: in force and implemented where applicable. **Proposed**: the intended direction, to be confirmed with evidence in a later phase. **Superseded**: replaced by a later TDR, which is linked. **Partly superseded**: some elements replaced by a later, linked TDR; the rest stays in force. **Provisional**: accepted for current work, to be revisited when a named dependency (for example, the confirmed electrode placement) is resolved. |
 | Change control | A decision is never edited silently. A changed decision gets a new TDR that supersedes the old one, and a `CHANGELOG.md` entry. |
 
 | TDR | Title | Status |
@@ -20,7 +20,7 @@
 | [009](#tdr-009-development-servers-without-reverse-dns-lookup) | Development servers without reverse-DNS lookup | Accepted |
 | [010](#tdr-010-cors-with-an-explicit-origin-allow-list) | CORS with an explicit origin allow-list | Accepted |
 | [011](#tdr-011-ptb-xl-103-at-100-hz-with-the-recommended-folds) | PTB-XL 1.0.3 at 100 Hz with the recommended folds | Accepted |
-| [012](#tdr-012-single-lead-model-pathway) | Single-lead model pathway | Proposed |
+| [012](#tdr-012-single-lead-model-pathway) | Single-lead model pathway | Partly superseded by [024](#tdr-024-provisional-single-lead-ii-for-the-wearable-compatible-pathway) |
 | [013](#tdr-013-experimental-score-terminology) | "Experimental score" terminology | Accepted |
 | [014](#tdr-014-two-dimensional-provenance-model) | Two-dimensional provenance model | Accepted |
 | [015](#tdr-015-pseudonymous-identifiers-and-device-id-format) | Pseudonymous identifiers and device ID format | Accepted |
@@ -32,6 +32,27 @@
 | [021](#tdr-021-secrets-management) | Secrets management | Accepted |
 | [022](#tdr-022-test-isolation-strategy) | Test isolation strategy | Accepted |
 | [023](#tdr-023-no-ai-assistant-tooling-in-the-application-dependencies) | No AI-assistant tooling in the application dependencies | Accepted |
+| [024](#tdr-024-provisional-single-lead-ii-for-the-wearable-compatible-pathway) | Provisional single lead II for the wearable-compatible pathway | Accepted (provisional) |
+| [025](#tdr-025-ptb-xl-as-a-research-proxy-and-ptb-xl-as-a-reference-only) | PTB-XL as a research proxy and PTB-XL+ as a reference only | Accepted |
+| [026](#tdr-026-official-stratified-folds-as-the-only-partition) | Official stratified folds as the only partition | Accepted |
+| [027](#tdr-027-binary-mi-target-likelihood-threshold-and-two-cohorts) | Binary MI target, likelihood threshold and two cohorts | Accepted |
+| [028](#tdr-028-exclusion-manifest-and-adult-population-eligibility) | Exclusion manifest and adult population eligibility | Accepted |
+| [029](#tdr-029-zero-phase-butterworth-band-pass-filter-without-a-notch-filter) | Zero-phase Butterworth band-pass filter without a notch filter | Accepted |
+| [030](#tdr-030-signal-quality-with-hard-failures-and-soft-flags) | Signal quality with hard failures and soft flags | Accepted |
+| [031](#tdr-031-neurokit2-primary-and-pantompkins-secondary-r-peak-detectors) | NeuroKit2 primary and Pan–Tompkins secondary R-peak detectors | Accepted |
+| [032](#tdr-032-dominant-deflection-polarity-for-r-peak-detection) | Dominant-deflection polarity for R-peak detection | Accepted |
+| [033](#tdr-033-two-stage-cached-resumable-processing-with-bounded-parallelism) | Two-stage, cached, resumable processing with bounded parallelism | Accepted |
+| [034](#tdr-034-versioned-parquet-and-csv-outputs-with-provenance-metadata) | Versioned Parquet and CSV outputs with provenance metadata | Accepted |
+| [035](#tdr-035-separate-multi-lead-and-single-lead-schemas-with-column-roles) | Separate multi-lead and single-lead schemas with column roles | Accepted |
+| [036](#tdr-036-median-beat-delineation-for-morphology-features) | Median-beat delineation for morphology features | Accepted |
+| [037](#tdr-037-delineation-calibration-on-training-data-and-validation-against-ptb-xl-12sl) | Delineation calibration on training data and validation against PTB-XL+ 12SL | Accepted |
+| [038](#tdr-038-qrs-plausibility-gate) | QRS plausibility gate | Accepted |
+| [039](#tdr-039-measured-st-segment-effect-of-filtering-and-windowed-zero-phase-filtering-on-the-device) | Measured ST-segment effect of filtering and windowed zero-phase filtering on the device | Accepted |
+| [040](#tdr-040-short-record-heart-rate-variability-features-with-caveats) | Short-record heart-rate variability features with caveats | Accepted |
+| [041](#tdr-041-multimodal-interfaces-without-fabricated-pairing) | Multimodal interfaces without fabricated pairing | Accepted |
+| [042](#tdr-042-feature-quality-assurance-on-training-data-only) | Feature quality assurance on training data only | Accepted |
+| [043](#tdr-043-deterministic-accessible-research-figures) | Deterministic, accessible research figures | Accepted |
+| [044](#tdr-044-demographic-cleaning-rules) | Demographic cleaning rules | Accepted |
 
 ---
 
@@ -146,7 +167,7 @@
 
 ## TDR-012: Single-lead model pathway
 
-* **Status.** Proposed. It will be confirmed with validation-fold evidence in Phase 2.
+* **Status.** Partly superseded by [TDR-024](#tdr-024-provisional-single-lead-ii-for-the-wearable-compatible-pathway) on 18 December 2026. Originally: Proposed, to be confirmed with validation-fold evidence in Phase 2.
 * **Context.** PTB-XL is clinical 12-lead ECG. The wearable (AD8232) records a single lead with uncalibrated gain and more motion noise. A 12-lead model cannot be applied to the wearable signal.
 * **Decision (proposed).**
   * Train the deployable models on **one PTB-XL lead** that approximates the wearable electrode configuration (candidates: lead I and lead II), with the choice justified on fold 9.
@@ -155,6 +176,10 @@
   * Apply identical preprocessing code to dataset and device signals.
   * Wearable inference is presented as a feasibility demonstration, not as validated performance.
 * **Consequences.** (+) A defensible, transparent bridge between the dataset and the device. (−) A lower ceiling on performance, and domain shift remains. Both are acknowledged in [research-limitations.md](../requirements/research-limitations.md).
+* **Update (Phases 2–3).** The original text above is kept unchanged.
+  * **Implemented:** the single-lead pathway (Pathway B, 45 features), the 12-lead reference feature set (Pathway A, 397 features) and one preprocessing code path shared by both.
+  * **Changed by TDR-024:** the lead (II) was chosen provisionally on prior grounds, not on fold-9 performance. Amplitude normalisation was **not** applied: features stay in calibrated mV because MI criteria are defined in mV. Before wearable inference, Phase 4 must bench-calibrate the AD8232 gain or use the 22 gain-insensitive features (L-41).
+  * **Still open (Phase 4):** the 12-lead reference model, any fold-9 comparison of lead I and lead II, and the wearable feasibility demonstration.
 
 ## TDR-013: "Experimental score" terminology
 
@@ -263,3 +288,226 @@
 * **Alternatives.** (1) Install Boost. This adds a development dependency and generated configuration that no system requirement needs, contrary to the brief's instruction to avoid unnecessary frameworks. (2) Delete or rewrite the files. That would alter scaffold output for no functional gain.
 * **Consequences.** (+) The dependency set contains only what the system needs. (−) An AI assistant that reads `cardio-track/AGENTS.md` may suggest installing Boost again. Such suggestions should be declined unless this TDR is superseded. PHP 8.6.1 and Composer 2.11.4 are installed through Homebrew, so the files' prerequisite installers are never needed.
 * **Evidence.** `cardio-track/composer.lock` contains no `laravel/boost` package.
+
+---
+
+## Phases 2–3 decisions (dataset, preprocessing and features)
+
+Phase numbers follow the Phase 2–3 brief: Phases 2–3 are the dataset, preprocessing and feature work, and Phase 4 is comparative model training. The Phase 1 roadmap used different numbers (see [PROJECT_STATUS.md](../../PROJECT_STATUS.md)).
+
+## TDR-024: Provisional single lead II for the wearable-compatible pathway
+
+* **Status.** Accepted, **provisional**. It partly supersedes [TDR-012](#tdr-012-single-lead-model-pathway).
+* **Context.** The AD8232 records one lead, and the garment electrode placement is not yet confirmed. Pathway B needs a single PTB-XL lead now, so that features exist before Phase 4. The Phase 1 contract example uses `approximate_lead: "lead_i_like"`, the lead measured by the default AD8232 RA/LA/RL placement.
+* **Decision.**
+  * Pathway B uses **lead II**, set by one configuration value (`FeatureConfig.single_lead = "II"`).
+  * Lead II is the conventional rhythm-monitoring lead. It faces the inferior wall: 2,241 of the 4,132 primary MI records (54.2 %) carry a qualifying inferior statement, against 996 (24.1 %) involving the lateral wall that lead I faces.
+  * Pathway B features are absolute calibrated mV values, not amplitude-normalised ones. MI criteria (ST deviation, Q waves) are defined in mV, and PTB-XL is calibrated.
+  * Before wearable inference, Phase 4 must either bench-calibrate the AD8232 gain in mV or train an amplitude-invariant sub-schema of the 22 gain-insensitive features (L-41).
+  * The device's `approximate_lead` must equal the Pathway B training lead.
+* **Alternatives.** (1) Lead I: better quality in training (88.7 % "good" against 82.0 %) and the default AD8232 placement, but it misses inferior MI, the most frequent territory here. (2) Choosing the lead by fold-9 model performance now: impossible before Phase 4, and the lead must ultimately follow the hardware placement. (3) Amplitude normalisation, as TDR-012 proposed: it would discard the mV scale on which ST and Q-wave criteria depend.
+* **Consequences.** (+) A transparent, single-value choice; switching leads takes one configuration change and an extraction re-run of about 5 minutes. (−) 45.8 % of MI records have no inferior statement, so a lead II model is expected to miss many anterior infarctions (L-38). The garment must place the positive electrode on the lower left torso to obtain a lead II-like signal.
+* **Evidence.** [feature-engineering.md §9](feature-engineering.md#9-pathway-b-wearable-compatibility-and-domain-shift), `test_single_lead_schema_depends_only_on_the_configured_lead`.
+
+## TDR-025: PTB-XL as a research proxy and PTB-XL+ as a reference only
+
+* **Context.** National Hospital Kandy (NHK) data is pending. The project needs a public, labelled ECG dataset now, and an independent check of its own automatic delineation.
+* **Decision.**
+  * PTB-XL 1.0.3 is the **research proxy** for the ECG classification component. It is not a post-discharge ACS cohort, and no NHK record is fabricated or simulated.
+  * PTB-XL+ 1.0.1 (DOI 10.13026/g6h6-7g88) supplies GE 12SL measurements that are used **only** as reference values to validate this project's delineation and R-peak detection. None of its measurements or labels is a model input.
+  * Raw data stays under `datasets/raw/` and is never modified or committed.
+* **Alternatives.** Using 12SL measurements as features: they come from 500 Hz recordings and a commercial algorithm the wearable cannot run, so they would not transfer to the device.
+* **Consequences.** (+) The classification task is reproducible and the delineation is validated externally. (−) Results show ECG-pattern classification on clinical recordings, not prediction of post-discharge deterioration (TDR-013, L-02).
+* **Evidence.** [dataset-selection-and-justification.md](../requirements/dataset-selection-and-justification.md), [feature-engineering.md §7](feature-engineering.md#7-delineation-validation-against-ptb-xl-12sl).
+
+## TDR-026: Official stratified folds as the only partition
+
+* **Context.** PTB-XL has 18,869 patients with 21,799 records. Random record-level splits would place one patient's records in several partitions.
+* **Decision.** The official `strat_fold` is used unchanged: folds 1–8 train, fold 9 validation, fold 10 held-out test. For training records `cv_fold` equals the fold, so Phase 4 cross-validation is grouped by patient automatically. Fold 10 is not used for any preprocessing, threshold, quality-rule, feature or delineation decision.
+* **Alternatives.** A new random grouped split: it would lose comparability with published PTB-XL results and add a seed-dependent choice.
+* **Consequences.** (+) 0 patients cross partitions, for all records and for both cohorts. Results are comparable with the literature. (−) The fixed split is a single draw; Phase 4 reports cross-validation spread on folds 1–8 in addition to the test result.
+* **Evidence.** `splits/split_manifest.{parquet,csv}`, QA check `patient_overlap_between_partitions`, tests in `test_labels_and_splits.py` and `test_ptbxl_real_data.py`.
+
+## TDR-027: Binary MI target, likelihood threshold and two cohorts
+
+* **Context.** PTB-XL statements are multi-label and carry likelihood values (for MI statements: 14, 15, 35, 50, 80 and 100). Treating every non-MI record as "healthy", or every MI mention as positive, would misdefine the task.
+* **Decision.**
+  * **Positive:** at least one statement of the official MI diagnostic class with likelihood ≥ 50. This threshold is a project decision: the annotator rated MI at least "possible".
+  * **Negative:** at least one diagnostic statement and no MI statement at any likelihood.
+  * **Unassigned:** MI statements only below 50 (1,335 records) or no diagnostic statement (411 records).
+  * **Primary cohort:** MI against all eligible non-MI records, including other abnormal ECGs. 19,920 records: 4,132 MI and 15,788 non-MI.
+  * **Sensitivity cohort:** MI against pure normal (NORM ≥ 50 and no other diagnostic statement). 13,042 records: 4,132 MI and 8,910 normal. It is a flagged subset, never the headline result.
+  * Any-MI and strict (likelihood 100) variants are kept for Phase 4 sensitivity analyses.
+* **Alternatives.** MI against NORM only: an easier, less realistic task. Likelihood ≥ 15: it would label "cannot be excluded" statements as MI.
+* **Consequences.** (+) A realistic negative class: 40.2 % of negatives carry non-MI abnormalities. (−) Absence of an MI statement is not proof that MI is absent (L-33). 208 positives qualify only through subendocardial injury (`INJ*`) statements of the official MI class (L-35).
+* **Evidence.** `labels/label_mapping_report.md`, 22 tests in `test_labels_and_splits.py`.
+
+## TDR-028: Exclusion manifest and adult population eligibility
+
+* **Context.** The brief forbids silent discards. The target population is adult post-discharge patients.
+* **Decision.**
+  * Every record removed from a cohort gets a row in `exclusions/exclusion_manifest.{parquet,csv}` with `ecg_id`, `patient_id`, fold, pathway, cohort, stage, reason code, all reasons and detail.
+  * Records of patients under 18 years (133 in the primary cohort) are excluded as outside the target population. This rule was fixed before any signal processing.
+  * Processing failures go to `exclusions/processing_failures.*` instead of stopping the run.
+* **Consequences.** (+) Every absent record can be explained. The full run had 0 processing failures and 0 signal-stage exclusions. (−) None identified.
+* **Evidence.** [dataset-selection-and-justification.md §8](../requirements/dataset-selection-and-justification.md#8-cohorts-inclusion-and-exclusion-criteria).
+
+## TDR-029: Zero-phase Butterworth band-pass filter without a notch filter
+
+* **Context.** At 100 Hz the Nyquist frequency is 50 Hz. Baseline wander must be removed without distorting the ST segment.
+* **Decision.**
+  * High-pass 0.5 Hz (order 2) and low-pass 40 Hz (order 4) Butterworth filters in second-order sections.
+  * Offline filtering is zero phase (`sosfiltfilt`); the effective −3 dB band is 0.625–38.92 Hz.
+  * No notch filter: 50 Hz sits exactly at Nyquist and 60 Hz is above it.
+  * Streaming display and rhythm use causal filtering with carried state. Morphology features on the device use windowed zero-phase filtering (TDR-039).
+  * Cut-offs at or above Nyquist and invalid sampling frequencies raise errors.
+* **Alternatives.** 0.05 Hz high-pass (leaves respiratory wander in 10-s records); NeuroKit2 `ecg_clean` (its power-line stage becomes a two-sample average at 100 Hz).
+* **Consequences.** (+) The ST effect was measured, not assumed (TDR-039). (−) The effective corner (0.625 Hz) is near the upper limit that the AHA recommendation permits for linear-phase filters; this summary requires manual verification against the full text.
+* **Evidence.** [ecg-preprocessing-pipeline.md §3](ecg-preprocessing-pipeline.md#3-filter-design-tdr-029), 29 tests in `test_preprocessing.py`.
+
+## TDR-030: Signal quality with hard failures and soft flags
+
+* **Context.** Quality indices can also respond to genuine pathology. Excluding records on such indices would remove abnormal ECGs preferentially.
+* **Decision.**
+  * Each lead receives metrics, **hard failures** (missing samples, flat line, saturation, negligible amplitude) and **soft flags** (baseline wander, high-frequency noise, detector disagreement, low QRS-band power, implausible RR, clipping, insufficient beats).
+  * Only hard failures remove data: they set that lead's features to missing. A record is excluded only when Pathway A has at least 4 unusable leads or Pathway B's single lead is unusable.
+  * Kurtosis and skewness are reported but never used as flags.
+  * Quality is compared by class before modelling.
+* **Consequences.** (+) 0 records were excluded for quality. The class comparison showed that detector disagreement (12.7 % MI against 5.87 % non-MI on lead II) and low QRS-band power (4.08 % against 0.43 %) are class-dependent, so excluding on them would have biased the data. (−) The thresholds were not calibrated against an expert quality reference.
+* **Evidence.** [ecg-preprocessing-pipeline.md §6](ecg-preprocessing-pipeline.md#6-signal-quality-assessment-tdr-030), `results/metrics/signal_quality_summary.json`.
+
+## TDR-031: NeuroKit2 primary and Pan–Tompkins secondary R-peak detectors
+
+* **Context.** Rhythm features and the beat-agreement quality index (bSQI) need two independent detectors.
+* **Decision.** NeuroKit2's `neurokit` method is the primary detector; `pantompkins1985` is the secondary detector, used only for bSQI with a ±150 ms match tolerance. Detected peaks are refined to the largest absolute deflection within ±50 ms. Pathway A keeps consensus beats found in at least half of the usable leads within ±50 ms; Pathway B uses lead II's own peaks.
+* **Alternatives.** `hamilton2002` as secondary: on 400 seeded training records it disagreed with the primary detector (bSQI < 0.8) in 26 % of leads, against 8 % for Pan–Tompkins.
+* **Consequences.** (+) Established, cited detectors and a documented agreement index. (−) The development check is recorded in the `rpeaks.py` docstring, not as a separate artefact.
+* **Evidence.** [ecg-preprocessing-pipeline.md §5](ecg-preprocessing-pipeline.md#5-r-peak-detection-tdr-031-tdr-032).
+
+## TDR-032: Dominant-deflection polarity for R-peak detection
+
+* **Context.** The `neurokit` detector keeps local maxima, so it missed beats in leads with a negative dominant QRS deflection (2 beats detected in lead III of ECG 16497 against 17 in lead I). Q waves and QS complexes are MI signs, so the failure was class-dependent.
+* **Decision.** Each lead is presented to the detectors in its dominant-deflection polarity: the median over 2-s windows of the signed sample with the largest squared deviation. Feature extraction version 1.2.0 and the SQI method `ptbxl_offline_sqi_v2` include the change.
+* **Alternatives.** Measured on 1,500 seeded training records against the 12SL ventricular rate: as recorded (2.63 % count failures), 1st/99th percentile extreme (1.06 %), keep the polarity with more beats (1.09 %, but more extra beats and it uses the detector's own output).
+* **Consequences.** (+) Count failures fell from 2.63 % to 1.03 % and missed beats about four-fold; the class gap narrowed. (−) A smaller gap remains (L-32).
+* **Evidence.** `python -m ml_engine.pipeline rpeak-polarity`, `results/metrics/rpeak_polarity_evaluation.json`.
+
+## TDR-033: Two-stage, cached, resumable processing with bounded parallelism
+
+* **Context.** Full extraction must fit the schedule on a 16 GB M2. It must survive interruption, and an expensive morphology stage must not block the baseline features.
+* **Decision.**
+  * Stage 1 (filtering, quality, time-domain, spectral and rhythm features) and stage 2 (morphology) are cached separately.
+  * Records are processed in chunks of 250, each written atomically (temporary file and rename) before a `.done.json` marker. Interrupted runs resume from completed chunks.
+  * Cache directory names include a hash of every output-affecting parameter, so a parameter change starts a new cache and never mixes results.
+  * At most 4 `spawn` worker processes. Records are read one at a time; the waveform dataset is never loaded at once.
+  * A 220-record smoke subset is written to an isolated directory.
+* **Consequences.** (+) Full extraction in 316.8 s with 0 failures; a complete stage re-runs from the cache in seconds. (−) Superseded caches remain on disk until deleted deliberately.
+* **Evidence.** [ecg-preprocessing-pipeline.md §9](ecg-preprocessing-pipeline.md#9-processing-architecture-and-performance-tdr-033-tdr-034), `test_pipeline_runner.py` (resumption and reproducibility tests).
+
+## TDR-034: Versioned Parquet and CSV outputs with provenance metadata
+
+* **Context.** Outputs must be traceable, efficient to load and inspectable by hand.
+* **Decision.**
+  * Outputs go to `datasets/processed/ptbxl/v1/` as Parquet (PyArrow), with a CSV copy of each table.
+  * `metadata/processing_metadata.json` records the dataset version and DOI, the configuration and its hash, code versions, seed, timestamps, git commit and dirty state, record counts and SHA-256 checksums of every output.
+  * Processed data is git-ignored; summary metrics and figures under `results/` are committed.
+* **Consequences.** (+) Each feature row traces to `ecg_id` and `filename_lr`. (−) CSV copies double the disk use (acceptable at this size).
+* **Evidence.** `metadata/processing_metadata.json`, `test_pipeline_runner.py`.
+
+## TDR-035: Separate multi-lead and single-lead schemas with column roles
+
+* **Context.** A 12-lead model must never be deployed on single-lead data, and identifiers or labels must never become model inputs.
+* **Decision.**
+  * Pathway A (397 features: per-lead prefixes such as `II__`, plus `rhythm__` and `global__`) and Pathway B (45 features, prefix `sl__`) have separate schemas and tables.
+  * Every column has one role: `identifier`, `split`, `cohort`, `label_context`, `covariate`, `quality_context` or `feature`. Only `feature` columns are model inputs. Age and sex are covariates, which may enter a model only in an explicitly declared ablation.
+  * A feature dictionary records name, description, unit, method, lead, missing-value behaviour, rationale and limitations.
+* **Consequences.** (+) The schemas cannot be mixed, as checked by name, by role and statistically. (−) Phase 4 must load the schema to select inputs rather than using all columns.
+* **Evidence.** `ml_ready/*schema*.json`, `metadata/feature_dictionary.*`, `test_features.py`, `test_feature_qa.py`.
+
+## TDR-036: Median-beat delineation for morphology features
+
+* **Context.** MI-relevant morphology (Q waves, R amplitude, ST deviation, T waves, QT) must be measured on 10-s, 100 Hz records without inventing values.
+* **Decision.**
+  * Measurements use a median beat (−250 to +550 ms, at least 3 beats; a lead is used only if its median beat correlation is at least 0.7).
+  * QRS boundaries come from the smoothed spatial slope (Pathway A, leads I, II and V1–V6) or lead II's slope (Pathway B).
+  * The baseline is the flattest 30-ms window in the 80 ms before QRS onset. The T search ends at min(J + 450 ms, J + 0.6 RR). T end uses the tangent method only where |T| ≥ 0.1 mV.
+  * Values that cannot be measured are `NaN` with a recorded status.
+* **Alternatives.** NeuroKit2 wavelet delineation per beat: less stable on noisy 100 Hz data, and harder to validate and explain.
+* **Consequences.** (+) Interpretable, validated measurements. (−) 10-ms resolution, no P-wave duration or PR interval, and QT missingness from low T waves (L-30, L-32).
+* **Evidence.** [feature-engineering.md §6](feature-engineering.md#6-morphology-features-tdr-036-tdr-038); the PR-baseline and T-window fixes came from ECG 957.
+
+## TDR-037: Delineation calibration on training data and validation against PTB-XL+ 12SL
+
+* **Context.** The QRS slope fraction strongly affects QRS duration. Tuning it on validation or test data would leak.
+* **Decision.** The slope fraction (the only tuned parameter) was selected on 1,000 seeded training records by the lowest QRS-duration MAE against 12SL. Candidates 0.05–0.20 were tested and **0.08** was selected (MAE 6.46 ms). Agreement is reported on fold 9 only.
+* **Consequences.** (+) Pathway A QRS MAE on fold 9 is 6.39 ms (83.2 % within 10 ms) and heart-rate MAE 1.08 bpm. QT has a −22.22 ms bias that is reported, not corrected. Agreement is similar for MI and non-MI. (−) 12SL is a reference algorithm, not ground truth (L-31).
+* **Evidence.** [feature-engineering.md §7](feature-engineering.md#7-delineation-validation-against-ptb-xl-12sl), `results/metrics/delineation_validation_summary.json`.
+
+## TDR-038: QRS plausibility gate
+
+* **Context.** Every morphology value is referenced to the QRS boundaries. A failed delineation (QRS below 40 ms or above 200 ms) would contaminate every amplitude in the record.
+* **Decision.** If QRS duration is outside 40–200 ms, every per-lead morphology value of that record becomes `NaN` with status `qrs_implausible`. This was introduced in feature extraction version 1.1.0.
+* **Consequences.** (+) 175 Pathway A and 229 Pathway B records are gated rather than carrying misleading values. (−) Genuinely very wide QRS complexes would also be gated; none is expected above 200 ms in this dataset.
+* **Evidence.** [feature-engineering.md §6.4](feature-engineering.md#64-delineation-outcome-on-all-21799-records).
+
+## TDR-039: Measured ST-segment effect of filtering and windowed zero-phase filtering on the device
+
+* **Context.** An aggressive or causal high-pass filter can distort the ST segment, which is central to MI.
+* **Decision.**
+  * The ST effect of candidate filters was measured against a 0.05 Hz zero-phase reference on 600 seeded training records.
+  * The pipeline filter (0.5 Hz zero-phase) changed the ST-J0 category in 4.21 % of lead measurements, about the same as no high-pass (4.36 %). A single-pass causal 0.5 Hz filter changed it in 31.98 %.
+  * The device will therefore use windowed zero-phase filtering for morphology features (buffer 10 s, then `sosfiltfilt`); causal filtering is for display and rhythm only.
+* **Consequences.** (+) The filter choice is evidence-based and the device design is fixed before implementation. (−) Feature latency is at least one 10-s window. The windowed pathway is not yet implemented (L-34).
+* **Evidence.** [ecg-preprocessing-pipeline.md §4](ecg-preprocessing-pipeline.md#4-effect-of-filtering-on-st-segment-morphology-tdr-039), `results/metrics/st_filter_analysis.json`.
+
+## TDR-040: Short-record heart-rate variability features with caveats
+
+* **Context.** Standard heart-rate variability (HRV) needs at least 5-min recordings (Task Force, 1996). PTB-XL records last 10 s, typically about 11 beats.
+* **Decision.** Only short-record rhythm descriptors are computed: RR mean, median, SDNN-like, RMSSD-like and coefficient of variation, with at least 5 RR intervals for variability and 3 for basic values. Frequency-domain HRV (LF, HF) is neither computed nor claimed.
+* **Consequences.** (+) The descriptors capture irregular rhythm. (−) They are not equivalent to clinical HRV measures and must not be interpreted as such (L-29).
+* **Evidence.** [feature-engineering.md §5](feature-engineering.md#5-rhythm-features-tdr-040).
+
+## TDR-041: Multimodal interfaces without fabricated pairing
+
+* **Context.** PTB-XL has no SpO₂, temperature or activity data. Joining it with independently sourced sensor values would create fabricated patients.
+* **Decision.**
+  * `ml_engine/multimodal/` provides typed, provenance-carrying interfaces only.
+  * Public-dataset windows may carry only ECG-derived modalities and may only be replayed.
+  * `assert_supervised_multimodal_training_allowed` rejects every supervised multimodal training set until paired physical-sensor data exists under an approved protocol.
+  * The early-warning engine will combine ECG output and sensor context with documented rule-based logic.
+* **Consequences.** (+) Scientific validity is protected by code, not just by policy. (−) No supervised multimodal model is possible in this project without new, approved paired data.
+* **Evidence.** [feature-engineering.md §10](feature-engineering.md#10-multimodal-interfaces-and-the-no-pairing-rule-tdr-041), 40 tests in `test_multimodal.py`.
+
+## TDR-042: Feature quality assurance on training data only
+
+* **Context.** Data-driven decisions such as removing features, choosing thresholds or imputing values must not see validation or test data.
+* **Decision.**
+  * `feature_qa.py` runs 57 checks per pathway: 18 structural and leakage checks and 39 physiological ranges.
+  * Missingness, correlation and leakage screens use the training partition only.
+  * The leakage screen flags any feature whose rank-biserial correlation with the label (Cliff's delta, via Mann–Whitney U) exceeds 0.95 in magnitude, or whose Spearman correlation with an identifier exceeds 0.95.
+  * Imputation, scaling, oversampling and supervised feature selection are left to the Phase 4 training pipeline.
+* **Consequences.** (+) A: 56 pass, 1 warning. B: 55 pass, 2 warnings. 0 failures. Maximum label separation 0.5196 (A) and 0.5185 (B). (−) Warnings are recorded, not resolved (L-40); redundancy is not removed (L-39).
+* **Evidence.** `reports/feature_validation_report.json`, 19 tests in `test_feature_qa.py`.
+
+## TDR-043: Deterministic, accessible research figures
+
+* **Context.** Figures must be reproducible, honest and readable by colour-blind readers.
+* **Decision.**
+  * Every plotted number is read from versioned outputs or recomputed with the pipeline's own functions. Recomputed values are checked against stored outputs, and a mismatch is an error.
+  * Class-conditional plots use the training partition only.
+  * Representative records are drawn with a seeded generator from documented eligibility pools sorted by `ecg_id`. Their IDs and rules are recorded in `representative_records.json`.
+  * Okabe–Ito colours are used. Each figure is written as 300 dpi PNG and SVG without timestamps.
+  * No figure reports classification performance.
+* **Consequences.** (+) Re-runs are byte-reproducible and examples are not cherry-picked. (−) A seeded example may be less visually typical than a hand-picked one.
+* **Evidence.** `results/figures/phase2/`, `results/figures/phase3/`, `figure_manifest.json`, 8 tests in `test_reports_figures.py`.
+
+## TDR-044: Demographic cleaning rules
+
+* **Context.** PTB-XL codes ages above 89 as 300 for de-identification. Height and weight are mostly missing.
+* **Decision.**
+  * Age 300 becomes 90 with `age_censored = True` (293 records).
+  * Sex keeps the PTB-XL coding (0 male, 1 female).
+  * Height and weight are not used.
+  * Age and sex are stored as covariates, never as features.
+* **Consequences.** (+) No implausible age remains; confounding by age and sex can be analysed in Phase 4 (L-36). (−) Ages above 89 are collapsed to 90.
+* **Evidence.** [dataset-selection-and-justification.md §9](../requirements/dataset-selection-and-justification.md#9-demographics-and-cleaning-rules-tdr-044), `test_labels_and_splits.py`.

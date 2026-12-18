@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-18",
+  "status": "READINESS_CHECK_ONLY",
+  "run_training": false,
+  "rationale": "No model is trained or compared until the Phase 2-3 acceptance gate and the readiness checklist below are verified. run_training is an explicit human decision, not a default. Any training entry point must abort while it is false.",
+  "data": {
+    "processed_version": "v1",
+    "subset": "full",
+    "inputs": {
+      "manifest": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+      "pathway_A": "datasets/processed/ptbxl/v1/ml_ready/pathway_A_multilead.parquet",
+      "pathway_B": "datasets/processed/ptbxl/v1/ml_ready/pathway_B_single_lead.parquet",
+      "qa_report": "datasets/processed/ptbxl/v1/reports/feature_validation_report.json"
+    },
+    "expected": {
+      "records_in_source": 21799,
+      "primary_rows": 19920,
+      "primary_patients": 17531,
+      "primary_mi": 4132,
+      "primary_non_mi": 15788,
+      "train_rows": 15901,
+      "validation_rows": 2009,
+      "test_rows": 2010,
+      "patients_in_multiple_partitions": 0,
+      "feature_count_A": 397,
+      "feature_count_B": 45,
+      "qa_failures_allowed": 0
+    }
+  },
+  "protocol": {
+    "random_seed": 42,
+    "label": "label_mi_primary (MI likelihood >= 50 vs diagnostic non-MI)",
+    "cv": {
+      "scheme": "GroupKFold over official folds 1-8, grouped by patient",
+      "group_column": "cv_fold",
+      "patient_column": "patient_id",
+      "training_folds": [1, 2, 3, 4, 5, 6, 7, 8],
+      "hyperparameter_search_scope": "training folds only"
+    },
+    "fit_scope": {
+      "imputation": "training folds only",
+      "scaling": "training folds only",
+      "class_imbalance_handling": "training folds only (inside CV)",
+      "missing_indicators": "defined from training folds only"
+    },
+    "model_selection": {
+      "partition": "validation (fold 9)",
+      "allowed_on_validation": ["hyperparameter choice", "decision-threshold choice", "calibration"],
+      "forbidden": [
+        "any use of fold 10 for selection, tuning, threshold choice, feature selection or calibration",
+        "fitting any transformer on validation or test rows",
+        "choosing the pathway, lead or feature set from fold-9 performance after the fact"
+      ]
+    },
+    "final_evaluation": {
+      "partition": "test (fold 10)",
+      "rule": "evaluate once per frozen model; record a manifest and artifact hash",
+      "uncertainty": "patient-level bootstrap confidence intervals",
+      "metrics": [
+        "accuracy",
+        "precision",
+        "recall",
+        "specificity",
+        "f1",
+        "roc_auc",
+        "pr_auc",
+        "confusion_matrix",
+        "inference_latency"
+      ],
+      "subgroup_reports": ["sex", "age band", "MI territory on validation fold 9 (L-38)"]
+    },
+    "sensitivity_analyses": ["label_mi_any", "label_mi_strict", "sensitivity_mi_vs_norm"]
+  },
+  "models": {
+    "families": ["logistic_regression", "random_forest", "xgboost", "mlp"],
+    "pathways": ["A_multilead", "B_single_lead"],
+    "search_spaces": {
+      "logistic_regression": {
+        "C": [0.01, 0.1, 1.0, 10.0],
+        "class_weight": [null, "balanced"],
+        "penalty": ["l2"],
+        "max_iter": 2000
+      },
+      "random_forest": {
+        "n_estimators": [300, 600],
+        "max_depth": [null, 10, 20],
+        "min_samples_leaf": [1, 5, 10],
+        "class_weight": [null, "balanced_subsample"]
+      },
+      "xgboost": {
+        "n_estimators": [200, 500],
+        "max_depth": [3, 6],
+        "learning_rate": [0.03, 0.1],
+        "subsample": [0.8, 1.0],
+        "scale_pos_weight": "computed from the training fold only"
+      },
+      "mlp": {
+        "hidden_layer_sizes": [[32], [64, 32]],
+        "alpha": [0.0001, 0.01],
+        "max_iter": [300, 600],
+        "early_stopping_inside_training_folds": true
+      }
+    }
+  },
+  "explainability": {
+    "status": "planned",
+    "methods": ["SHAP", "LIME"],
+    "rules": [
+      "explanations are generated only from frozen trained models",
+      "SHAP additivity and seeded LIME stability are checked",
+      "agreement is reported with top-k Jaccard, Spearman rank and sign agreement",
+      "narratives never state a diagnosis or a clinical probability"
+    ]
+  },
+  "guardrails": [
+    "PTB-XL MI labels are a research proxy, not post-discharge deterioration, readmission or mortality outcomes (L-01, L-33).",
+    "No patient leakage: patient_id grouping is enforced and 0 patients span partitions (L-37).",
+    "No label or identifier leakage: the training-only QA screen already passed (max separation 0.52).",
+    "No National Hospital Kandy, clinical, usability or wearable performance result is fabricated (L-14, L-16, L-34).",
+    "No supervised multimodal training without paired data collected under an approved protocol (TDR-041).",
+    "Pathway B uses uncalibrated mV-scale lead-II features; it is not a wearable-domain performance estimate (L-38, L-41).",
+    "Fold 10 is sealed until the model, preprocessing and evaluation protocol are frozen."
+  ],
+  "readiness_gate": [
+    "Processed PTB-XL v1 baseline and morphology outputs complete with 0 failures.",
+    "Primary cohort counts, feature counts and 0-patient overlap reproduced by scripts/check_phase4_readiness.py.",
+    "Feature QA report present with 0 failures.",
+    "Phase 2-3 tests pass and the testing report is committed.",
+    "Research limitations v1.1, dataset/preprocessing/feature-engineering docs and RTM v1.1 committed.",
+    "run_training explicitly set to true by the researcher after the gate passes."
+  ],
+  "outputs": {
+    "experiments": "results/experiments/",
+    "metrics": "results/metrics/",
+    "figures": "results/figures/phase4/",
+    "require_manifest_and_artifact_sha256": true
+  }
+}

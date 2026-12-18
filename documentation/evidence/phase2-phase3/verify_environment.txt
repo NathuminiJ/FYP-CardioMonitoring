@@ -1,0 +1,41 @@
+# scripts/verify_environment.sh — executed 2026-12-18 15:31 +0530
+
+[INFO] System
+[ OK ] macOS                        26.6.1 (build 25G76)
+[ OK ] CPU architecture             arm64 — Apple Silicon (Apple M2)
+[ OK ] Memory                       16 GB
+[ OK ] Disk (project volume)        58Gi free of 228Gi
+[INFO] Apple developer tools
+[ OK ] Xcode                        Xcode 27.2 Build version 27B52 (/Applications/Xcode.app/Contents/Developer)
+[ OK ] Command Line Tools           26.6.0.0.1781586589
+[ OK ] Xcode first launch           complete
+[WARN] iOS Simulator runtimes       none — run: xcodebuild -downloadPlatform iOS
+[ OK ] CocoaPods                    1.17.0
+[INFO] Package managers and runtimes
+[ OK ] Homebrew                     Homebrew 7.0.18 at /opt/homebrew
+[WARN] Homebrew sbin on PATH        no — the mosquitto broker lives there; add eval "$(/opt/homebrew/bin/brew shellenv)" to ~/.zprofile (project scripts add it automatically)
+[ OK ] Git                          git version 2.56.1
+[ OK ] Python 3.11                  Python 3.11.18
+[ OK ] System python3               Python 3.9.6
+[ OK ] Project .venv                Python 3.11.18 at .venv
+[ OK ] Node.js                      v24.23.0
+[ OK ] npm                          11.21.3
+[ OK ] PHP                          PHP 8.6.1
+[ OK ] Composer                     Composer version 2.11.4 2026-12-09 16:36:26
+[ OK ] Laravel (cardio-track)       Laravel Framework 13.48.0
+[ OK ] Flutter                      Flutter 3.50.1 • channel stable • https://github.com/flutter/flutter.git
+[ OK ] Dart                         Dart SDK version: 3.14.0 (stable) (Wed Nov 4 16:28:39 2026 -0800) on "macos_arm64"
+[ OK ] Mosquitto                    mosquitto version 2.1.4
+[ OK ] libomp (XGBoost OpenMP)      libomp 23.1.8
+[ OK ] Google Chrome                159.0.8154.112
+[INFO] Embedded tooling
+[ OK ] Arduino CLI                  arduino-cli  Version: 1.6.0 Commit: 50a0e80da Date: 2026-11-10T15:30:56Z
+[WARN] ESP32 Arduino core           not installed (planned for the firmware phase)
+[INFO] Local service ports
+[ OK ] Port 1883 (MQTT broker)      in use by mosquitto (PID 66349)
+[ OK ] Port 5001 (Backend API)      in use by Python (PID 66365)
+[ OK ] Port 8000 (Cardio Track)     in use by php (PID 66385)
+[ OK ] Port 3000 (Heart Guard web)  in use by Python (PID 69978)
+
+[ OK ] All required tools present (3 warning(s)).
+exit=0

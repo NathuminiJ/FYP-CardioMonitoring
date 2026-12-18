@@ -1,0 +1,459 @@
+{
+  "generated_at": "2026-12-18T10:05:37Z",
+  "question": "Beats missed or added by the primary R-peak detector under each lead-polarity strategy",
+  "reference": {
+    "name": "PTB-XL+ 1.0.1 GE 12SL HR_Ventr_Global",
+    "doi": "10.13026/g6h6-7g88",
+    "file_sha256": "cd805ec672c305d0d5079bb87c83d629b91cf3534ce18d3717a960998d5e8b29",
+    "note": "External algorithmic reference from the 500 Hz signals, not ground truth."
+  },
+  "protocol": {
+    "partition": "train (primary cohort)",
+    "validation_or_test_used": false,
+    "random_seed": 42,
+    "n_per_class_requested": 750,
+    "n_records": 1500,
+    "n_lead_recordings": 17999,
+    "lead_recordings_without_reference": 0,
+    "detector": "neurokit",
+    "count_failure_rule": "|detected - expected| > max(2, 0.15 x expected)",
+    "hr_failure_rule": "|median-RR rate - reference| > 0.1 x reference",
+    "strategies": [
+      "as_is",
+      "dominant_deflection",
+      "percentile_extreme",
+      "more_beats"
+    ],
+    "production_strategy": "dominant_deflection"
+  },
+  "records_with_errors": 0,
+  "errors": [],
+  "results_pct_of_lead_recordings": {
+    "as_is": {
+      "count_fail": 2.63,
+      "missed": 2.16,
+      "extra": 0.48,
+      "hr_fail": 2.96,
+      "inverted": 0.0,
+      "by_class": {
+        "mi": {
+          "count_fail": 3.69,
+          "missed": 3.1,
+          "extra": 0.59,
+          "hr_fail": 3.97,
+          "inverted": 0.0
+        },
+        "non_mi": {
+          "count_fail": 1.58,
+          "missed": 1.21,
+          "extra": 0.37,
+          "hr_fail": 1.94,
+          "inverted": 0.0
+        }
+      },
+      "lead_II_by_class": {
+        "mi": {
+          "count_fail": 2.4,
+          "missed": 1.6,
+          "extra": 0.8,
+          "hr_fail": 4.13,
+          "inverted": 0.0
+        },
+        "non_mi": {
+          "count_fail": 0.93,
+          "missed": 0.67,
+          "extra": 0.27,
+          "hr_fail": 1.6,
+          "inverted": 0.0
+        }
+      },
+      "by_lead": {
+        "AVF": {
+          "count_fail": 2.67,
+          "inverted": 0.0
+        },
+        "AVL": {
+          "count_fail": 1.53,
+          "inverted": 0.0
+        },
+        "AVR": {
+          "count_fail": 6.0,
+          "inverted": 0.0
+        },
+        "I": {
+          "count_fail": 1.33,
+          "inverted": 0.0
+        },
+        "II": {
+          "count_fail": 1.67,
+          "inverted": 0.0
+        },
+        "III": {
+          "count_fail": 3.47,
+          "inverted": 0.0
+        },
+        "V1": {
+          "count_fail": 6.8,
+          "inverted": 0.0
+        },
+        "V2": {
+          "count_fail": 3.33,
+          "inverted": 0.0
+        },
+        "V3": {
+          "count_fail": 2.13,
+          "inverted": 0.0
+        },
+        "V4": {
+          "count_fail": 1.2,
+          "inverted": 0.0
+        },
+        "V5": {
+          "count_fail": 0.47,
+          "inverted": 0.0
+        },
+        "V6": {
+          "count_fail": 1.0,
+          "inverted": 0.0
+        }
+      }
+    },
+    "dominant_deflection": {
+      "count_fail": 1.03,
+      "missed": 0.54,
+      "extra": 0.48,
+      "hr_fail": 2.39,
+      "inverted": 45.39,
+      "by_class": {
+        "mi": {
+          "count_fail": 1.26,
+          "missed": 0.63,
+          "extra": 0.62,
+          "hr_fail": 3.16,
+          "inverted": 50.84
+        },
+        "non_mi": {
+          "count_fail": 0.8,
+          "missed": 0.46,
+          "extra": 0.34,
+          "hr_fail": 1.62,
+          "inverted": 39.93
+        }
+      },
+      "lead_II_by_class": {
+        "mi": {
+          "count_fail": 1.73,
+          "missed": 0.93,
+          "extra": 0.8,
+          "hr_fail": 3.47,
+          "inverted": 35.2
+        },
+        "non_mi": {
+          "count_fail": 0.53,
+          "missed": 0.4,
+          "extra": 0.13,
+          "hr_fail": 1.6,
+          "inverted": 10.8
+        }
+      },
+      "by_lead": {
+        "AVF": {
+          "count_fail": 1.8,
+          "inverted": 46.07
+        },
+        "AVL": {
+          "count_fail": 1.2,
+          "inverted": 15.2
+        },
+        "AVR": {
+          "count_fail": 1.27,
+          "inverted": 93.2
+        },
+        "I": {
+          "count_fail": 1.2,
+          "inverted": 5.07
+        },
+        "II": {
+          "count_fail": 1.13,
+          "inverted": 23.0
+        },
+        "III": {
+          "count_fail": 1.47,
+          "inverted": 67.33
+        },
+        "V1": {
+          "count_fail": 0.47,
+          "inverted": 93.2
+        },
+        "V2": {
+          "count_fail": 0.87,
+          "inverted": 86.8
+        },
+        "V3": {
+          "count_fail": 0.8,
+          "inverted": 66.67
+        },
+        "V4": {
+          "count_fail": 0.53,
+          "inverted": 31.8
+        },
+        "V5": {
+          "count_fail": 0.6,
+          "inverted": 10.47
+        },
+        "V6": {
+          "count_fail": 1.0,
+          "inverted": 5.8
+        }
+      }
+    },
+    "percentile_extreme": {
+      "count_fail": 1.06,
+      "missed": 0.56,
+      "extra": 0.51,
+      "hr_fail": 2.44,
+      "inverted": 44.44,
+      "by_class": {
+        "mi": {
+          "count_fail": 1.29,
+          "missed": 0.61,
+          "extra": 0.68,
+          "hr_fail": 3.22,
+          "inverted": 50.08
+        },
+        "non_mi": {
+          "count_fail": 0.83,
+          "missed": 0.5,
+          "extra": 0.33,
+          "hr_fail": 1.67,
+          "inverted": 38.8
+        }
+      },
+      "lead_II_by_class": {
+        "mi": {
+          "count_fail": 1.87,
+          "missed": 1.07,
+          "extra": 0.8,
+          "hr_fail": 3.73,
+          "inverted": 33.87
+        },
+        "non_mi": {
+          "count_fail": 0.67,
+          "missed": 0.53,
+          "extra": 0.13,
+          "hr_fail": 1.73,
+          "inverted": 9.87
+        }
+      },
+      "by_lead": {
+        "AVF": {
+          "count_fail": 1.8,
+          "inverted": 44.47
+        },
+        "AVL": {
+          "count_fail": 1.2,
+          "inverted": 15.8
+        },
+        "AVR": {
+          "count_fail": 1.33,
+          "inverted": 92.93
+        },
+        "I": {
+          "count_fail": 1.13,
+          "inverted": 5.6
+        },
+        "II": {
+          "count_fail": 1.27,
+          "inverted": 21.87
+        },
+        "III": {
+          "count_fail": 1.47,
+          "inverted": 65.93
+        },
+        "V1": {
+          "count_fail": 0.47,
+          "inverted": 92.47
+        },
+        "V2": {
+          "count_fail": 0.87,
+          "inverted": 83.4
+        },
+        "V3": {
+          "count_fail": 1.0,
+          "inverted": 62.93
+        },
+        "V4": {
+          "count_fail": 0.6,
+          "inverted": 30.73
+        },
+        "V5": {
+          "count_fail": 0.6,
+          "inverted": 10.41
+        },
+        "V6": {
+          "count_fail": 1.0,
+          "inverted": 6.73
+        }
+      }
+    },
+    "more_beats": {
+      "count_fail": 1.09,
+      "missed": 0.39,
+      "extra": 0.7,
+      "hr_fail": 2.64,
+      "inverted": 7.57,
+      "by_class": {
+        "mi": {
+          "count_fail": 1.37,
+          "missed": 0.41,
+          "extra": 0.96,
+          "hr_fail": 3.52,
+          "inverted": 9.99
+        },
+        "non_mi": {
+          "count_fail": 0.81,
+          "missed": 0.37,
+          "extra": 0.44,
+          "hr_fail": 1.77,
+          "inverted": 5.14
+        }
+      },
+      "lead_II_by_class": {
+        "mi": {
+          "count_fail": 1.6,
+          "missed": 0.53,
+          "extra": 1.07,
+          "hr_fail": 3.87,
+          "inverted": 6.67
+        },
+        "non_mi": {
+          "count_fail": 0.67,
+          "missed": 0.4,
+          "extra": 0.27,
+          "hr_fail": 1.87,
+          "inverted": 3.6
+        }
+      },
+      "by_lead": {
+        "AVF": {
+          "count_fail": 1.53,
+          "inverted": 6.2
+        },
+        "AVL": {
+          "count_fail": 1.27,
+          "inverted": 5.73
+        },
+        "AVR": {
+          "count_fail": 1.27,
+          "inverted": 15.0
+        },
+        "I": {
+          "count_fail": 1.2,
+          "inverted": 3.6
+        },
+        "II": {
+          "count_fail": 1.13,
+          "inverted": 5.13
+        },
+        "III": {
+          "count_fail": 1.4,
+          "inverted": 9.2
+        },
+        "V1": {
+          "count_fail": 0.6,
+          "inverted": 15.73
+        },
+        "V2": {
+          "count_fail": 1.07,
+          "inverted": 8.2
+        },
+        "V3": {
+          "count_fail": 1.0,
+          "inverted": 6.87
+        },
+        "V4": {
+          "count_fail": 0.87,
+          "inverted": 6.4
+        },
+        "V5": {
+          "count_fail": 0.73,
+          "inverted": 4.6
+        },
+        "V6": {
+          "count_fail": 1.0,
+          "inverted": 4.13
+        }
+      }
+    }
+  },
+  "full_training_partition_before_after": {
+    "partition": "train",
+    "cohort": "primary_mi_vs_rest",
+    "lead": "II",
+    "versions": {
+      "before_fe1.1.0": {
+        "mi": {
+          "records": 3306,
+          "lead_beats_below_80pct_of_consensus_pct": 1.15,
+          "lead_class_pct": {
+            "acceptable": 22.53,
+            "good": 74.62,
+            "poor": 2.84
+          },
+          "record_A_class_pct": {
+            "acceptable": 21.05,
+            "good": 78.19,
+            "poor": 0.76
+          }
+        },
+        "non_mi": {
+          "records": 12595,
+          "lead_beats_below_80pct_of_consensus_pct": 0.21,
+          "lead_class_pct": {
+            "acceptable": 15.2,
+            "good": 83.64,
+            "poor": 1.17
+          },
+          "record_A_class_pct": {
+            "acceptable": 21.01,
+            "good": 78.5,
+            "poor": 0.49
+          }
+        }
+      },
+      "after_current": {
+        "mi": {
+          "records": 3306,
+          "lead_beats_below_80pct_of_consensus_pct": 0.54,
+          "lead_class_pct": {
+            "acceptable": 21.99,
+            "good": 75.38,
+            "poor": 2.63
+          },
+          "record_A_class_pct": {
+            "acceptable": 18.87,
+            "good": 80.55,
+            "poor": 0.57
+          }
+        },
+        "non_mi": {
+          "records": 12595,
+          "lead_beats_below_80pct_of_consensus_pct": 0.1,
+          "lead_class_pct": {
+            "acceptable": 15.12,
+            "good": 83.76,
+            "poor": 1.12
+          },
+          "record_A_class_pct": {
+            "acceptable": 20.29,
+            "good": 79.29,
+            "poor": 0.41
+          }
+        }
+      }
+    }
+  },
+  "outputs": [
+    "datasets/processed/ptbxl/v1/reports/rpeak_polarity/rpeak_polarity_lead_records.parquet"
+  ]
+}

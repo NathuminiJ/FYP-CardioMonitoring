@@ -1,0 +1,888 @@
+{
+  "generated_at": "2026-12-18T09:15:11Z",
+  "phase": "phase2",
+  "subset": "full",
+  "git_commit": "a11102c72cbfd1e6eefcfa3125cb7bdc7caa2992",
+  "git_dirty": true,
+  "principles": [
+    "Every plotted number is read from versioned pipeline outputs or recomputed from raw PTB-XL records with the pipeline's own functions; recomputed values are checked against the stored outputs and a mismatch is an error.",
+    "Class-conditional distributions use the training partition (folds 1-8) only; validation and test records appear only in counts of records and patients per partition.",
+    "Representative records are drawn with a seeded generator from documented eligibility pools sorted by ecg_id; they are illustrations, not selected to exaggerate class differences.",
+    "Figures are written as 300 dpi PNG and SVG without timestamps so that reruns are byte-reproducible.",
+    "No figure reports classification performance: no model has been trained in Phases 2-3."
+  ],
+  "formats": {
+    "png_dpi": 300,
+    "vector": "svg"
+  },
+  "figure_count": 12,
+  "figures": [
+    {
+      "figure": "fig01_class_distribution",
+      "title": "Binary class distribution",
+      "caption": "Primary cohort 19,920 records (4,132 MI-annotated, 15,788 non-MI). MI-annotated means an MI diagnostic statement with likelihood >=50% (absence of an MI statement is not proof that MI is absent). Signal-stage exclusions in this run: none.",
+      "files": [
+        {
+          "path": "results/figures/phase2/fig01_class_distribution.png",
+          "bytes": 284994,
+          "sha256": "9e9b01c609c9e368c62382b839b62c692c394500c51d4f5e2920d67fe1695abb"
+        },
+        {
+          "path": "results/figures/phase2/fig01_class_distribution.svg",
+          "bytes": 28522,
+          "sha256": "2d982caba5c149d2b34b47356c8f2ebd03fe3a58dbf14772cee6604417be837c"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/exclusions/exclusion_manifest.parquet",
+          "sha256": "43fc8b632945046ec9d4ed4c4c2dc736fbde2cd33e5b1df226b9c3c8a3551d43"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/pre_signal_exclusions.parquet",
+          "sha256": "db5f2f19c26d84d464fb0a986f2647b918dade6c9322e8cdd165285171dbe728"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        }
+      ],
+      "details": {
+        "primary_counts": {
+          "mi": 4132,
+          "non_mi": 15788
+        },
+        "primary_exclusions": {
+          "mi_uncertain_low_likelihood": 1335,
+          "no_diagnostic_statement": 411,
+          "age_under_18_outside_target_population": 133
+        },
+        "primary_by_partition": [
+          {
+            "partition": "train",
+            "mi": 3306,
+            "non_mi": 12595,
+            "patients": 13944
+          },
+          {
+            "partition": "validation",
+            "mi": 412,
+            "non_mi": 1597,
+            "patients": 1819
+          },
+          {
+            "partition": "test",
+            "mi": 414,
+            "non_mi": 1596,
+            "patients": 1768
+          }
+        ],
+        "sensitivity_by_partition": [
+          {
+            "partition": "train",
+            "mi": 3306,
+            "non_mi": 7115,
+            "patients": 9428
+          },
+          {
+            "partition": "validation",
+            "mi": 412,
+            "non_mi": 893,
+            "patients": 1217
+          },
+          {
+            "partition": "test",
+            "mi": 414,
+            "non_mi": 902,
+            "patients": 1179
+          }
+        ],
+        "signal_stage_exclusions": {}
+      },
+      "seconds": 0.46
+    },
+    {
+      "figure": "fig02_diagnostic_superclasses",
+      "title": "Diagnostic superclass distribution",
+      "caption": "5,144 records (23.6%) carry more than one superclass; non-MI records are therefore not 'healthy' and include STTC, CD and HYP diagnoses.",
+      "files": [
+        {
+          "path": "results/figures/phase2/fig02_diagnostic_superclasses.png",
+          "bytes": 214485,
+          "sha256": "9c45520019cfa98a356030dd5d6e3a239a13b667549c0f2ec699945da00456b3"
+        },
+        {
+          "path": "results/figures/phase2/fig02_diagnostic_superclasses.svg",
+          "bytes": 25315,
+          "sha256": "2920640805a7d03f5282faefd0f4c366cb108dfb93129d2d97a41bd35bca27b7"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        }
+      ],
+      "details": {
+        "membership": {
+          "NORM": 9514,
+          "MI": 5469,
+          "STTC": 5235,
+          "CD": 4898,
+          "HYP": 2649
+        },
+        "no_diagnostic_statement": 411,
+        "multi_superclass": 5144,
+        "top_combinations": {
+          "NORM": 9069,
+          "MI": 2532,
+          "STTC": 2400,
+          "CD": 1708,
+          "CD|MI": 1297,
+          "HYP|STTC": 781,
+          "MI|STTC": 599,
+          "HYP": 535,
+          "CD|STTC": 471,
+          "none": 411,
+          "CD|NORM": 407,
+          "HYP|MI|STTC": 361
+        }
+      },
+      "seconds": 0.25
+    },
+    {
+      "figure": "fig03_age_distribution",
+      "title": "Age distribution",
+      "caption": "Panel (b) uses folds 1-8 only. Dotted lines mark class medians. Age is a potential confounder of MI status.",
+      "files": [
+        {
+          "path": "results/figures/phase2/fig03_age_distribution.png",
+          "bytes": 145410,
+          "sha256": "48c0b7d63d5dc94632f46890681696226c191714a372793a67fa2e36919b875d"
+        },
+        {
+          "path": "results/figures/phase2/fig03_age_distribution.svg",
+          "bytes": 30225,
+          "sha256": "a7a4bec4670d9fde497be67a0333fa361aea8323f6b9644ec4e760560b4883fc"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        }
+      ],
+      "details": {
+        "all_records": {
+          "count": 21799.0,
+          "mean": 59.95,
+          "std": 17.01,
+          "min": 2.0,
+          "25%": 50.0,
+          "50%": 62.0,
+          "75%": 72.0,
+          "max": 90.0
+        },
+        "train_medians": {
+          "non-MI (eligible)": 59.0,
+          "MI-annotated": 66.0
+        }
+      },
+      "seconds": 0.21
+    },
+    {
+      "figure": "fig04_sex_distribution",
+      "title": "Sex distribution",
+      "caption": "Patients with inconsistent sex across records: 0. Panel (b) uses folds 1-8 only.",
+      "files": [
+        {
+          "path": "results/figures/phase2/fig04_sex_distribution.png",
+          "bytes": 107742,
+          "sha256": "380794a4545b21b5927970f13df2d0b0897a2aba79b5096473e584d413ee4762"
+        },
+        {
+          "path": "results/figures/phase2/fig04_sex_distribution.svg",
+          "bytes": 14564,
+          "sha256": "e5f8f343b7ec8d4be301155fa8ebb454ecf7cdb55bcb30c3470b630ad10d0cd5"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        }
+      ],
+      "details": {
+        "records": {
+          "male": 11354,
+          "female": 10445
+        },
+        "patients": {
+          "male": 9640,
+          "female": 9229
+        },
+        "train_primary": {
+          "female": {
+            "mi": 1172,
+            "non_mi": 6566
+          },
+          "male": {
+            "mi": 2134,
+            "non_mi": 6029
+          }
+        },
+        "patients_with_inconsistent_sex": 0
+      },
+      "seconds": 0.16
+    },
+    {
+      "figure": "fig05_missing_metadata",
+      "title": "Missing-data overview",
+      "caption": "A missing signal annotation means that no problem was reported, not that the signal was verified clean; a missing clinical field means 'not stated'. Age and sex are complete. Height and weight are not carried into the ML-ready tables. Counts match validation/dataset_validation.json.",
+      "files": [
+        {
+          "path": "results/figures/phase2/fig05_missing_metadata.png",
+          "bytes": 206512,
+          "sha256": "57e5ac98f4d33b91fbf6896787fbf30703b80cee4788778ff8a35ddfb93aae16"
+        },
+        {
+          "path": "results/figures/phase2/fig05_missing_metadata.svg",
+          "bytes": 20864,
+          "sha256": "aa851cd31c73ec13220a639c785bb09a7222d29cfc8eb1a3c119f1ee13f11972"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/validation/dataset_validation.json",
+          "sha256": "fd080412dc187c71f73ccd3131dc3dd6a6b75889fa7190576ed33a8e0b413d08"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/ptbxl_database.csv",
+          "sha256": "7600de9c1b27d181d850b3c6038a35d7c3ddb6bb33b702e3a20252a6859d216b"
+        }
+      ],
+      "details": {
+        "missing_counts": {
+          "age": 0,
+          "sex": 0,
+          "height": 14825,
+          "weight": 12378,
+          "site": 17,
+          "device": 0,
+          "recording_date": 0,
+          "nurse": 1473,
+          "validated_by": 9378,
+          "heart_axis": 8468,
+          "infarction_stadium1": 16187,
+          "infarction_stadium2": 21696,
+          "baseline_drift": 20201,
+          "static_noise": 18539,
+          "burst_noise": 21186,
+          "electrodes_problems": 21769,
+          "extra_beats": 19850,
+          "pacemaker": 21508
+        }
+      },
+      "seconds": 0.21
+    },
+    {
+      "figure": "fig06_official_folds",
+      "title": "Official fold distribution",
+      "caption": "All records of a patient share one fold in PTB-XL, so the partition is patient-level by construction; fold 10 is reserved for final testing and is not used for any preprocessing, selection or tuning decision.",
+      "files": [
+        {
+          "path": "results/figures/phase2/fig06_official_folds.png",
+          "bytes": 152285,
+          "sha256": "565c102bd096e052fea75c669067d2adf60373fed047a827fadb1c4af5cb4f54"
+        },
+        {
+          "path": "results/figures/phase2/fig06_official_folds.svg",
+          "bytes": 32384,
+          "sha256": "52f1b33b643f9a088076bc4b7b03926f67dbe1f33ac344cbcc66d2eccffd6cc6"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        }
+      ],
+      "details": {
+        "per_fold": {
+          "1": {
+            "mi": 418,
+            "non_mi": 1580,
+            "excluded": 177,
+            "patients": 1878
+          },
+          "2": {
+            "mi": 402,
+            "non_mi": 1586,
+            "excluded": 193,
+            "patients": 1849
+          },
+          "3": {
+            "mi": 407,
+            "non_mi": 1609,
+            "excluded": 176,
+            "patients": 1887
+          },
+          "4": {
+            "mi": 414,
+            "non_mi": 1568,
+            "excluded": 192,
+            "patients": 1883
+          },
+          "5": {
+            "mi": 426,
+            "non_mi": 1560,
+            "excluded": 188,
+            "patients": 1890
+          },
+          "6": {
+            "mi": 422,
+            "non_mi": 1544,
+            "excluded": 207,
+            "patients": 1884
+          },
+          "7": {
+            "mi": 406,
+            "non_mi": 1568,
+            "excluded": 202,
+            "patients": 1871
+          },
+          "8": {
+            "mi": 411,
+            "non_mi": 1580,
+            "excluded": 182,
+            "patients": 1881
+          },
+          "9": {
+            "mi": 412,
+            "non_mi": 1597,
+            "excluded": 174,
+            "patients": 1942
+          },
+          "10": {
+            "mi": 414,
+            "non_mi": 1596,
+            "excluded": 188,
+            "patients": 1904
+          }
+        },
+        "partition_folds": {
+          "train": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "validation": [
+            9
+          ],
+          "test": [
+            10
+          ]
+        }
+      },
+      "seconds": 0.24
+    },
+    {
+      "figure": "fig07_representative_normal_ecg",
+      "title": "Representative normal ECG",
+      "caption": "Raw, unfiltered signal. Labels give the per-lead SQI class computed by the pipeline (record class A: good). Grid 0.2 s x 0.5 mV. Seeded draw from 3,397 eligible records (training partition, primary cohort, no PTB-XL noise annotation, pathway-A record SQI class 'good', report validated by a cardiologist, NORM-only diagnostic statements, non-MI label). Samples outside the displayed range: 0.",
+      "files": [
+        {
+          "path": "results/figures/phase2/fig07_representative_normal_ecg.png",
+          "bytes": 554838,
+          "sha256": "98211e9a47ce68e1518b7aaafa6b31c23055f9198401925a3e98a0329c4b9602"
+        },
+        {
+          "path": "results/figures/phase2/fig07_representative_normal_ecg.svg",
+          "bytes": 635006,
+          "sha256": "747b1a1c37c3b296698e0b8c24abd55c176c21092302da08a3bf900212eca115"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/quality/signal_quality_report.parquet",
+          "sha256": "649ed34a01b0d4dc2a786b31c4aa44e039b88acb88de636e48fd0db7598bc28f"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/ptbxl_database.csv",
+          "sha256": "7600de9c1b27d181d850b3c6038a35d7c3ddb6bb33b702e3a20252a6859d216b"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/records100/12000/12166_lr.dat",
+          "sha256": "14be300f67859432d40104e4b48fd19a0d4c95bda2e275bc0876df5c52816738"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/records100/12000/12166_lr.hea",
+          "sha256": "48e5990dd466215dfdd27926ca47226375d0003dbeed1ac81f603d005a220a20"
+        }
+      ],
+      "details": {
+        "lead_sqi_class": {
+          "I": "good",
+          "II": "good",
+          "III": "good",
+          "AVR": "good",
+          "AVL": "good",
+          "AVF": "good",
+          "V1": "acceptable",
+          "V2": "good",
+          "V3": "good",
+          "V4": "good",
+          "V5": "acceptable",
+          "V6": "acceptable"
+        },
+        "record_class_A": "good",
+        "statements": "NORM (100%), SR (0%)",
+        "noise_annotations": {},
+        "samples_outside_display": 0
+      },
+      "seconds": 1.02
+    },
+    {
+      "figure": "fig08_representative_mi_ecg",
+      "title": "Representative MI-annotated ECG",
+      "caption": "Raw, unfiltered signal. Labels give the per-lead SQI class computed by the pipeline (record class A: good). Grid 0.2 s x 0.5 mV. Seeded draw from 668 eligible records (training partition, primary cohort, no PTB-XL noise annotation, pathway-A record SQI class 'good', report validated by a cardiologist, MI statement with likelihood 100% (strict MI definition), MI label). Samples outside the displayed range: 0.",
+      "files": [
+        {
+          "path": "results/figures/phase2/fig08_representative_mi_ecg.png",
+          "bytes": 533133,
+          "sha256": "f1b19658b794b31662d100abbcaf2fc057ce4919dca3676ff4efc3035d64f22e"
+        },
+        {
+          "path": "results/figures/phase2/fig08_representative_mi_ecg.svg",
+          "bytes": 628863,
+          "sha256": "f64bf11996651bdd3db8f9acb5e80e33325fb0240efcb09ddfa28c61ed38fe0b"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/quality/signal_quality_report.parquet",
+          "sha256": "649ed34a01b0d4dc2a786b31c4aa44e039b88acb88de636e48fd0db7598bc28f"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/ptbxl_database.csv",
+          "sha256": "7600de9c1b27d181d850b3c6038a35d7c3ddb6bb33b702e3a20252a6859d216b"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/records100/05000/05024_lr.dat",
+          "sha256": "a258f17a1978196adcb5a53f48aa8a70eba1fac301600f37cf16b90d5061e893"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/records100/05000/05024_lr.hea",
+          "sha256": "4f5862952431fc7ccf320438a4eb85e3a1874449ce8970a3555a598cadef90f5"
+        }
+      ],
+      "details": {
+        "lead_sqi_class": {
+          "I": "good",
+          "II": "good",
+          "III": "good",
+          "AVR": "good",
+          "AVL": "good",
+          "AVF": "good",
+          "V1": "good",
+          "V2": "good",
+          "V3": "good",
+          "V4": "good",
+          "V5": "good",
+          "V6": "good"
+        },
+        "record_class_A": "good",
+        "statements": "ASMI (100%), IMI (15%), ABQRS (0%), SR (0%)",
+        "noise_annotations": {},
+        "samples_outside_display": 0
+      },
+      "seconds": 0.95
+    },
+    {
+      "figure": "fig09_representative_noisy_ecg",
+      "title": "Representative noisy ECG",
+      "caption": "Raw, unfiltered signal. Labels give the per-lead SQI class computed by the pipeline (record class A: acceptable). Grid 0.2 s x 0.5 mV. Seeded draw from 488 eligible records (training partition, primary cohort, PTB-XL static-noise, burst-noise or electrode-problem annotation, and pathway A record SQI class below 'good' (fewer than 9 of 12 leads rated good), so that the human annotation and the automated assessment agree that the recording is degraded). Samples outside the displayed range: 0. PTB-XL noise annotations (lead lists as recorded): {'baseline_drift': ', I,II,AVL-AVF,V5,V6', 'static_noise': ', alles,'}.",
+      "files": [
+        {
+          "path": "results/figures/phase2/fig09_representative_noisy_ecg.png",
+          "bytes": 573670,
+          "sha256": "d60283f677e5b246f804b1f2c722dc08ca04179a8c05c87e5f8774e8afef3b24"
+        },
+        {
+          "path": "results/figures/phase2/fig09_representative_noisy_ecg.svg",
+          "bytes": 624249,
+          "sha256": "9fdc060dab3c58963f3c1e772fb7a2aeba81b6cde4f925cc455e66e7cd89599f"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/quality/signal_quality_report.parquet",
+          "sha256": "649ed34a01b0d4dc2a786b31c4aa44e039b88acb88de636e48fd0db7598bc28f"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/ptbxl_database.csv",
+          "sha256": "7600de9c1b27d181d850b3c6038a35d7c3ddb6bb33b702e3a20252a6859d216b"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/records100/16000/16055_lr.dat",
+          "sha256": "63050cdacb0b68e9adf6c7b02384c9581a45653360372c782dcba6d1a0275ddc"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/records100/16000/16055_lr.hea",
+          "sha256": "5e59f1f540b0f072b20915c1e4e4e34ef3718df0f902f7ac87674a9e3d333dff"
+        }
+      ],
+      "details": {
+        "lead_sqi_class": {
+          "I": "acceptable",
+          "II": "poor",
+          "III": "good",
+          "AVR": "acceptable",
+          "AVL": "acceptable",
+          "AVF": "poor",
+          "V1": "acceptable",
+          "V2": "good",
+          "V3": "good",
+          "V4": "good",
+          "V5": "acceptable",
+          "V6": "acceptable"
+        },
+        "record_class_A": "acceptable",
+        "statements": "NORM (100%), SR (0%)",
+        "noise_annotations": {
+          "baseline_drift": ", I,II,AVL-AVF,V5,V6",
+          "static_noise": ", alles,"
+        },
+        "samples_outside_display": 0
+      },
+      "seconds": 1.0
+    },
+    {
+      "figure": "fig10_raw_vs_filtered_ecg",
+      "title": "Raw versus filtered ECG waveform",
+      "caption": "Offline features use the zero-phase (forward-backward) filter, which has no time shift. A causal filter suitable for streaming delays and reshapes the waveform; Phase 3 quantifies its effect on ST amplitudes. r is the correlation between the causal and zero-phase outputs after 2 s at the best whole-sample lag (0 samples). Seeded draw from 1,052 eligible records (training partition, primary cohort, PTB-XL baseline-drift annotation, single-lead (pathway B) SQI class not 'unusable').",
+      "files": [
+        {
+          "path": "results/figures/phase2/fig10_raw_vs_filtered_ecg.png",
+          "bytes": 555735,
+          "sha256": "4e97ceb2f6d36a9b156f27b2adf12616ddbad3241e9a0a9310b230835976dcf0"
+        },
+        {
+          "path": "results/figures/phase2/fig10_raw_vs_filtered_ecg.svg",
+          "bytes": 191263,
+          "sha256": "6633fa5a1b65a46a8a672f01370c13dcb1bedc2992e14401c68d9a21f57cc356"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/quality/signal_quality_report.parquet",
+          "sha256": "649ed34a01b0d4dc2a786b31c4aa44e039b88acb88de636e48fd0db7598bc28f"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/records100/06000/06982_lr.dat",
+          "sha256": "38fbac1f98185d0b154254045ad80af0fa84df8e32e7cdb5f3bcc515315a54f4"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/records100/06000/06982_lr.hea",
+          "sha256": "a9ea3364da065bf774e1780e71a8f7c4dfd2c261b71bb5fa9ba1ac684471d94b"
+        }
+      ],
+      "details": {
+        "lead": "II",
+        "causal_lag_samples": 0,
+        "causal_lag_correlation": 0.8568697569101571,
+        "causal_group_delay_10hz_ms": 5.881366887875483
+      },
+      "seconds": 0.47
+    },
+    {
+      "figure": "fig11_signal_quality",
+      "title": "Signal quality distribution",
+      "caption": "A record is excluded only when its pathway record class is 'unusable' (A: at least 4 unusable leads; B: lead II unusable). Quality exclusions in this run: none. Poor-quality records are retained with flags so that Phase 4 can decide, on training data only, how to treat them. Panel (b)-(c) compare classes to expose potential quality-related selection bias.",
+      "files": [
+        {
+          "path": "results/figures/phase2/fig11_signal_quality.png",
+          "bytes": 276223,
+          "sha256": "595615292856a123f7cb6a3161821a0d1dd98aa8721ba852207c42f927962c11"
+        },
+        {
+          "path": "results/figures/phase2/fig11_signal_quality.svg",
+          "bytes": 41319,
+          "sha256": "2a28468ee2e2794295aadca700b519c4526956041b7508695f790cd22c8a411b"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/exclusions/exclusion_manifest.parquet",
+          "sha256": "43fc8b632945046ec9d4ed4c4c2dc736fbde2cd33e5b1df226b9c3c8a3551d43"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/quality/signal_quality_report.parquet",
+          "sha256": "649ed34a01b0d4dc2a786b31c4aa44e039b88acb88de636e48fd0db7598bc28f"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        }
+      ],
+      "details": {
+        "overall": {
+          "record, pathway A (12-lead)": {
+            "good": 17093,
+            "acceptable": 4597,
+            "poor": 109,
+            "unusable": 0
+          },
+          "record, pathway B (lead II)": {
+            "good": 17678,
+            "acceptable": 3774,
+            "poor": 347,
+            "unusable": 0
+          },
+          "lead I": {
+            "good": 19235,
+            "acceptable": 2383,
+            "poor": 181,
+            "unusable": 0
+          },
+          "lead II": {
+            "good": 17678,
+            "acceptable": 3774,
+            "poor": 347,
+            "unusable": 0
+          },
+          "lead III": {
+            "good": 14634,
+            "acceptable": 5721,
+            "poor": 1444,
+            "unusable": 0
+          },
+          "lead aVR": {
+            "good": 19151,
+            "acceptable": 2492,
+            "poor": 156,
+            "unusable": 0
+          },
+          "lead aVL": {
+            "good": 16390,
+            "acceptable": 4365,
+            "poor": 1044,
+            "unusable": 0
+          },
+          "lead aVF": {
+            "good": 15233,
+            "acceptable": 5483,
+            "poor": 1083,
+            "unusable": 0
+          },
+          "lead V1": {
+            "good": 18502,
+            "acceptable": 3082,
+            "poor": 215,
+            "unusable": 0
+          },
+          "lead V2": {
+            "good": 19708,
+            "acceptable": 1989,
+            "poor": 102,
+            "unusable": 0
+          },
+          "lead V3": {
+            "good": 19538,
+            "acceptable": 2174,
+            "poor": 87,
+            "unusable": 0
+          },
+          "lead V4": {
+            "good": 19515,
+            "acceptable": 2199,
+            "poor": 85,
+            "unusable": 0
+          },
+          "lead V5": {
+            "good": 18970,
+            "acceptable": 2702,
+            "poor": 126,
+            "unusable": 1
+          },
+          "lead V6": {
+            "good": 17746,
+            "acceptable": 3848,
+            "poor": 202,
+            "unusable": 3
+          }
+        },
+        "train_primary_by_label": {
+          "A: non-MI (eligible)": {
+            "good": 9987,
+            "acceptable": 2556,
+            "poor": 52,
+            "unusable": 0
+          },
+          "A: MI-annotated": {
+            "good": 2663,
+            "acceptable": 624,
+            "poor": 19,
+            "unusable": 0
+          },
+          "B: non-MI (eligible)": {
+            "good": 10550,
+            "acceptable": 1904,
+            "poor": 141,
+            "unusable": 0
+          },
+          "B: MI-annotated": {
+            "good": 2492,
+            "acceptable": 727,
+            "poor": 87,
+            "unusable": 0
+          }
+        },
+        "quality_exclusions": {},
+        "lead_flags_train": {
+          "non-MI (eligible)": {
+            "baseline_wander": 1363,
+            "beat_detector_disagreement": 739,
+            "low_qrs_band_power": 54,
+            "clipping": 32
+          },
+          "MI-annotated": {
+            "beat_detector_disagreement": 420,
+            "baseline_wander": 341,
+            "low_qrs_band_power": 135,
+            "clipping": 6,
+            "implausible_rr": 1,
+            "insufficient_beats": 1
+          }
+        }
+      },
+      "seconds": 0.4
+    },
+    {
+      "figure": "fig12_recordings_per_patient",
+      "title": "Recordings-per-patient distribution",
+      "caption": "Repeated recordings of the same patient are correlated; all partitions and cross-validation folds are therefore assigned per patient, never per record.",
+      "files": [
+        {
+          "path": "results/figures/phase2/fig12_recordings_per_patient.png",
+          "bytes": 176240,
+          "sha256": "ac0ddad95d48c611d8a66ef745bc2507b1e0409ffe7b480b8e9706adc19c3992"
+        },
+        {
+          "path": "results/figures/phase2/fig12_recordings_per_patient.svg",
+          "bytes": 29514,
+          "sha256": "466b203d9a5a28abfc3f66a8fdb0093840de8dd35c69248c184dc199cf930e38"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        }
+      ],
+      "details": {
+        "distribution": {
+          "1": 16758,
+          "2": 1590,
+          "3": 350,
+          "4": 99,
+          "5": 43,
+          "6": 16,
+          "7": 5,
+          "8": 4,
+          "9": 3,
+          "10": 1
+        },
+        "per_partition": [
+          {
+            "partition": "train",
+            "records": 17418,
+            "patients": 15023,
+            "multi": 1694
+          },
+          {
+            "partition": "validation",
+            "records": 2183,
+            "patients": 1942,
+            "multi": 189
+          },
+          {
+            "partition": "test",
+            "records": 2198,
+            "patients": 1904,
+            "multi": 228
+          }
+        ],
+        "patients_in_multiple_partitions": 0
+      },
+      "seconds": 0.38
+    }
+  ],
+  "skipped": [],
+  "seconds": 5.8
+}

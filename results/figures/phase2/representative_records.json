@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-18T09:15:11Z",
+  "phase": "phase2",
+  "subset": "full",
+  "git_commit": "a11102c72cbfd1e6eefcfa3125cb7bdc7caa2992",
+  "selection_method": "numpy default_rng([random_seed, stream]) draw from a pool sorted by ecg_id",
+  "random_seed": 42,
+  "records": {
+    "fig07_representative_normal_ecg": {
+      "stream": "normal",
+      "rule": "training partition, primary cohort, no PTB-XL noise annotation, pathway-A record SQI class 'good', report validated by a cardiologist, NORM-only diagnostic statements, non-MI label",
+      "pool_size": 3397,
+      "seed": 42,
+      "ecg_id": 12166
+    },
+    "fig08_representative_mi_ecg": {
+      "stream": "mi",
+      "rule": "training partition, primary cohort, no PTB-XL noise annotation, pathway-A record SQI class 'good', report validated by a cardiologist, MI statement with likelihood 100% (strict MI definition), MI label",
+      "pool_size": 668,
+      "seed": 42,
+      "ecg_id": 5024
+    },
+    "fig09_representative_noisy_ecg": {
+      "stream": "noisy",
+      "rule": "training partition, primary cohort, PTB-XL static-noise, burst-noise or electrode-problem annotation, and pathway A record SQI class below 'good' (fewer than 9 of 12 leads rated good), so that the human annotation and the automated assessment agree that the recording is degraded",
+      "pool_size": 488,
+      "seed": 42,
+      "ecg_id": 16055
+    },
+    "fig10_raw_vs_filtered_ecg": {
+      "stream": "baseline_drift",
+      "rule": "training partition, primary cohort, PTB-XL baseline-drift annotation, single-lead (pathway B) SQI class not 'unusable'",
+      "pool_size": 1052,
+      "seed": 42,
+      "ecg_id": 6982
+    }
+  }
+}

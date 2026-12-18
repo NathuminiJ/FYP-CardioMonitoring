@@ -1,0 +1,7 @@
+# Generated research figures are byte-reproducible artifacts with SHA-256 records in their figure manifests.
+# Treat them as binary in diffs so matplotlib's harmless trailing spaces in SVG paths do not create diff noise.
+results/figures/**/*.png binary
+results/figures/**/*.svg -diff
+
+# Raw terminal captures preserve their original spacing and alignment.
+documentation/evidence/phase2-phase3/run_tests*.txt -diff

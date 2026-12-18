@@ -4,12 +4,34 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
-No changes yet. Next is Phase 2 (data and models), as planned in [system-architecture.md §9](documentation/architecture/system-architecture.md#9-phase-roadmap):
+Next is Phase 4: model training and evaluation, explainability, alerting and final reporting. A read-only readiness gate (`config/phase4_readiness.json` and `scripts/check_phase4_readiness.py`) passes with `run_training=false`; no model performance, clinical or usability result is claimed until it is measured and recorded.
 
-- PTB-XL preprocessing and features, and the single-lead pathway
-- Logistic Regression, Random Forest, XGBoost and MLP models with patient-level evaluation
-- Backend authentication, RBAC, patients and devices
-- The wearable simulator and telemetry ingestion
+## [0.2.0] - 2026-12-18
+
+Phase 2–3: PTB-XL validation, labels, patient-separated partitions, preprocessing, signal quality, feature extraction and quality assurance. Recovered, verified and documented after an interrupted documentation pass; no full extraction was re-run because the existing outputs were complete and valid.
+
+### Added
+
+- **Reproducible PTB-XL pipeline** (`ml_engine/config.py`, `ml_engine/ptbxl/`, `ml_engine/pipeline/`, `scripts/process_ptbxl.sh`): frozen, hashed configuration; chunked and resumable extraction; official SHA-256-verified source data; explicit exclusion manifests.
+- **Label engineering and cohorts** (`documentation/requirements/dataset-selection-and-justification.md`): MI-vs-rest primary cohort (19,920 records / 17,531 patients: 4,132 MI, 15,788 non-MI) and MI-vs-normal sensitivity cohort (13,042 records). Official patient-level folds 1–8 / 9 / 10 are used for train / validation / sealed test, with 0 patient overlap.
+- **Preprocessing and signal quality** (`documentation/architecture/ecg-preprocessing-pipeline.md`): zero-phase 0.5–40 Hz filtering with a measured ST-distortion study, per-lead quality indices, R-peak detection and polarity checks, and a delineation agreement study against PTB-XL+ 12SL using training-only calibration and fold-9 reporting.
+- **Two feature pathways** (`documentation/architecture/feature-engineering.md`): Pathway A with 397 multi-lead features and Pathway B with 45 single-lead (lead II) features; 19,920 ML-ready rows each; class-wise missingness reports; 57 automated QA checks per pathway (0 failures).
+- **Research outputs:** `results/metrics/` summaries, `results/figures/phase2/` and `phase3/`, `results/tables/`, `results/phase2_phase3_research_summary.md`, and evidence under `documentation/evidence/phase2-phase3/`.
+- **Documentation:** research limitations v1.1 (L-29–L-41 aligned with cross-references), Phase 2–3 testing report, OpenCode handover audit, technical decision records TDR-024–TDR-044, preprocessing and feature-engineering documents, RTM and status updates.
+- **Phase 4 readiness gate:** a frozen protocol config and read-only checker verify the dataset/cohort/QA/docs gate. `run_training` remains `false`, so the checker cannot start comparative training.
+- **Tests:** labels/splits, metadata validation, preprocessing, features, QA, pipeline runner/utilities, multimodal provenance and Phase 4 gate suites (`tests/`). Full suite: 244 pytest, 5 PHPUnit, 15 Flutter tests, plus live backend/dashboard/web/MQTT integration checks.
+
+### Changed
+
+- `PROJECT_STATUS.md` records Phase 2–3 as verified completion; model training, firmware, simulator and native iOS remain outstanding.
+- `CHANGELOG.md` Phase 1 coverage figure (62 %) is retained as a historical snapshot; the Phase 2–3 full-repo figure is 57 % with a broader denominator, and targeted critical-module coverage is 89 %.
+
+### Known issues
+
+- No model has been trained: this release reports **no** accuracy, ROC-AUC or other performance result. PTB-XL MI labelling is a research proxy, not a predictor of post-discharge deterioration (L-01, L-33).
+- Pathway B uses uncalibrated mV-scale features from a provisional lead II; wearable inference requires bench gain calibration or an amplitude-invariant sub-schema (L-38, L-41).
+- The wearable simulator and ESP32 firmware are not implemented; the ESP32 Arduino core and iOS simulator runtime remain un-installed (L-14, L-22).
+- Full `backend+ml_engine` branch coverage is 57 % because CLI/report/figure/orchestration modules are included; targeted critical-module coverage is 89 % (`run_assemble` orchestration remains 54 %, but was exercised by the verified full pipeline run).
 
 ## [0.1.0] - 2026-12-18
 
@@ -53,4 +75,5 @@ Phase 1: foundation and environment set-up. No clinical, machine-learning or exp
 - See [PROJECT_STATUS.md](PROJECT_STATUS.md) for all open blockers and user actions.
 
 [Unreleased]: #unreleased
+[0.2.0]: #020---2026-12-18
 [0.1.0]: #010---2026-12-18

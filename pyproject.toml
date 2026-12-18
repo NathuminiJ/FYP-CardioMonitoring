@@ -14,6 +14,7 @@ pythonpath = ["."]
 addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
 markers = [
     "integration: requires a locally running service (e.g. the Mosquitto broker); skipped when unavailable",
+    "dataset: requires the PTB-XL download and full processed outputs; skipped when unavailable",
 ]
 filterwarnings = [
     "error::pytest.PytestUnraisableExceptionWarning",

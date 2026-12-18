@@ -1,0 +1,294 @@
+# Python test run (backend, ML engine, infrastructure, PTB-XL pipeline) — captured 2026-12-18T10:10:16Z
+# Command: .venv/bin/python -m pytest -v --cov --cov-report=term-missing -p no:cacheprovider
+# Services running during the run: Mosquitto 127.0.0.1:1883 (integration tests not skipped). Processed PTB-XL v1 outputs present (dataset-marked tests not skipped).
+
+============================= test session starts ==============================
+platform darwin -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- ~/Documents/FYP-CardioMonitoring/.venv/bin/python
+rootdir: ~/Documents/FYP-CardioMonitoring
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.15.1, cov-7.1.0, anyio-4.16.0
+collecting ... collected 207 items
+
+tests/backend/test_config.py::test_production_refuses_to_start_without_secrets PASSED [  0%]
+tests/backend/test_config.py::test_production_rejects_placeholder_secret PASSED [  0%]
+tests/backend/test_config.py::test_production_accepts_strong_secrets_and_disables_debug PASSED [  1%]
+tests/backend/test_config.py::test_development_generates_ephemeral_secrets_with_warning PASSED [  1%]
+tests/backend/test_config.py::test_wildcard_cors_origin_is_rejected PASSED [  2%]
+tests/backend/test_config.py::test_unknown_environment_is_rejected PASSED [  2%]
+tests/backend/test_config.py::test_relative_sqlite_path_resolves_against_project_root PASSED [  3%]
+tests/backend/test_config.py::test_absolute_memory_and_non_sqlite_urls_are_unchanged[sqlite:////var/data/app.db] PASSED [  3%]
+tests/backend/test_config.py::test_absolute_memory_and_non_sqlite_urls_are_unchanged[sqlite:///:memory:] PASSED [  4%]
+tests/backend/test_config.py::test_absolute_memory_and_non_sqlite_urls_are_unchanged[postgresql://user@localhost/cardio] PASSED [  4%]
+tests/backend/test_devserver.py::test_dev_server_binds_without_reverse_dns_and_serves_health PASSED [  5%]
+tests/backend/test_errors.py::test_unknown_route_returns_structured_404 PASSED [  5%]
+tests/backend/test_errors.py::test_unhandled_exception_returns_generic_500_without_leaking_details PASSED [  6%]
+tests/backend/test_errors.py::test_api_error_uses_declared_status_code_and_details PASSED [  6%]
+tests/backend/test_errors.py::test_validation_error_returns_422_with_field_details PASSED [  7%]
+tests/backend/test_errors.py::test_oversized_payload_returns_413 PASSED  [  7%]
+tests/backend/test_errors.py::test_protected_route_requires_token PASSED [  8%]
+tests/backend/test_errors.py::test_protected_route_rejects_invalid_token PASSED [  8%]
+tests/backend/test_errors.py::test_protected_route_rejects_expired_token PASSED [  9%]
+tests/backend/test_errors.py::test_protected_route_accepts_valid_token PASSED [  9%]
+tests/backend/test_health.py::test_health_reports_healthy_with_version PASSED [ 10%]
+tests/backend/test_health.py::test_health_envelope_meta_and_utc_timestamp PASSED [ 10%]
+tests/backend/test_health.py::test_health_sets_request_id_and_security_headers PASSED [ 11%]
+tests/backend/test_health.py::test_health_echoes_valid_client_request_id PASSED [ 11%]
+tests/backend/test_health.py::test_health_replaces_malformed_client_request_id PASSED [ 12%]
+tests/backend/test_health.py::test_health_degraded_when_mqtt_broker_unreachable PASSED [ 12%]
+tests/backend/test_health.py::test_health_reports_mqtt_up_when_broker_port_accepts_connections PASSED [ 13%]
+tests/backend/test_health.py::test_health_unhealthy_returns_503_when_database_unavailable PASSED [ 13%]
+tests/backend/test_health.py::test_health_rejects_unsupported_method PASSED [ 14%]
+tests/backend/test_health.py::test_health_cors_allows_only_configured_origins PASSED [ 14%]
+tests/backend/test_health.py::test_health_sends_no_cors_headers_without_origin PASSED [ 14%]
+tests/infrastructure/test_mqtt_pubsub.py::test_round_trip_delivers_exact_payload[0] PASSED [ 15%]
+tests/infrastructure/test_mqtt_pubsub.py::test_round_trip_delivers_exact_payload[1] PASSED [ 15%]
+tests/infrastructure/test_mqtt_pubsub.py::test_retained_status_message_is_delivered_to_late_subscriber PASSED [ 16%]
+tests/ml_engine/test_feature_qa.py::test_a_consistent_table_passes_every_check[A_multilead] PASSED [ 16%]
+tests/ml_engine/test_feature_qa.py::test_a_consistent_table_passes_every_check[B_single_lead] PASSED [ 17%]
+tests/ml_engine/test_feature_qa.py::test_each_defect_is_detected_by_its_check[data_types] PASSED [ 17%]
+tests/ml_engine/test_feature_qa.py::test_each_defect_is_detected_by_its_check[duplicate_ecg_id_rows] PASSED [ 18%]
+tests/ml_engine/test_feature_qa.py::test_each_defect_is_detected_by_its_check[infinite_values] PASSED [ 18%]
+tests/ml_engine/test_feature_qa.py::test_each_defect_is_detected_by_its_check[label_or_identifier_leakage_screen_train] PASSED [ 19%]
+tests/ml_engine/test_feature_qa.py::test_each_defect_is_detected_by_its_check[missing_identifiers] PASSED [ 19%]
+tests/ml_engine/test_feature_qa.py::test_each_defect_is_detected_by_its_check[partition_assignment] PASSED [ 20%]
+tests/ml_engine/test_feature_qa.py::test_each_defect_is_detected_by_its_check[patient_overlap_between_partitions] PASSED [ 20%]
+tests/ml_engine/test_feature_qa.py::test_each_defect_is_detected_by_its_check[range_hr_bpm] PASSED [ 21%]
+tests/ml_engine/test_feature_qa.py::test_each_defect_is_detected_by_its_check[range_qrs_dur_ms] PASSED [ 21%]
+tests/ml_engine/test_feature_qa.py::test_each_defect_is_detected_by_its_check[relative_band_power_sums_to_one] PASSED [ 22%]
+tests/ml_engine/test_feature_qa.py::test_each_defect_is_detected_by_its_check[unexpected_or_missing_columns] PASSED [ 22%]
+tests/ml_engine/test_feature_qa.py::test_each_defect_is_detected_by_its_check[unit_consistency_sl__ptp_mv] PASSED [ 23%]
+tests/ml_engine/test_feature_qa.py::test_leakage_screen_detects_a_continuous_perfect_separator PASSED [ 23%]
+tests/ml_engine/test_feature_qa.py::test_identifier_reproducing_feature_is_flagged PASSED [ 24%]
+tests/ml_engine/test_feature_qa.py::test_schema_and_structure_defects_fail_without_crashing PASSED [ 24%]
+tests/ml_engine/test_feature_qa.py::test_plausibility_and_review_warnings_do_not_fail PASSED [ 25%]
+tests/ml_engine/test_feature_qa.py::test_training_reports_ignore_validation_and_test_rows PASSED [ 25%]
+tests/ml_engine/test_features.py::test_rhythm_features_from_known_rr_intervals PASSED [ 26%]
+tests/ml_engine/test_features.py::test_implausible_intervals_are_excluded_not_averaged PASSED [ 26%]
+tests/ml_engine/test_features.py::test_too_few_beats_give_missing_values_not_estimates PASSED [ 27%]
+tests/ml_engine/test_features.py::test_time_domain_features_of_a_known_sine PASSED [ 27%]
+tests/ml_engine/test_features.py::test_time_domain_features_ignore_invalid_samples_and_handle_degenerate_input PASSED [ 28%]
+tests/ml_engine/test_features.py::test_spectral_features_locate_a_known_frequency_and_partition_power PASSED [ 28%]
+tests/ml_engine/test_features.py::test_spectral_features_of_degenerate_signals_are_missing PASSED [ 28%]
+tests/ml_engine/test_features.py::test_morphology_recovers_known_synthetic_amplitudes_and_st_shift PASSED [ 29%]
+tests/ml_engine/test_features.py::test_morphology_reports_missing_values_when_no_template_can_be_formed PASSED [ 29%]
+tests/ml_engine/test_features.py::test_pathway_schemas_are_separate_and_have_the_documented_sizes PASSED [ 30%]
+tests/ml_engine/test_features.py::test_single_lead_schema_depends_only_on_the_configured_lead PASSED [ 30%]
+tests/ml_engine/test_features.py::test_feature_dictionary_is_complete_and_contains_no_identifiers_or_labels PASSED [ 31%]
+tests/ml_engine/test_features.py::test_morphology_method_text_follows_the_configured_delineation_parameters PASSED [ 31%]
+tests/ml_engine/test_labels_and_splits.py::test_parse_scp_codes_returns_float_likelihoods PASSED [ 32%]
+tests/ml_engine/test_labels_and_splits.py::test_parse_scp_codes_rejects_invalid_or_unsafe_values[] PASSED [ 32%]
+tests/ml_engine/test_labels_and_splits.py::test_parse_scp_codes_rejects_invalid_or_unsafe_values[None] PASSED [ 33%]
+tests/ml_engine/test_labels_and_splits.py::test_parse_scp_codes_rejects_invalid_or_unsafe_values[nan] PASSED [ 33%]
+tests/ml_engine/test_labels_and_splits.py::test_parse_scp_codes_rejects_invalid_or_unsafe_values[{'NORM': 100.0] PASSED [ 34%]
+tests/ml_engine/test_labels_and_splits.py::test_parse_scp_codes_rejects_invalid_or_unsafe_values[['NORM']] PASSED [ 34%]
+tests/ml_engine/test_labels_and_splits.py::test_parse_scp_codes_rejects_invalid_or_unsafe_values[{'NORM': True}] PASSED [ 35%]
+tests/ml_engine/test_labels_and_splits.py::test_parse_scp_codes_rejects_invalid_or_unsafe_values[{'NORM': 150.0}] PASSED [ 35%]
+tests/ml_engine/test_labels_and_splits.py::test_parse_scp_codes_rejects_invalid_or_unsafe_values[{'NORM': -1}] PASSED [ 36%]
+tests/ml_engine/test_labels_and_splits.py::test_parse_scp_codes_rejects_invalid_or_unsafe_values[{1: 100.0}] PASSED [ 36%]
+tests/ml_engine/test_labels_and_splits.py::test_parse_scp_codes_rejects_invalid_or_unsafe_values[{'NORM': float('nan')}] PASSED [ 37%]
+tests/ml_engine/test_labels_and_splits.py::test_parse_scp_codes_rejects_invalid_or_unsafe_values[__import__('os').system('echo unsafe')] PASSED [ 37%]
+tests/ml_engine/test_labels_and_splits.py::test_mi_statements_come_from_the_official_diagnostic_class PASSED [ 38%]
+tests/ml_engine/test_labels_and_splits.py::test_label_table_handles_multi_label_records_and_likelihood_thresholds PASSED [ 38%]
+tests/ml_engine/test_labels_and_splits.py::test_clean_demographics_treats_age_300_as_censored_90 PASSED [ 39%]
+tests/ml_engine/test_labels_and_splits.py::test_primary_cohort_keeps_all_confident_negatives_not_only_normals PASSED [ 39%]
+tests/ml_engine/test_labels_and_splits.py::test_sensitivity_cohort_uses_pure_confident_normals_as_controls PASSED [ 40%]
+tests/ml_engine/test_labels_and_splits.py::test_exclusion_manifest_accounts_for_every_record PASSED [ 40%]
+tests/ml_engine/test_labels_and_splits.py::test_assign_partition_uses_the_recommended_official_folds PASSED [ 41%]
+tests/ml_engine/test_labels_and_splits.py::test_verify_patient_separation_detects_leakage PASSED [ 41%]
+tests/ml_engine/test_labels_and_splits.py::test_split_manifest_assigns_cv_folds_only_to_training PASSED [ 42%]
+tests/ml_engine/test_labels_and_splits.py::test_split_manifest_refuses_a_patient_in_two_partitions PASSED [ 42%]
+tests/ml_engine/test_multimodal.py::test_contract_example_message_parses_with_missing_values_kept_explicit PASSED [ 42%]
+tests/ml_engine/test_multimodal.py::test_unsynced_device_time_requires_the_receive_time PASSED [ 43%]
+tests/ml_engine/test_multimodal.py::test_malformed_device_messages_are_rejected[path0-cardiomon.vitals.v0-expected schema] PASSED [ 43%]
+tests/ml_engine/test_multimodal.py::test_malformed_device_messages_are_rejected[path1-Hz-unit must be 'bpm'] PASSED [ 44%]
+tests/ml_engine/test_multimodal.py::test_malformed_device_messages_are_rejected[path2-g-milli_g] PASSED [ 44%]
+tests/ml_engine/test_multimodal.py::test_malformed_device_messages_are_rejected[path3-cm-sim-a1b2c3-physical_sensor data requires] PASSED [ 45%]
+tests/ml_engine/test_multimodal.py::test_malformed_device_messages_are_rejected[path4-streaming-delivery_mode] PASSED [ 45%]
+tests/ml_engine/test_multimodal.py::test_measurements_carry_a_value_or_a_reason_never_both_or_neither PASSED [ 46%]
+tests/ml_engine/test_multimodal.py::test_raw_device_values_that_are_not_plausible_become_missing[300.0-out_of_range] PASSED [ 46%]
+tests/ml_engine/test_multimodal.py::test_raw_device_values_that_are_not_plausible_become_missing[nan-out_of_range] PASSED [ 47%]
+tests/ml_engine/test_multimodal.py::test_raw_device_values_that_are_not_plausible_become_missing[None-not_measured] PASSED [ 47%]
+tests/ml_engine/test_multimodal.py::test_activity_and_quality_objects PASSED [ 48%]
+tests/ml_engine/test_multimodal.py::test_classification_output_is_experimental_and_internally_consistent PASSED [ 48%]
+tests/ml_engine/test_multimodal.py::test_inconsistent_classification_outputs_are_rejected[overrides0] PASSED [ 49%]
+tests/ml_engine/test_multimodal.py::test_inconsistent_classification_outputs_are_rejected[overrides1] PASSED [ 49%]
+tests/ml_engine/test_multimodal.py::test_inconsistent_classification_outputs_are_rejected[overrides2] PASSED [ 50%]
+tests/ml_engine/test_multimodal.py::test_inconsistent_classification_outputs_are_rejected[overrides3] PASSED [ 50%]
+tests/ml_engine/test_multimodal.py::test_inconsistent_classification_outputs_are_rejected[overrides4] PASSED [ 51%]
+tests/ml_engine/test_multimodal.py::test_inconsistent_classification_outputs_are_rejected[overrides5] PASSED [ 51%]
+tests/ml_engine/test_multimodal.py::test_inconsistent_classification_outputs_are_rejected[overrides6] PASSED [ 52%]
+tests/ml_engine/test_multimodal.py::test_inconsistent_classification_outputs_are_rejected[overrides7] PASSED [ 52%]
+tests/ml_engine/test_multimodal.py::test_inconsistent_classification_outputs_are_rejected[overrides8] PASSED [ 53%]
+tests/ml_engine/test_multimodal.py::test_public_dataset_windows_carry_only_what_the_dataset_recorded PASSED [ 53%]
+tests/ml_engine/test_multimodal.py::test_windows_with_inconsistent_provenance_are_rejected[ptbxl_window-overrides0-replayed] PASSED [ 54%]
+tests/ml_engine/test_multimodal.py::test_windows_with_inconsistent_provenance_are_rejected[ptbxl_window-overrides1-source_ref is required] PASSED [ 54%]
+tests/ml_engine/test_multimodal.py::test_windows_with_inconsistent_provenance_are_rejected[ptbxl_window-overrides2-physical device] PASSED [ 55%]
+tests/ml_engine/test_multimodal.py::test_windows_with_inconsistent_provenance_are_rejected[sensor_window-overrides3-requires a cm-esp32] PASSED [ 55%]
+tests/ml_engine/test_multimodal.py::test_windows_with_inconsistent_provenance_are_rejected[sensor_window-overrides4-physical device] PASSED [ 56%]
+tests/ml_engine/test_multimodal.py::test_windows_with_inconsistent_provenance_are_rejected[sensor_window-overrides5-backfill] PASSED [ 56%]
+tests/ml_engine/test_multimodal.py::test_windows_with_inconsistent_provenance_are_rejected[sensor_window-overrides6-UUID] PASSED [ 57%]
+tests/ml_engine/test_multimodal.py::test_windows_with_inconsistent_provenance_are_rejected[sensor_window-overrides7-lowercase] PASSED [ 57%]
+tests/ml_engine/test_multimodal.py::test_windows_with_inconsistent_provenance_are_rejected[sensor_window-overrides8-pathway A] PASSED [ 57%]
+tests/ml_engine/test_multimodal.py::test_windows_with_inconsistent_provenance_are_rejected[sensor_window-overrides9-at least one] PASSED [ 58%]
+tests/ml_engine/test_multimodal.py::test_windows_with_inconsistent_provenance_are_rejected[sensor_window-overrides10-timezone] PASSED [ 58%]
+tests/ml_engine/test_multimodal.py::test_windows_with_inconsistent_provenance_are_rejected[sensor_window-overrides11-greater than 0] PASSED [ 59%]
+tests/ml_engine/test_multimodal.py::test_window_times_are_normalised_to_utc PASSED [ 59%]
+tests/ml_engine/test_multimodal.py::test_only_windows_of_one_acquisition_are_analysed_together PASSED [ 60%]
+tests/ml_engine/test_multimodal.py::test_modalities_of_one_window_merge_but_independent_sources_do_not PASSED [ 60%]
+tests/ml_engine/test_multimodal.py::test_supervised_multimodal_training_needs_paired_protocol_data PASSED [ 61%]
+tests/ml_engine/test_multimodal.py::test_pathway_identifiers_match_the_feature_registry PASSED [ 61%]
+tests/ml_engine/test_pipeline_runner.py::test_record_loader_returns_millivolts_and_marks_invalid_samples PASSED [ 62%]
+tests/ml_engine/test_pipeline_runner.py::test_unsafe_record_paths_are_rejected[/etc/passwd] PASSED [ 62%]
+tests/ml_engine/test_pipeline_runner.py::test_unsafe_record_paths_are_rejected[../outside/00001_lr] PASSED [ 63%]
+tests/ml_engine/test_pipeline_runner.py::test_unsafe_record_paths_are_rejected[records100/../../00001_lr] PASSED [ 63%]
+tests/ml_engine/test_pipeline_runner.py::test_invalid_records_are_reported_with_a_reason PASSED [ 64%]
+tests/ml_engine/test_pipeline_runner.py::test_extract_record_returns_traceable_rows_or_failure_rows PASSED [ 64%]
+tests/ml_engine/test_pipeline_runner.py::test_extraction_resumes_only_unfinished_chunks_with_identical_results PASSED [ 65%]
+tests/ml_engine/test_pipeline_runner.py::test_independent_runs_produce_identical_outputs PASSED [ 65%]
+tests/ml_engine/test_pipeline_runner.py::test_cache_plan_rejects_mismatched_or_duplicate_record_lists PASSED [ 66%]
+tests/ml_engine/test_pipeline_runner.py::test_stage_cache_keys_track_only_the_relevant_configuration PASSED [ 66%]
+tests/ml_engine/test_preprocessing.py::test_invalid_filter_configurations_are_rejected[changes0-sampling frequency] PASSED [ 67%]
+tests/ml_engine/test_preprocessing.py::test_invalid_filter_configurations_are_rejected[changes1-sampling frequency] PASSED [ 67%]
+tests/ml_engine/test_preprocessing.py::test_invalid_filter_configurations_are_rejected[changes2-sampling frequency] PASSED [ 68%]
+tests/ml_engine/test_preprocessing.py::test_invalid_filter_configurations_are_rejected[changes3-must lie in] PASSED [ 68%]
+tests/ml_engine/test_preprocessing.py::test_invalid_filter_configurations_are_rejected[changes4-must lie in] PASSED [ 69%]
+tests/ml_engine/test_preprocessing.py::test_invalid_filter_configurations_are_rejected[changes5-must lie in] PASSED [ 69%]
+tests/ml_engine/test_preprocessing.py::test_invalid_filter_configurations_are_rejected[changes6-below the low-pass] PASSED [ 70%]
+tests/ml_engine/test_preprocessing.py::test_invalid_filter_configurations_are_rejected[changes7-order] PASSED [ 70%]
+tests/ml_engine/test_preprocessing.py::test_invalid_filter_configurations_are_rejected[changes8-order] PASSED [ 71%]
+tests/ml_engine/test_preprocessing.py::test_invalid_filter_configurations_are_rejected[changes9-at least one] PASSED [ 71%]
+tests/ml_engine/test_preprocessing.py::test_default_filter_respects_nyquist_and_has_no_notch PASSED [ 71%]
+tests/ml_engine/test_preprocessing.py::test_apply_filter_preserves_input_and_restores_invalid_samples PASSED [ 72%]
+tests/ml_engine/test_preprocessing.py::test_lead_with_too_many_missing_samples_becomes_all_nan PASSED [ 72%]
+tests/ml_engine/test_preprocessing.py::test_apply_filter_rejects_short_or_badly_shaped_signals PASSED [ 73%]
+tests/ml_engine/test_preprocessing.py::test_zero_phase_filter_does_not_shift_a_symmetric_pulse_but_causal_filter_does PASSED [ 73%]
+tests/ml_engine/test_preprocessing.py::test_zero_phase_filter_preserves_st_deviation_and_causal_filter_distorts_it PASSED [ 74%]
+tests/ml_engine/test_preprocessing.py::test_streaming_filter_matches_one_shot_causal_filter_for_any_block_size PASSED [ 74%]
+tests/ml_engine/test_preprocessing.py::test_streaming_filter_rejects_invalid_input PASSED [ 75%]
+tests/ml_engine/test_preprocessing.py::test_clean_noisy_inverted_and_st_shifted_leads_are_not_rejected_as_noise PASSED [ 75%]
+tests/ml_engine/test_preprocessing.py::test_flat_lead_is_a_hard_failure PASSED [ 76%]
+tests/ml_engine/test_preprocessing.py::test_mostly_missing_lead_is_unusable PASSED [ 76%]
+tests/ml_engine/test_preprocessing.py::test_saturated_lead_is_a_hard_failure PASSED [ 77%]
+tests/ml_engine/test_preprocessing.py::test_short_flat_segment_and_few_beats_are_soft_flags PASSED [ 77%]
+tests/ml_engine/test_preprocessing.py::test_quality_class_mapping_and_record_class PASSED [ 78%]
+tests/ml_engine/test_preprocessing.py::test_run_length_helpers PASSED    [ 78%]
+tests/ml_engine/test_preprocessing.py::test_rpeak_detectors_find_every_synthetic_beat PASSED [ 79%]
+tests/ml_engine/test_preprocessing.py::test_rpeak_detection_input_handling PASSED [ 79%]
+tests/ml_engine/test_preprocessing.py::test_polarity_follows_the_dominant_deflection PASSED [ 80%]
+tests/ml_engine/test_preprocessing.py::test_beat_agreement_and_consensus PASSED [ 80%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_parse_sha256sums_reads_paths_and_normalises_digests PASSED [ 81%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_parse_sha256sums_rejects_malformed_or_unsafe_lines[not-a-digest records100/x.dat] PASSED [ 81%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_parse_sha256sums_rejects_malformed_or_unsafe_lines[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 82%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_parse_sha256sums_rejects_malformed_or_unsafe_lines[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ../../etc/passwd] PASSED [ 82%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_parse_sha256sums_rejects_malformed_or_unsafe_lines[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /etc/passwd] PASSED [ 83%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_safe_relative_path_rejects_traversal[] PASSED [ 83%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_safe_relative_path_rejects_traversal[/abs/file] PASSED [ 84%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_safe_relative_path_rejects_traversal[../escape] PASSED [ 84%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_safe_relative_path_rejects_traversal[records100/../../escape] PASSED [ 85%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_safe_relative_path_rejects_traversal[records100\\x.dat] PASSED [ 85%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_metadata_scope_selects_only_metadata_files PASSED [ 85%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_records100_scope_never_selects_500hz_files PASSED [ 86%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_select_files_rejects_unknown_scope_and_incomplete_checksum_list PASSED [ 86%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_summarise_database_confirms_patient_level_separation PASSED [ 87%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_summarise_database_detects_patient_leakage_and_duplicates PASSED [ 87%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_check_record_files_reports_missing_wfdb_files PASSED [ 88%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_downloader_rejects_insecure_or_unlisted_sources PASSED [ 88%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_downloader_refuses_redirect_to_unlisted_host PASSED [ 89%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_fetch_writes_verified_file_atomically PASSED [ 89%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_fetch_skips_existing_file_with_matching_checksum PASSED [ 90%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_fetch_replaces_corrupt_existing_file PASSED [ 90%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_fetch_never_keeps_file_that_fails_checksum PASSED [ 91%]
+tests/ml_engine/test_ptbxl_acquisition.py::test_fetch_stops_retrying_after_permanent_error PASSED [ 91%]
+tests/ml_engine/test_ptbxl_real_data.py::test_real_record_has_the_documented_format PASSED [ 92%]
+tests/ml_engine/test_ptbxl_real_data.py::test_official_folds_give_patient_disjoint_partitions PASSED [ 92%]
+tests/ml_engine/test_ptbxl_real_data.py::test_scp_parsing_reproduces_the_superclass_counts_published_for_ptbxl_1_0_3 PASSED [ 93%]
+tests/ml_engine/test_ptbxl_real_data.py::test_every_record_is_either_a_cohort_member_or_has_a_recorded_exclusion[A_multilead] PASSED [ 93%]
+tests/ml_engine/test_ptbxl_real_data.py::test_every_record_is_either_a_cohort_member_or_has_a_recorded_exclusion[B_single_lead] PASSED [ 94%]
+tests/ml_engine/test_ptbxl_real_data.py::test_ml_ready_tables_match_their_schema_and_pass_quality_assurance[A_multilead] PASSED [ 94%]
+tests/ml_engine/test_ptbxl_real_data.py::test_ml_ready_tables_match_their_schema_and_pass_quality_assurance[B_single_lead] PASSED [ 95%]
+tests/ml_engine/test_ptbxl_real_data.py::test_processed_outputs_were_produced_by_the_current_configuration_and_code PASSED [ 95%]
+tests/ml_engine/test_ptbxl_real_data.py::test_re_extracting_real_records_reproduces_the_stored_rows PASSED [ 96%]
+tests/ml_engine/test_reports_figures.py::test_describe_reports_robust_summary_statistics PASSED [ 96%]
+tests/ml_engine/test_reports_figures.py::test_class_counts_count_records_and_patients_separately PASSED [ 97%]
+tests/ml_engine/test_reports_figures.py::test_markdown_helpers PASSED    [ 97%]
+tests/ml_engine/test_reports_figures.py::test_representative_selection_is_seeded_and_independent_of_input_order PASSED [ 98%]
+tests/ml_engine/test_reports_figures.py::test_labels_used_by_figures_never_turn_missing_into_negative PASSED [ 98%]
+tests/ml_engine/test_reports_figures.py::test_saved_figures_are_byte_reproducible PASSED [ 99%]
+tests/ml_engine/test_reports_figures.py::test_figure_palettes_are_colour_vision_deficiency_safe PASSED [ 99%]
+tests/ml_engine/test_reports_figures.py::test_annotation_lead_lists_are_made_readable PASSED [100%]
+
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.11.18-final-0 _______________
+
+Name                                            Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------------------------
+backend/__init__.py                                 5      2      0      0    60%   10-12
+backend/app.py                                     59      3      4      1    94%   44, 78, 82
+backend/config/__init__.py                          2      0      0      0   100%
+backend/config/settings.py                         58      3     22      2    94%   36, 83-84
+backend/database/__init__.py                        4      0      0      0   100%
+backend/devserver.py                               18      7      0      0    61%   27-34
+backend/errors.py                                  38      0      2      0   100%
+backend/extensions.py                              10      0      0      0   100%
+backend/responses.py                               34      2      6      2    90%   45, 56
+backend/routes/__init__.py                          5      0      0      0   100%
+backend/routes/health.py                           10      0      2      0   100%
+backend/schemas/__init__.py                         3      0      0      0   100%
+backend/schemas/envelope.py                        14      0      0      0   100%
+backend/schemas/health.py                          23      0      0      0   100%
+backend/services/__init__.py                        0      0      0      0   100%
+backend/services/health_service.py                 42      0      6      0   100%
+backend/version.py                                  3      0      0      0   100%
+ml_engine/__init__.py                               1      0      0      0   100%
+ml_engine/config.py                               145      7      0      0    95%   61, 64, 249-253
+ml_engine/data/__init__.py                          0      0      0      0   100%
+ml_engine/data/downloader.py                      226    100     70      5    52%   139-147, 153-156, 165-181, 185-193, 197-242, 260, 263->268, 288-320
+ml_engine/data/ptbxl.py                           219    150     58      2    31%   103, 117, 122-123, 166-170, 174-176, 179-182, 185-188, 192, 200-211, 214-287, 291-350, 354-376, 380-395, 399-411, 415
+ml_engine/evaluation/__init__.py                    0      0      0      0   100%
+ml_engine/explainability/__init__.py                0      0      0      0   100%
+ml_engine/features/__init__.py                      0      0      0      0   100%
+ml_engine/features/extractor.py                   146     11     30      4    91%   74-77, 98->108, 106-107, 150, 164, 238-240
+ml_engine/features/morphology.py                  202     12     62     19    88%   68, 86, 90, 122, 143, 153, 173, 196->199, 203->205, 206->221, 215->221, 218->221, 223->226, 257, 261-262, 267-268, 277->284, 279->284, 281->284
+ml_engine/features/registry.py                    112      1     24      1    99%   306
+ml_engine/features/rhythm.py                       30      0      6      1    97%   63->65
+ml_engine/features/spectral.py                     42      0      6      0   100%
+ml_engine/features/time_domain.py                  18      0      2      0   100%
+ml_engine/models/__init__.py                        0      0      0      0   100%
+ml_engine/multimodal/__init__.py                    3      0      0      0   100%
+ml_engine/multimodal/interfaces.py                254      2     74      3    98%   297, 348, 355->363
+ml_engine/multimodal/pairing.py                    41      0     22      0   100%
+ml_engine/pipeline/__init__.py                      0      0      0      0   100%
+ml_engine/pipeline/__main__.py                    125    125     30      0     0%   20-225
+ml_engine/pipeline/assemble.py                    120     82     18      1    28%   71-72, 81-82, 92-98, 102-207, 211-226, 230-231, 235-240, 245-255, 259-260
+ml_engine/pipeline/delineation_validation.py      120     92     24      0    19%   59-68, 73-82, 86, 91-136, 141-162, 166-186, 191-193, 197-272
+ml_engine/pipeline/feature_qa.py                  185     24     36      5    84%   128, 131, 232, 240->249, 246->243, 291-325
+ml_engine/pipeline/figures/__init__.py              2      0      0      0   100%
+ml_engine/pipeline/figures/common.py              160     67     30      0    52%   69, 78-79, 133-141, 154, 161-164, 167, 170-173, 176-182, 185-189, 192-196, 200, 204, 208, 212, 216, 220, 224, 227, 231, 235-238, 242-248, 252-256, 259-263
+ml_engine/pipeline/figures/phase2_cohort.py       283    260     38      0     7%   53-57, 61-62, 66-93, 97-141, 145-200, 204-239, 243-286, 290-330, 336-390, 394-434
+ml_engine/pipeline/figures/phase2_signals.py      221    194     44      0    10%   53-70, 74-76, 85-91, 95-150, 154, 158, 162, 167-176, 180-243, 247-265, 269-329
+ml_engine/pipeline/figures/phase3_features.py     206    182     44      0    10%   54-55, 60-123, 127-128, 132-182, 187-194, 198-244, 248-278, 282-336
+ml_engine/pipeline/figures/phase3_signal.py       272    245     72      0     8%   55-59, 63-66, 70-80, 84-140, 144-145, 149-234, 242-243, 247-344, 348-462
+ml_engine/pipeline/figures/runner.py               62     41     10      0    29%   64-66, 70-128, 132-137
+ml_engine/pipeline/io.py                          101     46     22      1    50%   32-44, 49, 72-77, 81-86, 91-95, 108-119, 123-134, 138-143
+ml_engine/pipeline/layout.py                       51      8      0      0    84%   37, 41, 53, 57, 69, 73, 77, 80
+ml_engine/pipeline/parallel.py                     68     27     14      0    50%   27, 31-35, 40-42, 89-109
+ml_engine/pipeline/report.py                      106     74     12      0    29%   45, 65-94, 129-133, 148-179, 214-234, 295-316, 328-348
+ml_engine/pipeline/report_markdown.py             125    102     22      0    16%   27-62, 66-98, 102-154, 158-181, 185-221, 225-280, 284-303, 307-316, 320-354
+ml_engine/pipeline/rpeak_polarity.py              122    122     22      0     0%   22-249
+ml_engine/pipeline/runner.py                      180     29     62     13    81%   45, 100, 109, 113, 115, 118->136, 167, 216-233, 280, 288, 294-296, 315, 318, 324
+ml_engine/pipeline/st_analysis.py                 168    127     50      0    19%   58-69, 73-86, 91-107, 124-146, 151-160, 165-200, 204, 208-226, 230-251, 255-315
+ml_engine/pipeline/stages.py                      179    151     34      0    13%   56, 61-79, 83-88, 92-191, 197-212, 217-222, 226-246, 250-286, 290-332, 337-363, 375-398, 403-413, 417
+ml_engine/preprocessing/__init__.py                 0      0      0      0   100%
+ml_engine/preprocessing/filters.py                116      3     48      3    96%   65->69, 69->73, 184-186
+ml_engine/preprocessing/quality.py                126      5     46      5    94%   96, 171, 173, 177, 185
+ml_engine/preprocessing/rpeaks.py                  90      6     36      5    91%   55-56, 71, 73, 75, 94, 146->150
+ml_engine/ptbxl/__init__.py                         0      0      0      0   100%
+ml_engine/ptbxl/labels.py                         128     22     44      5    81%   138, 140, 152, 156, 158, 217-250, 264-270
+ml_engine/ptbxl/metadata.py                       143     68     60      3    46%   68, 94, 107, 144-150, 162-165, 170-229
+ml_engine/ptbxl/records.py                         76      7     24      4    89%   80-81, 90, 100, 102->111, 109, 130-131
+ml_engine/ptbxl/splits.py                          47      0     14      0   100%
+-------------------------------------------------------------------------------------------
+TOTAL                                            5349   2409   1252     85    53%
+============================= 207 passed in 19.39s =============================
+exit=0

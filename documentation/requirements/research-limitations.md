@@ -2,11 +2,13 @@
 
 | Item | Value |
 |---|---|
-| Document status | v1.0, end of Phase 1 (18 December 2026). Reviewed at the end of every phase. |
+| Document status | v1.1, end of Phases 2–3 (18 December 2026). v1.0 covered Phase 1 foundation only. Reviewed at the end of every phase. |
 | Purpose | Records what this project can and cannot claim, why, and how each limitation is mitigated. |
-| Related | [System architecture](../architecture/system-architecture.md) · [Data flow R2–R3](../architecture/data-flow.md) · [TDR-011 to TDR-014](../architecture/technical-decision-records.md) · [Security, privacy and ethics](../architecture/security-privacy-ethics.md) · [Reproducibility](../architecture/reproducibility.md) · [RTM](requirements-traceability-matrix.md) |
+| Related | [System architecture](../architecture/system-architecture.md) · [Data flow R2–R3](../architecture/data-flow.md) · [TDR-011 to TDR-014, TDR-024 to TDR-044](../architecture/technical-decision-records.md) · [Dataset selection](dataset-selection-and-justification.md) · [ECG preprocessing](../architecture/ecg-preprocessing-pipeline.md) · [Feature engineering](../architecture/feature-engineering.md) · [Security, privacy and ethics](../architecture/security-privacy-ethics.md) · [Reproducibility](../architecture/reproducibility.md) · [RTM](requirements-traceability-matrix.md) |
 
-Each limitation lists its **impact** on the conclusions, the **mitigation** (marked IMPLEMENTED or PLANNED) and the **residual** limitation that remains after mitigation. The dataset figures below were measured from the downloaded PTB-XL 1.0.3 metadata on 18 December 2026. They are descriptive facts about the dataset, not experimental results.
+Each limitation lists its **impact** on the conclusions, the **mitigation** (marked IMPLEMENTED or PLANNED) and the **residual** limitation that remains after mitigation. Figures below were measured from actual PTB-XL 1.0.3 files/processed outputs on 18 December 2026 unless marked as a historical Phase 1 snapshot. They are descriptive dataset/processing facts, not model-performance results.
+
+**Superseded Phase 1 snapshot (retained for audit):** Phase 1 reported Python branch coverage 62% for `backend+ml_engine` and no processed feature tables. As of Phase 2–3 completion, processed Pathway A/B feature tables exist (397/45 features, 19,920 primary-cohort rows) and the full regression suite passes (244 pytest + 5 PHPUnit + 15 Flutter tests). The full `backend+ml_engine` branch-coverage figure is 57% because low-coverage CLI/report/figure/orchestration modules are included; critical implemented research/backend modules have targeted tests and higher coverage (see Phase 2–3 testing report).
 
 ## 1. Claims boundary
 
@@ -103,10 +105,10 @@ The ML output is named an **experimental classification score** everywhere (TDR-
 * **Residual.** Misclassified activity can lead to missed or unnecessary alerts. This is evaluated with scripted bench scenarios only.
 
 ### L-14 Bench-only hardware testing
-* **Limitation.** The hardware is tested on the bench only. There is no human-connected electrical testing until electrical safety is verified and ethics approval is granted (security §7–§8). Firmware work has not started, and the ESP32 Arduino core is not yet installed (Phase 1 records only the installed `arduino:avr` core).
-* **Impact.** Phase 1 contains **no** wearable physiological recordings. Later wearable data will come from bench sources or simulation unless approval is obtained.
-* **Mitigation.** PLANNED: a simulator (Phase 2) that is clearly labelled `data_origin = simulated`, and bench tests with signal sources.
-* **Residual.** No real-world wearable performance data.
+* **Limitation.** The hardware is tested on the bench only. There is no human-connected electrical testing until electrical safety is verified and ethics approval is granted (security §7–§8). Firmware work has not started, and the ESP32 Arduino core is not yet installed (Phase 1 records only the installed `arduino:avr` core; rechecked 18 December 2026 in `documentation/evidence/phase2-phase3/verify_environment.txt`).
+* **Impact.** **Phase 2–3 status:** there are still **no** wearable physiological recordings. The single-lead pathway is a PTB-XL lead-II proxy, not device data (L-38, L-41); later wearable data will come from bench sources or simulation unless approval is obtained.
+* **Mitigation.** PLANNED: a simulator (originally scheduled for Phase 2, still not implemented) clearly labelled `data_origin = simulated`, and bench tests with signal sources. IMPLEMENTED: `ml_engine/multimodal/` enforces provenance and blocks supervised training on fabricated paired sensor data (TDR-041).
+* **Residual.** No real-world wearable performance data; the wearable simulator, firmware and device-domain evaluation remain outstanding.
 
 ### L-15 Device time
 * **Limitation.** Device timestamps rely on SNTP. Clocks may drift or be unsynchronised after a reboot without Wi-Fi.
@@ -140,8 +142,8 @@ The ML output is named an **experimental classification score** everywhere (TDR-
   * patient narratives that never state a diagnosis.
 
 ### L-20 Statistical uncertainty
-* **Limitation.** The test fold (fold 10) holds **2,198** records and is evaluated once per frozen model.
-* **Mitigation.** PLANNED: bootstrap confidence intervals for every reported metric. Model comparisons report uncertainty, not single numbers.
+* **Limitation.** The test fold (fold 10) holds **2,198** records across all records and is evaluated once per frozen model. In the primary cohort the test partition contains **2,010** records from 1,768 patients (414 MI / 1,596 non-MI); some patients contribute multiple records (L-37).
+* **Mitigation.** PLANNED: bootstrap confidence intervals for every reported metric, resampled at the patient level where records are clustered. Model comparisons report uncertainty, not single numbers.
 
 ### L-21 Alerting and usability are not clinically evaluated
 * **Limitation.** False-positive suppression and alert prioritisation will be evaluated with simulated, replayed and bench scenarios. Clinical utility, real-world alarm fatigue and patient outcomes are not measured. Any study with clinicians or patients would require ethics approval, and none has been run.
@@ -154,7 +156,90 @@ The ML output is named an **experimental classification score** everywhere (TDR-
 | L-22 | **Native iOS build blocked.** Xcode 27.2 first-launch tasks and the iOS simulator platform are missing. `flutter build ios --simulator` fails because `CoreSimulator.framework` is not installed. | Flutter Web on `localhost:3000` is the verified fallback. USER ACTION: `sudo xcodebuild -runFirstLaunch` and `xcodebuild -downloadPlatform iOS` (see [PROJECT_STATUS.md](../../PROJECT_STATUS.md)). |
 | L-23 | **One development machine.** `requirements-lock.txt` was generated on macOS 26.6.1, arm64, Python 3.11.18. Other operating systems and architectures have not been tested. | Exact versions are recorded ([reproducibility](../architecture/reproducibility.md)). A rebuild on another platform must be verified, not assumed. |
 | L-24 | **Development-grade configuration.** SQLite, development HTTP servers, an anonymous MQTT broker bound to `127.0.0.1`, no TLS, and no login endpoints yet. | Suitable for local research only (security §9). Authentication, RBAC and an authenticated TLS broker configuration are planned before any device or user connects. |
-| L-25 | **Test scope.** Phase 1 tests cover the implemented foundation only. Python branch coverage of `backend` and `ml_engine` is 62 %: the backend modules are mostly at 100 %, while `ptbxl.py` (31 %) and `downloader.py` (52 %) are partly exercised through real CLI runs instead of unit tests. There are no load or performance tests yet. | Coverage is reported honestly, not padded. Inference and XAI latency tests are planned for Phases 2–4. |
+| L-25 | **Test scope.** Phase 1 tests covered the implemented foundation only (Python branch coverage 62 %; `ptbxl.py` 31 % and `downloader.py` 52 % partly exercised via real CLI runs). **SUPERSEDED figures (Phase 2–3, v1.1):** 244 pytest + 5 PHPUnit + 15 Flutter tests now pass; full `backend+ml_engine` branch coverage is **57 %** with a broader denominator, and targeted coverage of critical implemented modules is **89 %** (see the [Phase 2–3 testing report](../testing/phase2-phase3-testing-report.md)). There are still no load or ML-inference latency tests. | Coverage is reported honestly, not padded; the Phase 1 62 % figure is retained only as a historical snapshot and is not comparable after the Phase 2/3 code expansion. Inference and XAI latency tests are planned for Phase 4. |
 | L-26 | **Research objectives are working definitions.** RO1–RO5 were inferred from the project brief. | USER ACTION: replace them with the approved proposal wording ([system architecture §2](../architecture/system-architecture.md#2-research-objectives-and-architectural-mapping)). |
 | L-27 | **Timeline.** The demonstration is on 20 December 2026, followed by one week for optimisation and submission. | Work is prioritised by research objective. Anything not implemented by submission remains labelled PLANNED in the [RTM](requirements-traceability-matrix.md). |
 | L-28 | **Web font fallback.** The Heart Guard web build bundles only the Roboto font. Text with glyphs Roboto lacks, such as emoji or Sinhala and Tamil script, would make the Flutter engine download fallback fonts from Google Fonts. That would disclose usage to a third party and fail offline. The current screens trigger no such request ([`ui_network_check.txt`](../evidence/phase1/ui_network_check.txt)). | Avoid such glyphs, or bundle the required fonts and point the engine's `fontFallbackBaseUrl` at a local path before adding localised patient text. Repeat the network check after interface changes (TDR-016). |
+
+
+## 8. Phase 2–3 implementation findings (added in v1.1)
+
+The items below record findings from the actual Phase 2–3 PTB-XL processing run and QA outputs. They do not change the claims boundary in §1. IDs L-29–L-41 are the Phase 2–3 limitation IDs cross-referenced by the dataset-selection, preprocessing, feature-engineering and technical-decision records. All figures were computed from the processed v1 outputs or the raw PTB-XL 1.0.3 files on 18 December 2026.
+
+### L-29 Ultra-short HRV is not clinical HRV
+* **Limitation.** Every record is a 10 s, 100 Hz window containing about 11 beats on average (median 11, range 2–30). SDNN- and RMSSD-like descriptors from one 10 s window are *ultra-short* estimates with large sampling variability, not the standard 5-min or 24-h clinical HRV measures (Task Force, 1996).
+* **Impact.** RR descriptors must not be interpreted as measures of autonomic tone or compared with clinical HRV reference ranges; one missed or extra beat changes them substantially.
+* **Mitigation.** IMPLEMENTED: variability requires at least 5 RR intervals (3 for basic values); implausible intervals (outside 0.25–2.0 s) are excluded; LF/HF are neither computed nor claimed; the feature dictionary names the descriptors as non-clinical (TDR-040). Fold-9 heart-rate agreement is MAE 1.08 bpm (Pathway A) and 1.24 bpm (Pathway B).
+* **Residual.** No clinical HRV validation was performed.
+
+### L-30 100 Hz limits timing resolution and morphology fidelity
+* **Limitation.** A 100 Hz sampling rate gives 10 ms timing resolution and attenuates high-frequency QRS detail. Single-pass causal filtering can also distort the ST segment, which is central to MI.
+* **Impact.** QRS/QT/ST measurements are approximate, and a naive device filter would not match the research features.
+* **Mitigation.** IMPLEMENTED: zero-phase 0.5–40 Hz filtering with an ST-distortion study on 600 seeded training records. The pipeline filter changed the ST-J0 category in 4.21 % of lead measurements (no high-pass: 4.36 %), against 31.98 % for a causal 0.5 Hz filter. Windowed zero-phase filtering for the device is specified (TDR-039).
+* **Residual.** 10 ms quantisation and measurement uncertainty remain; no manual expert interval annotations were used (see L-31).
+
+### L-31 The delineation reference is an algorithm, not ground truth
+* **Limitation.** Agreement is measured against the GE 12SL measurements in PTB-XL+ 1.0.1 (computed from the 500 Hz recordings), not cardiologist-adjudicated interval annotations.
+* **Impact.** Agreement quantifies consistency with one commercial algorithm, not absolute measurement truth.
+* **Mitigation.** IMPLEMENTED: the reference is named explicitly in `results/metrics/delineation_validation_summary.json`; the only tuned parameter (QRS slope fraction 0.08) was selected on 1,000 seeded training records; reporting used fold 9 only; fold 10 was untouched. On fold 9, Pathway A QRS MAE is 6.39 ms (83.2 % within 10 ms) and QT shows a reported, uncorrected bias of -22.22 ms.
+* **Residual.** Bias relative to expert annotation is unknown; QT-dependent features carry the reported negative bias.
+
+### L-32 Missingness and soft quality flags are class-dependent
+* **Limitation.** Morphology values are missing more often in MI records because of low-amplitude T waves and failed delineation. In the training partition (15,901 rows), Pathway B QT/QTc is missing in 38.2 % of MI against 13.2 % of non-MI records, and Q/R/S/ST features in 4.78 % against 1.71 %; the largest Pathway A class gap is lead II morphology (2.27 % vs 1.45 %). The QRS plausibility gate (40–200 ms) set 175 Pathway A and 229 Pathway B records to NaN.
+* **Impact.** Row-wise deletion would remove MI records preferentially; naive imputation can hide label-correlated information.
+* **Mitigation.** IMPLEMENTED: missing values are retained as NaN, class-wise missingness is reported in `reports/missingness_train_pathway_{A,B}.*`, and no row is deleted from the ML-ready tables. PLANNED: train-fold-only imputation plus explicit missing indicators; sensitivity analyses.
+* **Residual.** Missingness remains informative and may affect generalisation and attribution.
+
+### L-33 An absent MI statement is not proof that MI is absent
+* **Limitation.** The primary negative class is "no MI statement at any likelihood but at least one diagnostic statement", so it includes other abnormalities: 6,406 of 15,919 negatives (40.2 %) carry non-MI abnormalities such as ST/T changes, conduction disturbances or hypertrophy.
+* **Impact.** This is an ECG-label classification task, not a rule-out of disease; the negative class is not "healthy".
+* **Mitigation.** IMPLEMENTED: a separate, flagged MI-versus-pure-normal sensitivity cohort (13,042 rows: 4,132 MI / 8,910 normal) is available; negative subtypes are recorded in `labels/label_mapping_report.md`.
+* **Residual.** The headline result refers to the realistic mixed-negative cohort; clinical specificity cannot be inferred from it.
+
+### L-34 The windowed device pathway is designed but not implemented
+* **Limitation.** The real-time wearable design buffers a 10 s window and applies zero-phase filtering before computing morphology features, so its features match the research pipeline. The windowed pathway, edge-beat handling and its latency have not been implemented or bench-tested.
+* **Impact.** Device morphology features are not yet comparable with the research features; minimum feature latency is one 10 s window.
+* **Mitigation.** IMPLEMENTED: the design is fixed in TDR-039 and in the preprocessing document §8, and causal filtering is restricted to display/rhythm. PLANNED: implement and bench-test windowed zero-phase extraction before any wearable inference.
+* **Residual.** No device-derived research features exist yet.
+
+### L-35 The INJ\* subendocardial-injury codes are diagnostic ambiguity
+* **Limitation.** Five of the 14 statements in the official MI diagnostic class (`INJAS`, `INJAL`, `INJIL`, `INJIN`, `INJLA`) describe subendocardial injury rather than infarction. 208 primary positives qualify only through these codes.
+* **Impact.** A small part of the positive label rests on a statement that is not an unambiguous infarction diagnosis.
+* **Mitigation.** IMPLEMENTED: the codes are kept because they belong to the official SCP MI class, and the strict (likelihood 100) and any-MI variants are retained for Phase 4 sensitivity analyses so the effect can be measured.
+* **Residual.** Label ambiguity cannot be removed from the primary definition.
+
+### L-36 Age and sex are confounders, not features
+* **Limitation.** MI records are older (median 68 years) and more male (62.8 %) than non-MI records (median 59, 48.4 % male). Using raw demographic features could let the model learn population structure instead of ECG morphology.
+* **Impact.** Unadjusted performance may partly reflect demographic confounding.
+* **Mitigation.** IMPLEMENTED: PTB-XL's de-identification age code 300 is set to 90 with `age_censored = True` (293 records); height and weight are unused; age and sex are stored as covariate columns and excluded from both feature schemas (TDR-044).
+* **Residual.** Phase 4 must analyse performance by age and sex rather than treat these covariates as model inputs.
+
+### L-37 Multiple recordings per patient create within-partition dependence
+* **Limitation.** PTB-XL has 2,111 patients with more than one recording (5,041 records). Across all records, 1,694 such patients are in training, 189 in validation and 228 in test; in the primary cohort the counts are 1,429, 158 and 192.
+* **Impact.** Treating records as independent would overstate confidence; a naive random split would leak patient identity.
+* **Mitigation.** IMPLEMENTED: official patient-level folds are used (1–8 train, 9 validation, 10 test) with 0 patient overlap, and grouped CV uses `cv_fold = strat_fold` in training only.
+* **Residual.** Within-partition dependence remains; Phase 4 should use patient-aware aggregation or uncertainty where appropriate.
+
+### L-38 A single lead II has a territory blind spot
+* **Limitation.** Lead II faces the inferior wall. Of the 4,132 primary MI records, 2,241 (54.2 %) carry a qualifying inferior statement and 996 (24.1 %) a lateral one (MI statements, likelihood >= 50); 1,891 (45.8 %) have no inferior statement and 1,435 (34.7 %) have neither inferior nor lateral. These are mainly anterior/anteroseptal infarctions visible in V1–V4.
+* **Impact.** Pathway B is expected to be less sensitive to anterior MI than the 12-lead benchmark; this is a property of single-lead monitoring, not a pipeline defect.
+* **Mitigation.** IMPLEMENTED: the lead choice is explicit and provisional (TDR-024), and Pathway A is retained as the 12-lead reference. PLANNED: Phase 4 reports Pathway B sensitivity stratified by MI territory on fold 9.
+* **Residual.** No single-lead wearable model can cover all MI territories.
+
+### L-39 Feature redundancy is retained for Phase 4
+* **Limitation.** In the training partition, 120 Pathway A and 16 Pathway B feature pairs have Spearman |rho| >= 0.95 (for example `rms_mv`/`energy_mv2s` and `hr_bpm`/`rr_median_ms`).
+* **Impact.** Redundant features can destabilise coefficients and split SHAP attributions.
+* **Mitigation.** IMPLEMENTED: correlated pairs are listed in `reports/high_correlation_pairs_train_pathway_*.{csv,parquet}`; no feature is removed using validation or test data. PLANNED: regularisation, feature-group ablations and group-level attribution in Phase 4.
+* **Residual.** Redundancy remains in the released schemas.
+
+### L-40 Out-of-range QTc values are retained and flagged
+* **Limitation.** QTc fell outside 250–700 ms in 2 of 19,734 Pathway A values (Bazett) and in 35 (Bazett) and 14 (Fridericia) of 16,247 Pathway B values, mostly over-correction at high heart rates.
+* **Impact.** Extreme QTc values can distort scaling and distance-based models.
+* **Mitigation.** IMPLEMENTED: the 57-check QA reports these as warnings, removes nothing and records the values; the feature QA passed with 1 warning (A) and 2 warnings (B), 0 failures. PLANNED: robust scaling or clipping fitted inside training folds only.
+* **Residual.** The implausible values remain in the distributed tables by design.
+
+### L-41 The AD8232 gain is uncalibrated for the mV features
+* **Limitation.** The AD8232 front end's gain depends on the board variant and is uncalibrated, so device samples are arbitrary units. Pathway B nevertheless uses absolute calibrated mV features, because ST-deviation and Q-wave criteria are defined in mV; this departs from TDR-012's amplitude-normalisation proposal.
+* **Impact.** Pathway B performance on PTB-XL is an upper bound, not an estimate, for wearable performance; applying the mV features to raw device counts would be invalid.
+* **Mitigation.** IMPLEMENTED: 22 of the 45 single-lead features are gain-insensitive (intervals, ratios, counts) and are identified in the feature dictionary; TDR-012 is partly superseded by TDR-024 and the lead choice is a single configuration value. PLANNED before any wearable inference: bench-calibrate the analogue chain in mV, or train and report an amplitude-invariant sub-schema.
+* **Residual.** No paired wearable dataset exists, so device-domain performance is unvalidated.

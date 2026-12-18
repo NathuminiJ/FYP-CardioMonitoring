@@ -1,0 +1,557 @@
+{
+  "generated_at": "2026-12-18T09:26:33Z",
+  "subset": "full",
+  "git_commit": "a11102c72cbfd1e6eefcfa3125cb7bdc7caa2992",
+  "git_dirty": true,
+  "scope": "No classification performance (accuracy, ROC-AUC, ...) is reported: no model is trained before Phase 4. MI labels are PTB-XL diagnostic annotations, not adjudicated clinical outcomes.",
+  "dataset": {
+    "name": "PTB-XL",
+    "version": "1.0.3",
+    "doi": "10.13026/kfzx-aw45",
+    "raw_dir": "datasets/raw/ptb-xl/1.0.3",
+    "file_sha256": {
+      "ptbxl_database.csv": "7600de9c1b27d181d850b3c6038a35d7c3ddb6bb33b702e3a20252a6859d216b",
+      "scp_statements.csv": "ad05b0b1fcae83bb1230755ad9cfc7c96f303feddc08a4a9ad5bdc9ca63bac8f"
+    }
+  },
+  "validation": {
+    "records_in_database": 21799,
+    "unique_ecg_ids": 21799,
+    "duplicate_ecg_id_rows": 0,
+    "unique_patients": 18869,
+    "record_files_on_disk_records100": 21799,
+    "database_rows_without_record_files": 0,
+    "record_files_not_in_database": 0,
+    "scp_statements": {
+      "total": 71,
+      "diagnostic": 44,
+      "form": 19,
+      "rhythm": 12
+    },
+    "metadata_issues": {},
+    "records_with_metadata_errors": 0,
+    "integrity": {
+      "records_checked": 21799,
+      "passed": 21799,
+      "failed_by_reason": {},
+      "verified_properties_of_passed_records": {
+        "sampling_frequency_hz": [
+          100.0
+        ],
+        "samples_per_record": [
+          1000
+        ],
+        "leads_per_record": [
+          12
+        ],
+        "duration_s": [
+          10.0
+        ],
+        "lead_order": [
+          "I",
+          "II",
+          "III",
+          "AVR",
+          "AVL",
+          "AVF",
+          "V1",
+          "V2",
+          "V3",
+          "V4",
+          "V5",
+          "V6"
+        ],
+        "units": "mV",
+        "adc_gain_per_mv": 1000.0,
+        "expected": {
+          "fs_hz": 100,
+          "n_samples": 1000,
+          "n_leads": 12
+        }
+      },
+      "checks": [
+        "header and data files exist",
+        "WFDB header readable",
+        "sampling frequency",
+        "signal shape and frame count",
+        "lead names and order",
+        "physical units",
+        "ADC gain",
+        "16-bit checksum per lead",
+        "initial sample per lead",
+        "invalid-sample sentinel (-32768) converted to NaN"
+      ],
+      "records_with_invalid_samples": 0,
+      "invalid_samples_total": 0,
+      "records_with_nonfinite_samples": 0,
+      "max_abs_amplitude_mv_distribution": {
+        "min": 0.43,
+        "p01": 0.901,
+        "p25": 1.48,
+        "median": 1.844,
+        "p75": 2.37,
+        "p99": 5.3413,
+        "max": 20.032
+      }
+    },
+    "missing_metadata": {
+      "baseline_drift": 20201,
+      "burst_noise": 21186,
+      "electrodes_problems": 21769,
+      "extra_beats": 19850,
+      "heart_axis": 8468,
+      "height": 14825,
+      "infarction_stadium1": 16187,
+      "infarction_stadium2": 21696,
+      "nurse": 1473,
+      "pacemaker": 21508,
+      "site": 17,
+      "static_noise": 18539,
+      "validated_by": 9378,
+      "weight": 12378
+    },
+    "status": "pass",
+    "status_rule": "fail only for dataset-level defects (duplicate ecg_id); per-record metadata or integrity failures are listed here and excluded per record with a reason in the exclusion manifest"
+  },
+  "acquisition": {
+    "devices": 11,
+    "sites": 51,
+    "validated_by_human_fraction": 0.7365
+  },
+  "labels": {
+    "mi_statements": [
+      "ALMI",
+      "AMI",
+      "ASMI",
+      "ILMI",
+      "IMI",
+      "INJAL",
+      "INJAS",
+      "INJIL",
+      "INJIN",
+      "INJLA",
+      "IPLMI",
+      "IPMI",
+      "LMI",
+      "PMI"
+    ],
+    "mi_min_likelihood_primary": 50.0,
+    "records_total": 21799,
+    "records_with_any_mi_statement": 5469,
+    "records_without_diagnostic_statement": 411,
+    "records_with_only_likelihood0_diagnostic": 13,
+    "max_mi_likelihood_distribution": {
+      "14": 1,
+      "15": 1207,
+      "35": 127,
+      "50": 960,
+      "80": 199,
+      "100": 2975
+    },
+    "records_per_mi_statement": {
+      "ALMI": 288,
+      "AMI": 353,
+      "ASMI": 2357,
+      "ILMI": 478,
+      "IMI": 2676,
+      "INJAL": 145,
+      "INJAS": 214,
+      "INJIL": 15,
+      "INJIN": 18,
+      "INJLA": 17,
+      "IPLMI": 51,
+      "IPMI": 33,
+      "LMI": 201,
+      "PMI": 17
+    },
+    "label_mi_primary": {
+      "positive": 4134,
+      "negative": 15919,
+      "unassigned": 1746
+    },
+    "label_mi_any": {
+      "positive": 5469,
+      "negative": 15919,
+      "unassigned": 411
+    },
+    "label_mi_strict": {
+      "positive": 2975,
+      "negative": 15919,
+      "unassigned": 2905
+    },
+    "negative_subtypes": {
+      "normal_only": 9069,
+      "normal_with_other": 444,
+      "other_abnormal": 6406
+    },
+    "mi_subclass_combinations": {
+      "AMI": 1989,
+      "AMI|IMI": 993,
+      "AMI|IMI|LMI": 2,
+      "AMI|LMI": 92,
+      "AMI|PMI": 2,
+      "IMI": 2270,
+      "IMI|LMI": 3,
+      "IMI|PMI": 3,
+      "LMI": 103,
+      "LMI|PMI": 1,
+      "PMI": 11
+    },
+    "definitions": {
+      "positive": "highest MI statement likelihood >= 50",
+      "negative": "at least one diagnostic SCP statement and no MI statement at any likelihood",
+      "ineligible": "only MI statements below the likelihood threshold, or no diagnostic statement",
+      "population": "age >= 18 years (age code 300 = 90+ kept as censored 90)",
+      "sensitivity_mi_vs_norm": "positives as primary; negatives restricted to pure NORM (only diagnostic statement NORM) with likelihood >= 50"
+    },
+    "generated_at": "2026-12-18T08:49:25Z"
+  },
+  "cohorts_before_signal_quality": {
+    "primary_mi_vs_rest": {
+      "eligible_records": 19920,
+      "eligible_patients": 17531,
+      "positive_mi": 4132,
+      "negative": 15788,
+      "positive_fraction": 0.2074,
+      "excluded_records": 1879,
+      "excluded_by_first_reason": {
+        "age_under_18_outside_target_population": {
+          "records": 133,
+          "with_any_mi_statement": 2
+        },
+        "mi_uncertain_low_likelihood": {
+          "records": 1335,
+          "with_any_mi_statement": 1335
+        },
+        "no_diagnostic_statement": {
+          "records": 411,
+          "with_any_mi_statement": 0
+        }
+      }
+    },
+    "sensitivity_mi_vs_norm": {
+      "eligible_records": 13042,
+      "eligible_patients": 11824,
+      "positive_mi": 4132,
+      "negative": 8910,
+      "positive_fraction": 0.3168,
+      "excluded_records": 8757,
+      "excluded_by_first_reason": {
+        "age_under_18_outside_target_population": {
+          "records": 100,
+          "with_any_mi_statement": 2
+        },
+        "control_normal_low_likelihood": {
+          "records": 61,
+          "with_any_mi_statement": 0
+        },
+        "control_not_pure_normal": {
+          "records": 6850,
+          "with_any_mi_statement": 0
+        },
+        "mi_uncertain_low_likelihood": {
+          "records": 1335,
+          "with_any_mi_statement": 1335
+        },
+        "no_diagnostic_statement": {
+          "records": 411,
+          "with_any_mi_statement": 0
+        }
+      }
+    }
+  },
+  "exclusions_by_pathway_cohort_stage_reason": {
+    "A_multilead|primary_mi_vs_rest|label_eligibility|mi_uncertain_low_likelihood": 1335,
+    "A_multilead|primary_mi_vs_rest|label_eligibility|no_diagnostic_statement": 411,
+    "A_multilead|primary_mi_vs_rest|population_eligibility|age_under_18_outside_target_population": 133,
+    "A_multilead|sensitivity_mi_vs_norm|label_eligibility|control_normal_low_likelihood": 61,
+    "A_multilead|sensitivity_mi_vs_norm|label_eligibility|control_not_pure_normal": 6850,
+    "A_multilead|sensitivity_mi_vs_norm|label_eligibility|mi_uncertain_low_likelihood": 1335,
+    "A_multilead|sensitivity_mi_vs_norm|label_eligibility|no_diagnostic_statement": 411,
+    "A_multilead|sensitivity_mi_vs_norm|population_eligibility|age_under_18_outside_target_population": 100,
+    "B_single_lead|primary_mi_vs_rest|label_eligibility|mi_uncertain_low_likelihood": 1335,
+    "B_single_lead|primary_mi_vs_rest|label_eligibility|no_diagnostic_statement": 411,
+    "B_single_lead|primary_mi_vs_rest|population_eligibility|age_under_18_outside_target_population": 133,
+    "B_single_lead|sensitivity_mi_vs_norm|label_eligibility|control_normal_low_likelihood": 61,
+    "B_single_lead|sensitivity_mi_vs_norm|label_eligibility|control_not_pure_normal": 6850,
+    "B_single_lead|sensitivity_mi_vs_norm|label_eligibility|mi_uncertain_low_likelihood": 1335,
+    "B_single_lead|sensitivity_mi_vs_norm|label_eligibility|no_diagnostic_statement": 411,
+    "B_single_lead|sensitivity_mi_vs_norm|population_eligibility|age_under_18_outside_target_population": 100
+  },
+  "primary_cohort_by_partition": {
+    "train": {
+      "records": 15901,
+      "patients": 13944,
+      "mi": 3306,
+      "non_mi": 12595,
+      "mi_fraction": 0.2079
+    },
+    "validation": {
+      "records": 2009,
+      "patients": 1819,
+      "mi": 412,
+      "non_mi": 1597,
+      "mi_fraction": 0.2051
+    },
+    "test": {
+      "records": 2010,
+      "patients": 1768,
+      "mi": 414,
+      "non_mi": 1596,
+      "mi_fraction": 0.206
+    }
+  },
+  "partitions": {
+    "train": {
+      "folds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "records_all": 17418,
+      "patients_all": 15023,
+      "primary_mi_vs_rest": {
+        "records": 15901,
+        "patients": 13944,
+        "positive_mi": 3306,
+        "negative": 12595,
+        "positive_fraction": 0.2079
+      },
+      "sensitivity_mi_vs_norm": {
+        "records": 10421,
+        "patients": 9428,
+        "positive_mi": 3306,
+        "negative": 7115,
+        "positive_fraction": 0.3172
+      }
+    },
+    "validation": {
+      "folds": [
+        9
+      ],
+      "records_all": 2183,
+      "patients_all": 1942,
+      "primary_mi_vs_rest": {
+        "records": 2009,
+        "patients": 1819,
+        "positive_mi": 412,
+        "negative": 1597,
+        "positive_fraction": 0.2051
+      },
+      "sensitivity_mi_vs_norm": {
+        "records": 1305,
+        "patients": 1217,
+        "positive_mi": 412,
+        "negative": 893,
+        "positive_fraction": 0.3157
+      }
+    },
+    "test": {
+      "folds": [
+        10
+      ],
+      "records_all": 2198,
+      "patients_all": 1904,
+      "primary_mi_vs_rest": {
+        "records": 2010,
+        "patients": 1768,
+        "positive_mi": 414,
+        "negative": 1596,
+        "positive_fraction": 0.206
+      },
+      "sensitivity_mi_vs_norm": {
+        "records": 1316,
+        "patients": 1179,
+        "positive_mi": 414,
+        "negative": 902,
+        "positive_fraction": 0.3146
+      }
+    }
+  },
+  "partition_scheme": {
+    "train_folds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "validation_folds": [
+      9
+    ],
+    "test_folds": [
+      10
+    ],
+    "cross_validation": "grouped by official fold within the training partition (cv_fold = strat_fold)",
+    "test_policy": "fold 10 is not used for tuning, feature selection, thresholds or preprocessing choices"
+  },
+  "patient_separation": {
+    "all_records": {
+      "patients_in_multiple_partitions": 0,
+      "pairwise_patient_overlap": {
+        "test&train": 0,
+        "test&validation": 0,
+        "train&validation": 0
+      }
+    },
+    "primary_mi_vs_rest": {
+      "patients_in_multiple_partitions": 0,
+      "pairwise_patient_overlap": {
+        "test&train": 0,
+        "test&validation": 0,
+        "train&validation": 0
+      }
+    },
+    "sensitivity_mi_vs_norm": {
+      "patients_in_multiple_partitions": 0,
+      "pairwise_patient_overlap": {
+        "test&train": 0,
+        "test&validation": 0,
+        "train&validation": 0
+      }
+    }
+  },
+  "folds": {
+    "1": {
+      "records": 2175,
+      "patients": 1878,
+      "validated_by_human_fraction": 0.6726
+    },
+    "2": {
+      "records": 2181,
+      "patients": 1849,
+      "validated_by_human_fraction": 0.663
+    },
+    "3": {
+      "records": 2192,
+      "patients": 1887,
+      "validated_by_human_fraction": 0.6697
+    },
+    "4": {
+      "records": 2174,
+      "patients": 1883,
+      "validated_by_human_fraction": 0.6812
+    },
+    "5": {
+      "records": 2174,
+      "patients": 1890,
+      "validated_by_human_fraction": 0.6771
+    },
+    "6": {
+      "records": 2173,
+      "patients": 1884,
+      "validated_by_human_fraction": 0.6415
+    },
+    "7": {
+      "records": 2176,
+      "patients": 1871,
+      "validated_by_human_fraction": 0.6792
+    },
+    "8": {
+      "records": 2173,
+      "patients": 1881,
+      "validated_by_human_fraction": 0.6779
+    },
+    "9": {
+      "records": 2183,
+      "patients": 1942,
+      "validated_by_human_fraction": 1.0
+    },
+    "10": {
+      "records": 2198,
+      "patients": 1904,
+      "validated_by_human_fraction": 1.0
+    }
+  },
+  "recordings_per_patient": {
+    "patients": 18869,
+    "distribution": {
+      "1": 16758,
+      "2": 1590,
+      "3": 350,
+      "4": 99,
+      "5": 43,
+      "6": 16,
+      "7": 5,
+      "8": 4,
+      "9": 3,
+      "10": 1
+    },
+    "patients_with_multiple_records": 2111,
+    "records_from_patients_with_multiple_records": 5041
+  },
+  "demographics": {
+    "age_years_all_records": {
+      "n": 21799,
+      "mean": 59.95,
+      "sd": 17.01,
+      "min": 2.0,
+      "q1": 50.0,
+      "median": 62.0,
+      "q3": 72.0,
+      "max": 90.0
+    },
+    "age_censored_at_90_records": 293,
+    "age_implausible_records": 0,
+    "age_years_primary_by_class": {
+      "mi": {
+        "n": 4132,
+        "mean": 67.33,
+        "sd": 12.71,
+        "min": 19.0,
+        "q1": 59.0,
+        "median": 68.0,
+        "q3": 77.0,
+        "max": 90.0
+      },
+      "non_mi": {
+        "n": 15788,
+        "mean": 57.77,
+        "sd": 17.25,
+        "min": 18.0,
+        "q1": 46.0,
+        "median": 59.0,
+        "q3": 71.0,
+        "max": 90.0
+      }
+    },
+    "sex_records": {
+      "male": 11354,
+      "female": 10445
+    },
+    "sex_patients": {
+      "male": 9640,
+      "female": 9229
+    },
+    "sex_primary_by_class": {
+      "mi": {
+        "male": 2595,
+        "female": 1537
+      },
+      "non_mi": {
+        "female": 8150,
+        "male": 7638
+      }
+    },
+    "height_cm_available": 6971,
+    "weight_kg_available": 9421,
+    "cleaning_rules": "age code 300 = 90+ years (censored); height outside 50-250 cm and weight outside 2-300 kg set to missing; age < 18 excluded from both cohorts (adult target population)"
+  },
+  "quality_annotations_records": {
+    "baseline_drift": 1598,
+    "static_noise": 3260,
+    "burst_noise": 612,
+    "electrodes_problems": 30,
+    "extra_beats": 1949,
+    "pacemaker": 291,
+    "any_noise": 5010
+  }
+}

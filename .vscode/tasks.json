@@ -34,6 +34,19 @@
     { "label": "Test: MQTT publish-subscribe", "type": "shell", "command": ".venv/bin/python scripts/mqtt_pubsub_test.py", "group": "test", "problemMatcher": [] },
 
     { "label": "Dataset: download PTB-XL (metadata + 100 Hz)", "type": "shell", "command": "scripts/download_ptbxl.sh", "problemMatcher": [] },
-    { "label": "Dataset: verify PTB-XL", "type": "shell", "command": "scripts/verify_ptbxl.sh", "problemMatcher": [] }
+    { "label": "Dataset: verify PTB-XL", "type": "shell", "command": "scripts/verify_ptbxl.sh", "problemMatcher": [] },
+
+    { "label": "PTB-XL: explore (validate, labels, splits)", "type": "shell", "command": "scripts/process_ptbxl.sh explore", "problemMatcher": [] },
+    { "label": "PTB-XL: smoke test (stratified subset)", "type": "shell", "command": "scripts/process_ptbxl.sh smoke", "problemMatcher": [] },
+    { "label": "PTB-XL: full processing + figures + summary", "type": "shell", "command": "scripts/process_ptbxl.sh full", "problemMatcher": [] },
+    { "label": "PTB-XL: resume interrupted processing", "type": "shell", "command": "scripts/process_ptbxl.sh resume", "problemMatcher": [] },
+    { "label": "PTB-XL: preprocess (signal quality + baseline features)", "type": "shell", "command": "scripts/process_ptbxl.sh preprocess", "problemMatcher": [] },
+    { "label": "PTB-XL: extract features (all stages)", "type": "shell", "command": "scripts/process_ptbxl.sh extract", "problemMatcher": [] },
+    { "label": "PTB-XL: validate processed features", "type": "shell", "command": "scripts/process_ptbxl.sh validate", "problemMatcher": [] },
+    { "label": "PTB-XL: generate figures", "type": "shell", "command": "scripts/process_ptbxl.sh figures", "problemMatcher": [] },
+    { "label": "PTB-XL: method-validation experiments", "type": "shell", "command": "scripts/process_ptbxl.sh experiments", "problemMatcher": [] },
+    { "label": "PTB-XL: research summary", "type": "shell", "command": "scripts/process_ptbxl.sh summary", "problemMatcher": [] },
+    { "label": "PTB-XL: processing status", "type": "shell", "command": "scripts/process_ptbxl.sh status", "problemMatcher": [], "presentation": { "reveal": "always" } },
+    { "label": "Test: PTB-XL real-data checks", "type": "shell", "command": ".venv/bin/python -m pytest -m dataset -q", "group": "test", "problemMatcher": [] }
   ]
 }

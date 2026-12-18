@@ -1,0 +1,206 @@
+
+==> python: ruff check
+All checks passed!
+
+==> python: ruff format --check
+116 files already formatted
+
+==> python: pytest + coverage
+============================= test session starts ==============================
+platform darwin -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: <project>
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.15.1, cov-7.1.0, anyio-4.16.0
+collected 244 items
+
+tests/backend/test_config.py ..........                                  [  4%]
+tests/backend/test_devserver.py .                                        [  4%]
+tests/backend/test_errors.py .........                                   [  8%]
+tests/backend/test_health.py ...........                                 [ 12%]
+tests/infrastructure/test_mqtt_pubsub.py ...                             [ 13%]
+tests/ml_engine/test_feature_qa.py ...................                   [ 21%]
+tests/ml_engine/test_features.py .............                           [ 27%]
+tests/ml_engine/test_labels_and_splits.py ......................         [ 36%]
+tests/ml_engine/test_metadata_validation.py .......                      [ 38%]
+tests/ml_engine/test_multimodal.py ..................................... [ 54%]
+...                                                                      [ 55%]
+tests/ml_engine/test_pipeline_runner.py ..........                       [ 59%]
+tests/ml_engine/test_pipeline_utilities.py .......................       [ 68%]
+tests/ml_engine/test_preprocessing.py .............................      [ 80%]
+tests/ml_engine/test_ptbxl_acquisition.py .......................        [ 90%]
+tests/ml_engine/test_ptbxl_real_data.py .........                        [ 93%]
+tests/ml_engine/test_reports_figures.py ........                         [ 97%]
+tests/test_phase4_readiness.py .......                                   [100%]
+
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.11.18-final-0 _______________
+
+Name                                            Stmts   Miss Branch BrPart  Cover   Missing
+-------------------------------------------------------------------------------------------
+backend/__init__.py                                 5      2      0      0    60%   10-12
+backend/app.py                                     59      3      4      1    94%   44, 78, 82
+backend/config/__init__.py                          2      0      0      0   100%
+backend/config/settings.py                         58      3     22      2    94%   36, 83-84
+backend/database/__init__.py                        4      0      0      0   100%
+backend/devserver.py                               18      7      0      0    61%   27-34
+backend/errors.py                                  38      0      2      0   100%
+backend/extensions.py                              10      0      0      0   100%
+backend/responses.py                               34      2      6      2    90%   45, 56
+backend/routes/__init__.py                          5      0      0      0   100%
+backend/routes/health.py                           10      0      2      0   100%
+backend/schemas/__init__.py                         3      0      0      0   100%
+backend/schemas/envelope.py                        14      0      0      0   100%
+backend/schemas/health.py                          23      0      0      0   100%
+backend/services/__init__.py                        0      0      0      0   100%
+backend/services/health_service.py                 42      0      6      0   100%
+backend/version.py                                  3      0      0      0   100%
+ml_engine/__init__.py                               1      0      0      0   100%
+ml_engine/config.py                               145      7      0      0    95%   61, 64, 249-253
+ml_engine/data/__init__.py                          0      0      0      0   100%
+ml_engine/data/downloader.py                      226    100     70      5    52%   139-147, 153-156, 165-181, 185-193, 197-242, 260, 263->268, 288-320
+ml_engine/data/ptbxl.py                           219    150     58      2    31%   103, 117, 122-123, 166-170, 174-176, 179-182, 185-188, 192, 200-211, 214-287, 291-350, 354-376, 380-395, 399-411, 415
+ml_engine/evaluation/__init__.py                    0      0      0      0   100%
+ml_engine/explainability/__init__.py                0      0      0      0   100%
+ml_engine/features/__init__.py                      0      0      0      0   100%
+ml_engine/features/extractor.py                   146     11     30      4    91%   74-77, 98->108, 106-107, 150, 164, 238-240
+ml_engine/features/morphology.py                  202     12     62     19    88%   68, 86, 90, 122, 143, 153, 173, 196->199, 203->205, 206->221, 215->221, 218->221, 223->226, 257, 261-262, 267-268, 277->284, 279->284, 281->284
+ml_engine/features/registry.py                    112      1     24      1    99%   306
+ml_engine/features/rhythm.py                       30      0      6      1    97%   63->65
+ml_engine/features/spectral.py                     42      0      6      0   100%
+ml_engine/features/time_domain.py                  18      0      2      0   100%
+ml_engine/models/__init__.py                        0      0      0      0   100%
+ml_engine/multimodal/__init__.py                    3      0      0      0   100%
+ml_engine/multimodal/interfaces.py                254      2     74      3    98%   297, 348, 355->363
+ml_engine/multimodal/pairing.py                    41      0     22      0   100%
+ml_engine/pipeline/__init__.py                      0      0      0      0   100%
+ml_engine/pipeline/__main__.py                    125    125     30      0     0%   20-225
+ml_engine/pipeline/assemble.py                    120     56     18      0    54%   71-72, 92-98, 102-207
+ml_engine/pipeline/delineation_validation.py      120     92     24      0    19%   59-68, 73-82, 86, 91-136, 141-162, 166-186, 191-193, 197-272
+ml_engine/pipeline/feature_qa.py                  185     24     36      5    84%   128, 131, 232, 240->249, 246->243, 291-325
+ml_engine/pipeline/figures/__init__.py              2      0      0      0   100%
+ml_engine/pipeline/figures/common.py              160     67     30      0    52%   69, 78-79, 133-141, 154, 161-164, 167, 170-173, 176-182, 185-189, 192-196, 200, 204, 208, 212, 216, 220, 224, 227, 231, 235-238, 242-248, 252-256, 259-263
+ml_engine/pipeline/figures/phase2_cohort.py       283    260     38      0     7%   53-57, 61-62, 66-93, 97-141, 145-200, 204-239, 243-286, 290-330, 336-390, 394-434
+ml_engine/pipeline/figures/phase2_signals.py      221    194     44      0    10%   53-70, 74-76, 85-91, 95-150, 154, 158, 162, 167-176, 180-243, 247-265, 269-329
+ml_engine/pipeline/figures/phase3_features.py     206    182     44      0    10%   54-55, 60-123, 127-128, 132-182, 187-194, 198-244, 248-278, 282-336
+ml_engine/pipeline/figures/phase3_signal.py       272    245     72      0     8%   55-59, 63-66, 70-80, 84-140, 144-145, 149-234, 242-243, 247-344, 348-462
+ml_engine/pipeline/figures/runner.py               62     41     10      0    29%   64-66, 70-128, 132-137
+ml_engine/pipeline/io.py                          105      9     22      0    93%   122-123, 137-138, 143-148
+ml_engine/pipeline/layout.py                       51      8      0      0    84%   37, 41, 53, 57, 69, 73, 77, 80
+ml_engine/pipeline/parallel.py                     68      5     14      1    90%   105-109
+ml_engine/pipeline/report.py                      106     74     12      0    29%   45, 65-94, 129-133, 148-179, 214-234, 295-316, 328-348
+ml_engine/pipeline/report_markdown.py             125    102     22      0    16%   27-62, 66-98, 102-154, 158-181, 185-221, 225-280, 284-303, 307-316, 320-354
+ml_engine/pipeline/rpeak_polarity.py              122    122     22      0     0%   22-249
+ml_engine/pipeline/runner.py                      180     29     62     13    81%   45, 100, 109, 113, 115, 118->136, 167, 216-233, 280, 288, 294-296, 315, 318, 324
+ml_engine/pipeline/st_analysis.py                 168    127     50      0    19%   58-69, 73-86, 91-107, 124-146, 151-160, 165-200, 204, 208-226, 230-251, 255-315
+ml_engine/pipeline/stages.py                      179    151     34      0    13%   56, 61-79, 83-88, 92-191, 197-212, 217-222, 226-246, 250-286, 290-332, 337-363, 375-398, 403-413, 417
+ml_engine/preprocessing/__init__.py                 0      0      0      0   100%
+ml_engine/preprocessing/filters.py                116      3     48      3    96%   65->69, 69->73, 184-186
+ml_engine/preprocessing/quality.py                126      5     46      5    94%   96, 171, 173, 177, 185
+ml_engine/preprocessing/rpeaks.py                  90      6     36      5    91%   55-56, 71, 73, 75, 94, 146->150
+ml_engine/ptbxl/__init__.py                         0      0      0      0   100%
+ml_engine/ptbxl/labels.py                         128     22     44      5    81%   138, 140, 152, 156, 158, 217-250, 264-270
+ml_engine/ptbxl/metadata.py                       143      3     60      3    97%   68, 175, 185
+ml_engine/ptbxl/records.py                         76      7     24      4    89%   80-81, 90, 100, 102->111, 109, 130-131
+ml_engine/ptbxl/splits.py                          47      0     14      0   100%
+-------------------------------------------------------------------------------------------
+TOTAL                                            5353   2259   1252     84    57%
+============================= 244 passed in 19.26s =============================
+
+==> dashboard: pint --test
+{"tool":"pint","result":"passed"}
+==> dashboard: php artisan test
+{"tool":"phpunit","result":"passed","tests":5,"passed":5,"assertions":19,"duration_ms":127}
+
+==> flutter: analyze
+Analyzing heart_guard...                                        
+No issues found! (ran in 4.9s)
+
+==> flutter: test
+00:00 +0: loading <project>/heart_guard/test/backend_health_controller_test.dart
+00:00 +0: <project>/heart_guard/test/axis_scale_test.dart: uses round ticks with headroom for sub-millisecond latencies
+00:00 +1: <project>/heart_guard/test/axis_scale_test.dart: uses round ticks with headroom for millisecond latencies
+00:00 +2: <project>/heart_guard/test/axis_scale_test.dart: keeps headroom when the maximum is an exact tick
+00:00 +3: <project>/heart_guard/test/axis_scale_test.dart: falls back to a unit axis for zero or invalid values
+00:00 +4: <project>/heart_guard/test/backend_health_controller_test.dart: clears the previous report when a later refresh fails
+00:00 +5: <project>/heart_guard/test/widget_test.dart: shows the live backend status reported by the API
+00:00 +6: <project>/heart_guard/test/widget_test.dart: shows the live backend status reported by the API
+00:00 +7: <project>/heart_guard/test/widget_test.dart: shows the live backend status reported by the API
+00:00 +8: <project>/heart_guard/test/widget_test.dart: shows the live backend status reported by the API
+00:00 +9: <project>/heart_guard/test/widget_test.dart: shows the live backend status reported by the API
+00:00 +10: <project>/heart_guard/test/widget_test.dart: shows the live backend status reported by the API
+00:00 +11: <project>/heart_guard/test/widget_test.dart: shows the live backend status reported by the API
+00:00 +12: <project>/heart_guard/test/widget_test.dart: shows the live backend status reported by the API
+00:00 +13: <project>/heart_guard/test/widget_test.dart: shows an error with retry when the backend is unreachable
+00:00 +14: <project>/heart_guard/test/widget_test.dart: shows an unhealthy backend (HTTP 503) as unhealthy, not unreachable
+00:00 +15: All tests passed!
+
+==> integration: backend GET /api/v1/health
+{
+  "status": "healthy",
+  "version": "0.1.0",
+  "checks": {
+    "database": {
+      "status": "up",
+      "critical": true,
+      "check": "sql_select_1",
+      "latency_ms": 0.933,
+      "detail": null
+    },
+    "mqtt_broker": {
+      "status": "up",
+      "critical": false,
+      "check": "tcp_connect",
+      "latency_ms": 0.203,
+      "detail": "127.0.0.1:1883"
+    }
+  }
+}
+
+==> integration: Cardio Track GET /
+GET / -> 200 (6056 bytes)
+
+==> integration: Heart Guard web assets
+GET / -> 200
+GET /main.dart.js -> 200
+GET /flutter_bootstrap.js -> 200
+GET /canvaskit/canvaskit.wasm -> 200
+
+==> integration: MQTT publish-subscribe
+{
+  "test": "mqtt_publish_subscribe_round_trip",
+  "executed_at": "2026-12-18T12:17:05.840231Z",
+  "broker": "127.0.0.1:1883",
+  "topic": "cardiomon/v1/system/test/0fe63e668fbe",
+  "qos": 1,
+  "messages_published": 10,
+  "messages_received": 10,
+  "in_order_and_complete": true,
+  "latency_ms": {
+    "min": 0.094,
+    "median": 0.102,
+    "max": 0.161
+  },
+  "environment": {
+    "python": "3.11.18",
+    "paho_mqtt": "2.2.0"
+  },
+  "note": "Loopback broker verification only; not a wearable end-to-end latency measurement.",
+  "passed": true
+}
+[ OK ] 10/10 messages received
+
+Test summary (2026-12-18 17:47:05 +0530)
+  PASS   python: ruff check                               0s  
+  PASS   python: ruff format --check                      0s  
+  PASS   python: pytest + coverage                       20s  
+  PASS   dashboard: pint --test                           0s  
+  PASS   dashboard: php artisan test                      1s  
+  PASS   flutter: analyze                                 6s  
+  PASS   flutter: test                                    3s  
+  PASS   integration: backend GET /api/v1/health          0s  
+  PASS   integration: Cardio Track GET /                  0s  
+  PASS   integration: Heart Guard web assets              0s  
+  PASS   integration: MQTT publish-subscribe              2s  
+Logs: logs/tests
+[ OK ] All executed checks passed.

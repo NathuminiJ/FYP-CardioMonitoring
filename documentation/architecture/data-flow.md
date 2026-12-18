@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Document status | **v1.0, end of Phase 1 (18 December 2026).** Flows F0 and R1 (acquisition and verification) are **IMPLEMENTED**. Every other flow is a **PLANNED** design that the contracts in [api-data-contracts.md](api-data-contracts.md) make concrete. |
+| Document status | **v1.1, end of Phases 2–3 (18 December 2026).** Flows F0 and R1 (acquisition and verification) are **IMPLEMENTED**. R2 is **PARTLY IMPLEMENTED**: labels, cohorts and patient-level splits exist, and model training is Phase 4. R3 is **PARTLY IMPLEMENTED**: the single-lead feature pathway exists. Every other flow is a **PLANNED** design that the contracts in [api-data-contracts.md](api-data-contracts.md) make concrete. Phase numbers in the plans below follow the Phase 1 roadmap; the renumbering is explained in [PROJECT_STATUS.md](../../PROJECT_STATUS.md). |
 | Related | [system-architecture.md](system-architecture.md) · [api-data-contracts.md](api-data-contracts.md) · [mqtt-topic-conventions.md](mqtt-topic-conventions.md) · [reproducibility.md](reproducibility.md) · [security-privacy-ethics.md](security-privacy-ethics.md) · [../requirements/research-limitations.md](../requirements/research-limitations.md) |
 
 The system has two families of data flow:
@@ -22,8 +22,8 @@ They meet in exactly one place. The operational ML inference step (F3) loads a m
 | F5 | Device connectivity, offline buffering and backfill | PLANNED (Phase 3) |
 | F6 | Patient-reported data (symptoms, weight) | PLANNED (Phase 3) |
 | R1 | PTB-XL acquisition, verification and provenance | **IMPLEMENTED** |
-| R2 | Leakage-safe model development and evaluation | PLANNED (Phase 2) |
-| R3 | Single-lead pathway and domain-shift assessment | PLANNED (Phase 2–3) |
+| R2 | Leakage-safe model development and evaluation | **PARTLY IMPLEMENTED**: labels, cohorts and splits (Phases 2–3); training and evaluation PLANNED (Phase 4) |
+| R3 | Single-lead pathway and domain-shift assessment | **PARTLY IMPLEMENTED**: Pathway B features (Phases 2–3); device-side processing and domain-shift assessment PLANNED |
 
 ---
 
@@ -110,7 +110,7 @@ flowchart LR
 flowchart TB
     WIN["10 s ECG window<br/>from F1"] --> Q{"SQI class at least acceptable<br/>and completeness at least 0.95?"}
     Q -- "no" --> REJ["prediction status<br/>rejected_low_quality or insufficient_data<br/>no score"]
-    Q -- "yes" --> PRE["Preprocess with training-fitted parameters<br/>band-pass 0.5-40 Hz, resample to 100 Hz,<br/>amplitude normalisation"]
+    Q -- "yes" --> PRE["Preprocess as in training<br/>band-pass 0.5-40 Hz (windowed zero-phase),<br/>resample to 100 Hz, calibrated mV (TDR-024)"]
     PRE --> FE["Feature extraction<br/>same code path as R2"]
     FE --> M["Load model artefact<br/>verify artifact_sha256"]
     M --> P["prediction C7<br/>experimental_score, decision_threshold,<br/>predicted_label, inference_latency_ms"]
@@ -199,7 +199,9 @@ Verified results (`scripts/verify_ptbxl.sh`, full SHA-256 mode, 18 December 2026
 
 The 500 Hz recordings (`records500`) were deliberately **not** downloaded (TDR-011).
 
-## R2. Leakage-safe model development and evaluation (PLANNED, Phase 2)
+## R2. Leakage-safe model development and evaluation (PARTLY IMPLEMENTED)
+
+> **Status after Phases 2–3.** The label definition, the cohorts and the fold-based partitions are implemented and tested (see [dataset-selection-and-justification.md](../requirements/dataset-selection-and-justification.md)). The primary target is MI against all eligible non-MI records, not MI against NORM. MI against NORM is kept as a separate sensitivity cohort. Model training, threshold selection and fold-10 evaluation remain Phase 4 work. The diagram below is the original Phase 1 plan.
 
 The PTB-XL authors recommend folds 1–8 for training, fold 9 for validation and fold 10 for testing. Folds 9 and 10 contain only human-validated labels, and the folds are assigned per patient. The plan below keeps every fitted transformation inside the training data.
 
@@ -233,7 +235,9 @@ Leakage controls (each one will be enforced in code and tested in Phase 2):
 4. Fold 10 is evaluated once per frozen model. Any later change creates a new model version, and the earlier result is kept and reported.
 5. All randomness uses `GLOBAL_RANDOM_SEED` (default 42). Seeds are stored in each experiment record.
 
-## R3. Single-lead pathway and domain-shift assessment (PLANNED, Phase 2–3)
+## R3. Single-lead pathway and domain-shift assessment (PARTLY IMPLEMENTED, Phases 2–3)
+
+> **Status after Phases 2–3.** Pathway B (45 single-lead features) is implemented on PTB-XL lead II, provisionally (TDR-024). It keeps absolute mV features rather than amplitude normalisation, so 23 of its 45 features need a calibrated device gain. The windowed zero-phase device filtering and resampling to 100 Hz are designed but not implemented. See [feature engineering §9](feature-engineering.md#9-pathway-b-wearable-compatibility-and-domain-shift) and [ECG preprocessing §8](ecg-preprocessing-pipeline.md#8-offline-research-pipeline-versus-the-real-time-wearable-implementation). The text below is the original Phase 1 plan.
 
 PTB-XL contains clinical 12-lead ECGs. The wearable acquires a single-lead ECG with an AD8232 front end. The planned pathway:
 

@@ -1,0 +1,59 @@
+{
+  "generated_at": "2026-12-18T09:26:34Z",
+  "subset": "full",
+  "git_commit": "a11102c72cbfd1e6eefcfa3125cb7bdc7caa2992",
+  "git_dirty": true,
+  "scope": "No classification performance (accuracy, ROC-AUC, ...) is reported: no model is trained before Phase 4. MI labels are PTB-XL diagnostic annotations, not adjudicated clinical outcomes.",
+  "machine": {
+    "python": "3.11.18",
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scipy": "1.17.1",
+    "wfdb": "6.3.0",
+    "neurokit2": "0.3.0",
+    "pyarrow": "26.0.1",
+    "logical_cpus": 8
+  },
+  "feature_extraction_stages": {
+    "baseline": {
+      "wall_seconds": 170.5,
+      "runs": 1,
+      "workers": [
+        4
+      ],
+      "records": 21799,
+      "records_per_second": 127.9,
+      "worker_seconds_total": 668.0,
+      "record_seconds_mean": 0.03043,
+      "record_seconds_max": 0.07612,
+      "chunks": 88
+    },
+    "morphology": {
+      "wall_seconds": 146.3,
+      "runs": 1,
+      "workers": [
+        4
+      ],
+      "records": 21799,
+      "records_per_second": 149.0,
+      "worker_seconds_total": 569.71,
+      "record_seconds_mean": 0.02606,
+      "record_seconds_max": 0.17019,
+      "chunks": 88
+    }
+  },
+  "feature_extraction_wall_seconds": 316.8,
+  "figure_generation": {
+    "phase2": {
+      "figures": 12,
+      "seconds": 5.8
+    },
+    "phase3": {
+      "figures": 9,
+      "seconds": 4.58
+    }
+  },
+  "notes": "Wall-clock times of the most recent complete run of each cached stage on the machine above; rerunning a complete stage reuses the cache and takes seconds."
+}

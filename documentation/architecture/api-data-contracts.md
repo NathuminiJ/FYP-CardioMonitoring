@@ -275,7 +275,7 @@ No authentication. Returns **200** when `status` is `healthy` or `degraded`, and
 | `hardware_revision` | string | ✔ | ≤ 32 chars | e.g. `breadboard-r1` |
 | `firmware_version` | string | ✖ | SemVer | Updated from heartbeats |
 | `sensors` | array | ✔ | ≥ 1 item | `{"type": "ecg\|ppg_spo2\|temperature\|imu", "model": "AD8232\|MAX30102\|DS18B20\|MPU6050", "placement": "chest\|finger\|wrist\|torso\|null"}` |
-| `ecg_config` | object | ✔ if ECG present | `{"fs_hz": 250, "adc_bits": 12, "adc_vref_mv": 3300, "electrode_configuration": "3-electrode RA/LA/RL", "approximate_lead": "lead_i_like"}` | Documents single-lead geometry for domain-shift analysis |
+| `ecg_config` | object | ✔ if ECG present | `{"fs_hz": 250, "adc_bits": 12, "adc_vref_mv": 3300, "electrode_configuration": "3-electrode RA/LA/RL", "approximate_lead": "lead_i_like"}` | Documents single-lead geometry for domain-shift analysis. Wearable inference requires `approximate_lead` to match the Pathway B training lead, which is provisionally lead II (TDR-024, [feature engineering §9.1](feature-engineering.md#91-lead-choice-provisional-tdr-024)). |
 | `mqtt_username` | string | ✔ | equals `device_id` | Password provisioned out of band; never returned by the API |
 | `status` | enum | — | `registered \| active \| inactive \| retired` | Server-managed |
 

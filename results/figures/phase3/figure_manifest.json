@@ -1,0 +1,766 @@
+{
+  "generated_at": "2026-12-18T09:14:54Z",
+  "phase": "phase3",
+  "subset": "full",
+  "git_commit": "a11102c72cbfd1e6eefcfa3125cb7bdc7caa2992",
+  "git_dirty": true,
+  "principles": [
+    "Every plotted number is read from versioned pipeline outputs or recomputed from raw PTB-XL records with the pipeline's own functions; recomputed values are checked against the stored outputs and a mismatch is an error.",
+    "Class-conditional distributions use the training partition (folds 1-8) only; validation and test records appear only in counts of records and patients per partition.",
+    "Representative records are drawn with a seeded generator from documented eligibility pools sorted by ecg_id; they are illustrations, not selected to exaggerate class differences.",
+    "Figures are written as 300 dpi PNG and SVG without timestamps so that reruns are byte-reproducible.",
+    "No figure reports classification performance: no model has been trained in Phases 2-3."
+  ],
+  "formats": {
+    "png_dpi": 300,
+    "vector": "svg"
+  },
+  "figure_count": 9,
+  "figures": [
+    {
+      "figure": "fig01_filter_response",
+      "title": "ECG filter frequency response",
+      "caption": "Attenuation at 45 Hz: -25.0 dB single pass, -50.0 dB zero phase. Causal group delay: 137 ms at 1 Hz and 6 ms at 10 Hz, so a causal filter shifts and distorts the low-frequency ST/T content; the zero-phase filter does not shift it but squares the magnitude response (-3 dB corners 0.62-38.9 Hz). The 50 Hz mains frequency equals the Nyquist frequency of the 100 Hz data, so a notch filter is not applied.",
+      "files": [
+        {
+          "path": "results/figures/phase3/fig01_filter_response.png",
+          "bytes": 302833,
+          "sha256": "e60584186ec98581bfa281cfcd6a0397472eda034f0997d420ec7d390d13ee58"
+        },
+        {
+          "path": "results/figures/phase3/fig01_filter_response.svg",
+          "bytes": 178927,
+          "sha256": "d0e5b1e004330ffd5c4d17a9291da213564c52a46a3ac631ce44af8019cb6ab6"
+        }
+      ],
+      "sources": [],
+      "details": {
+        "effective_cutoffs_hz": {
+          "single_pass_db_lower_3db_hz": 0.5025000000000001,
+          "single_pass_db_upper_3db_hz": 39.9925,
+          "zero_phase_db_lower_3db_hz": 0.625,
+          "zero_phase_db_upper_3db_hz": 38.9175
+        },
+        "attenuation_45hz_db": {
+          "single_pass_db": -24.978971172333043,
+          "zero_phase_db": -49.95794234466609
+        },
+        "causal_group_delay_ms": {
+          "1.0": 136.79540975467296,
+          "10.0": 5.881366887875483
+        }
+      },
+      "seconds": 0.33
+    },
+    {
+      "figure": "fig02_st_filter_effect",
+      "title": "ST-segment filter effect",
+      "caption": "All variants are measured on the same reference QRS delineation (causal variant aligned by cross-correlation lag). Boxes: interquartile range; whiskers: 5th-95th percentiles. Pipeline filter, J+60: median |change| 0.0085 mV, category change 4.5%. Causal streaming filter: 0.049 mV and 23.6%. Only training records were used (no validation or test data).",
+      "files": [
+        {
+          "path": "results/figures/phase3/fig02_st_filter_effect.png",
+          "bytes": 335988,
+          "sha256": "906e72601019de56503e2f6b42c3e2571bcc7c71764f374ae121b04da27ff801"
+        },
+        {
+          "path": "results/figures/phase3/fig02_st_filter_effect.svg",
+          "bytes": 61635,
+          "sha256": "ac91c54673bfb0b4c7b23bbd797e7cbaeee5a4a88f15bcdb21d69ce5dc12e17e"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/reports/st_filter_analysis/st_filter_analysis.json",
+          "sha256": "fc18fa256a2597442a04871d6debb1a55a75eb0034c63f859becef0ee5c40e31"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/reports/st_filter_analysis/st_filter_records.parquet",
+          "sha256": "a92517bf671f5d3f55d46a5f883d94368f676a18099c261e5595d442d665a68b"
+        }
+      ],
+      "details": {
+        "variants": [
+          "lowpass_only_no_highpass",
+          "hp0.5_zero_phase_pipeline",
+          "hp0.67_zero_phase",
+          "hp1_zero_phase",
+          "hp0.5_causal_streaming"
+        ],
+        "statistics_verified_against_json": true,
+        "records": {
+          "selected": 600,
+          "selected_mi": 300,
+          "analysed": 596,
+          "analysed_mi": 298,
+          "status_counts": {
+            "ok": 596,
+            "reference_qrs_not_delineated": 3,
+            "reference_no_reliable_template": 1
+          }
+        }
+      },
+      "seconds": 0.45
+    },
+    {
+      "figure": "fig03_st_measurement_example",
+      "title": "ST measurement example",
+      "caption": "Median-beat templates of the same beats under each filter, each referenced to its own PR baseline (grey band: reference PR window). The causal template is shifted back by its alignment lag (0 samples = 0 ms) for display. Dots mark the ST-J0 and ST-J60 values; every plotted value was recomputed from the raw record and matched the stored experiment table exactly. Randomly drawn (seeded) MI record; it illustrates the method and is not chosen to show a large effect.",
+      "files": [
+        {
+          "path": "results/figures/phase3/fig03_st_measurement_example.png",
+          "bytes": 425080,
+          "sha256": "ff7ed9159013d1a4261312536eb9015783cbd3b74994af6c7d197bee9a20fc23"
+        },
+        {
+          "path": "results/figures/phase3/fig03_st_measurement_example.svg",
+          "bytes": 41500,
+          "sha256": "d546a5d84a2921b7d1e247ea06481a65172a0a1ccfc8547645edaf544864c5b2"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/reports/st_filter_analysis/st_filter_analysis.json",
+          "sha256": "fc18fa256a2597442a04871d6debb1a55a75eb0034c63f859becef0ee5c40e31"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/reports/st_filter_analysis/st_filter_records.parquet",
+          "sha256": "a92517bf671f5d3f55d46a5f883d94368f676a18099c261e5595d442d665a68b"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/records100/05000/05645_lr.dat",
+          "sha256": "b15e0e02750663f4eb4d703eb8304da1d5c3b7bb194e071a87ee13f59d58637c"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/records100/05000/05645_lr.hea",
+          "sha256": "8cab13aa1c8ea684d7344d4e07ca1b02545c770bce9cae56a5d8ed6ddb079375"
+        }
+      ],
+      "details": {
+        "leads": [
+          "V2",
+          "II"
+        ],
+        "measured_mv": {
+          "V2": {
+            "hp0.05_zero_phase_reference": {
+              "st_j0_mv": -0.010400685891134605,
+              "st_j60_mv": 0.06196393298232594
+            },
+            "hp0.5_zero_phase_pipeline": {
+              "st_j0_mv": 0.0073695502438933256,
+              "st_j60_mv": 0.0737225603000911
+            },
+            "hp1_zero_phase": {
+              "st_j0_mv": 0.003160672881926105,
+              "st_j60_mv": 0.058020546011524225
+            },
+            "hp0.5_causal_streaming": {
+              "st_j0_mv": 0.16349610206394688,
+              "st_j60_mv": 0.1999473785710597
+            }
+          },
+          "II": {
+            "hp0.05_zero_phase_reference": {
+              "st_j0_mv": 0.042616169577528625,
+              "st_j60_mv": 0.02672877649583673
+            },
+            "hp0.5_zero_phase_pipeline": {
+              "st_j0_mv": 0.030914680363271076,
+              "st_j60_mv": 0.03464570279833065
+            },
+            "hp1_zero_phase": {
+              "st_j0_mv": 0.03202682828135295,
+              "st_j60_mv": 0.03407088705167026
+            },
+            "hp0.5_causal_streaming": {
+              "st_j0_mv": 0.046516168276495136,
+              "st_j60_mv": 0.07208902704697367
+            }
+          }
+        },
+        "alignment_lag_samples": {
+          "hp0.05_zero_phase_reference": 0,
+          "hp0.5_zero_phase_pipeline": 0,
+          "hp1_zero_phase": 0,
+          "hp0.5_causal_streaming": 0
+        }
+      },
+      "seconds": 0.35
+    },
+    {
+      "figure": "fig04_delineation_example",
+      "title": "QRS and T-wave delineation example",
+      "caption": "QRS onset and J point are where the smoothed spatial velocity crosses 0.08 x its maximum (fraction selected on training records against the PTB-XL+ GE 12SL reference). Amplitudes are referenced to the flattest 30 ms window before QRS onset; T end is the tangent intercept after the T peak. At 100 Hz one sample is 10 ms, which bounds interval precision. All 100 pathway A morphology values of this record were recomputed from the raw signal and matched the ML-ready table.",
+      "files": [
+        {
+          "path": "results/figures/phase3/fig04_delineation_example.png",
+          "bytes": 425659,
+          "sha256": "da6172c02cab5bcbe2918f8f55e9ff4dce195e3ab8fe29a01af472817395a91b"
+        },
+        {
+          "path": "results/figures/phase3/fig04_delineation_example.svg",
+          "bytes": 51581,
+          "sha256": "1e0101a5f42f152730cb780b834d773564d6702f71c99df2d2fd83705800cc35"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/ml_ready/pathway_A_multilead.parquet",
+          "sha256": "a2263f6f856964d11ccece2b1e885d46607ed4cbf94f29b0f13defd2b23c7a73"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/quality/delineation_info.parquet",
+          "sha256": "19eb0eb05159f68d4aac5d0f78598e90520192bc08b5b4cc4dfed8df39c6c32c"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/quality/signal_quality_report.parquet",
+          "sha256": "649ed34a01b0d4dc2a786b31c4aa44e039b88acb88de636e48fd0db7598bc28f"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/records100/15000/15345_lr.dat",
+          "sha256": "539df2a86d9b5d63f889efdce19d436e32e0849e056bdbf6982edf515769fbdd"
+        },
+        {
+          "path": "datasets/raw/ptb-xl/1.0.3/records100/15000/15345_lr.hea",
+          "sha256": "7773806ada2e74a7de796b7bd3059aa6e0054f1b9833700134a10844708b0125"
+        }
+      ],
+      "details": {
+        "qrs_ms": 80.0,
+        "rr_ms": 930.0,
+        "values_mv": {
+          "II": {
+            "st_j0_mv": 0.02718166791841531,
+            "st_j60_mv": 0.00569317617787686,
+            "t_amp_mv": 0.18089097497437054,
+            "r_amp_mv": 0.7011686887372598
+          },
+          "V2": {
+            "st_j0_mv": 0.03703277520205938,
+            "st_j60_mv": 0.16550710256048434,
+            "t_amp_mv": 0.4225736081848941,
+            "r_amp_mv": 0.3760943217751604
+          },
+          "V5": {
+            "st_j0_mv": -0.03405621373607541,
+            "st_j60_mv": -0.019678324438178796,
+            "t_amp_mv": 0.361250283228311,
+            "r_amp_mv": 1.4729605175597487
+          }
+        },
+        "verified_columns": 100
+      },
+      "seconds": 0.49
+    },
+    {
+      "figure": "fig05_delineation_agreement",
+      "title": "Delineation agreement with 12SL",
+      "caption": "Bland-Altman plots: solid line = mean difference (bias), dashed = bias +/- 1.96 SD. The slope fraction was selected on 1,000 training records only; fold 9 is reported here as an independent check and fold 10 was not used. Pipeline intervals are quantised to 10 ms by the 100 Hz sampling rate (horizontal banding). The view is limited to the 0.5-99.5th percentiles; all statistics use every paired record and were verified against delineation_validation.json.",
+      "files": [
+        {
+          "path": "results/figures/phase3/fig05_delineation_agreement.png",
+          "bytes": 1010291,
+          "sha256": "e337cc754b426d948f5509206e8f4f362a5839103a93a67a2f968374766e1803"
+        },
+        {
+          "path": "results/figures/phase3/fig05_delineation_agreement.svg",
+          "bytes": 204052,
+          "sha256": "06994afd52541599aa3594d24a69e57747aae384996a75a24ebc28777405e76f"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/reports/delineation_validation/delineation_validation.json",
+          "sha256": "31eed4e49f064afe1c3c4c84d31086a5f2034fa5a3d9df7b446ca182eaa19584"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/reports/delineation_validation/delineation_vs_12sl_records.parquet",
+          "sha256": "45115e09de98a3476c409e80b02baeebe5841914ca210ce2f154ed8d4c927796"
+        }
+      ],
+      "details": {
+        "fraction": 0.08,
+        "agreement": {
+          "A_qrs_ms": {
+            "n_paired": 2166,
+            "coverage": 0.9922125515345854,
+            "bias": -1.5891043397968605,
+            "loa_low": -18.07786877917518,
+            "loa_high": 14.899660099581459,
+            "mae": 6.3942751615881805
+          },
+          "B_qrs_ms": {
+            "n_paired": 2115,
+            "coverage": 0.9688502061383417,
+            "bias": -5.6529550827423165,
+            "loa_low": -43.29181898220936,
+            "loa_high": 31.985908816724724,
+            "mae": 14.483215130023641
+          },
+          "A_qt_ms": {
+            "n_paired": 2157,
+            "coverage": 0.9880897846999542,
+            "bias": -22.219376882813815,
+            "loa_low": -67.79269963144957,
+            "loa_high": 23.353945865821938,
+            "mae": 26.785968735026707
+          },
+          "B_qt_ms": {
+            "n_paired": 1745,
+            "coverage": 0.7993586807146129,
+            "bias": -14.146641235159862,
+            "loa_low": -84.60219505491615,
+            "loa_high": 56.30891258459643,
+            "mae": 26.628112228381976
+          },
+          "A_hr_bpm": {
+            "n_paired": 2183,
+            "coverage": 1.0,
+            "bias": 0.13638780333670691,
+            "loa_low": -6.389854594908565,
+            "loa_high": 6.662630201581978,
+            "mae": 1.08495105237931
+          },
+          "A_st_j0_II_mv": {
+            "n_paired": 2137,
+            "coverage": 0.9789280806229959,
+            "bias": -0.007767369626538892,
+            "loa_low": -0.07611929252554483,
+            "loa_high": 0.060584553272467055,
+            "mae": 0.021793566197748748
+          }
+        }
+      },
+      "seconds": 0.61
+    },
+    {
+      "figure": "fig06_feature_missingness",
+      "title": "Feature missingness",
+      "caption": "Values are missing by design when they cannot be measured reliably (e.g. no QT when the T wave is flat or the T end is not found, no RMSSD with fewer than 5 valid RR intervals, morphology withheld for implausible QRS boundaries); they are never imputed in Phase 3. Differences between classes indicate informative missingness, to be handled inside the Phase 4 training pipeline. Values match the feature-QA training report.",
+      "files": [
+        {
+          "path": "results/figures/phase3/fig06_feature_missingness.png",
+          "bytes": 335056,
+          "sha256": "4f77bae31e01c9904ce1e1a1e933c5e1308acae3d62987c35c4cec6f749538e0"
+        },
+        {
+          "path": "results/figures/phase3/fig06_feature_missingness.svg",
+          "bytes": 75691,
+          "sha256": "cd3bfacc8348fed0183e4909675d9cb6e043033348e44b439aad5d3c6d9e2ff8"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/ml_ready/pathway_A_multilead.parquet",
+          "sha256": "a2263f6f856964d11ccece2b1e885d46607ed4cbf94f29b0f13defd2b23c7a73"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/ml_ready/pathway_B_single_lead.parquet",
+          "sha256": "8baffa9431ba78b229967185a91807e10ea5b1adc897924a77acb43a6dbe1cf3"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/reports/missingness_train_pathway_A_multilead.parquet",
+          "sha256": "0a6130d3e6599bee95f196049c06b203c081fa7d429f153a38fbaf09dc639524"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/reports/missingness_train_pathway_B_single_lead.parquet",
+          "sha256": "3d8fc1a6299c96859ba119f94e8f9858c151fa7d871fea372b2046e2f0edae04"
+        }
+      ],
+      "details": {
+        "B_single_lead": {
+          "training_records": 15901,
+          "features": 45,
+          "features_with_missing": 20,
+          "max_missing_fraction": 0.382032667876588
+        },
+        "A_multilead": {
+          "training_records": 15901,
+          "features": 397,
+          "features_with_missing": 156,
+          "max_missing_fraction": 0.027788805081381502
+        }
+      },
+      "seconds": 0.49
+    },
+    {
+      "figure": "fig07_single_lead_feature_distributions",
+      "title": "Single-lead feature distributions",
+      "caption": "Step histograms (density) over the pooled 1st-99th percentile range; quantised features (e.g. intervals in 10 ms steps) use one bin per observed value. Heart rate is derived from 10 ms-quantised RR intervals, so its histogram shows a comb pattern that is a sampling artefact, not a physiological finding. Descriptive only: no feature was selected or removed on the basis of these distributions, and validation/test records are not shown. Ten-second HRV measures (RMSSD) are short-record descriptors, not clinical HRV.",
+      "files": [
+        {
+          "path": "results/figures/phase3/fig07_single_lead_feature_distributions.png",
+          "bytes": 405823,
+          "sha256": "3baf7d7caf11326f6135aea3175ea6ba77e5f2459d6cdd59b5402d117fdff961"
+        },
+        {
+          "path": "results/figures/phase3/fig07_single_lead_feature_distributions.svg",
+          "bytes": 105800,
+          "sha256": "15d8724b7a2e3078acda33dcf0ee4c6a4f8bb09d63291e08faff02a09dde9879"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/metadata/feature_dictionary.parquet",
+          "sha256": "f610ba19d9c74cfc2f52ca3760fe4128cd9498b5132975b57a1cf39fa42cf4d7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/ml_ready/pathway_B_single_lead.parquet",
+          "sha256": "8baffa9431ba78b229967185a91807e10ea5b1adc897924a77acb43a6dbe1cf3"
+        }
+      ],
+      "details": {
+        "sl__hr_bpm": {
+          "non-MI (eligible)": {
+            "n": 12595,
+            "missing_fraction": 0.0,
+            "median": 70.58823529411765,
+            "q1": 62.5,
+            "q3": 81.08108108108108
+          },
+          "MI-annotated": {
+            "n": 3305,
+            "missing_fraction": 0.0003024803387779995,
+            "median": 73.17073170731707,
+            "q1": 63.829787234042556,
+            "q3": 86.95652173913044
+          }
+        },
+        "sl__rmssd_ms": {
+          "non-MI (eligible)": {
+            "n": 12593,
+            "missing_fraction": 0.00015879317189360087,
+            "median": 25.911938781738648,
+            "q1": 14.142135623730951,
+            "q3": 60.277137733417085
+          },
+          "MI-annotated": {
+            "n": 3302,
+            "missing_fraction": 0.001209921355111887,
+            "median": 26.72612419124244,
+            "q1": 13.142574813455418,
+            "q3": 126.41336563819453
+          }
+        },
+        "sl__qrs_dur_ms": {
+          "non-MI (eligible)": {
+            "n": 12379,
+            "missing_fraction": 0.01714966256450967,
+            "median": 80.0,
+            "q1": 70.0,
+            "q3": 100.0
+          },
+          "MI-annotated": {
+            "n": 3148,
+            "missing_fraction": 0.047791893526920703,
+            "median": 100.0,
+            "q1": 80.0,
+            "q3": 120.0
+          }
+        },
+        "sl__qtc_bazett_ms": {
+          "non-MI (eligible)": {
+            "n": 10927,
+            "missing_fraction": 0.13243350535926957,
+            "median": 408.4517637368403,
+            "q1": 387.51226635051705,
+            "q3": 432.78902081425986
+          },
+          "MI-annotated": {
+            "n": 2043,
+            "missing_fraction": 0.3820326678765881,
+            "median": 426.2185094653753,
+            "q1": 397.87217413281275,
+            "q3": 459.43762397460796
+          }
+        },
+        "sl__q_amp_mv": {
+          "non-MI (eligible)": {
+            "n": 12379,
+            "missing_fraction": 0.01714966256450967,
+            "median": -0.011387674802876599,
+            "q1": -0.039634608831283016,
+            "q3": 0.0
+          },
+          "MI-annotated": {
+            "n": 3148,
+            "missing_fraction": 0.047791893526920703,
+            "median": -0.022176112126800714,
+            "q1": -0.11090023493039701,
+            "q3": 0.0
+          }
+        },
+        "sl__r_amp_mv": {
+          "non-MI (eligible)": {
+            "n": 12379,
+            "missing_fraction": 0.01714966256450967,
+            "median": 0.7152306555281746,
+            "q1": 0.49291973749788204,
+            "q3": 0.9570589056244573
+          },
+          "MI-annotated": {
+            "n": 3148,
+            "missing_fraction": 0.047791893526920703,
+            "median": 0.41995706511328224,
+            "q1": 0.22372209898672424,
+            "q3": 0.6333046902907837
+          }
+        },
+        "sl__st_j0_mv": {
+          "non-MI (eligible)": {
+            "n": 12379,
+            "missing_fraction": 0.01714966256450967,
+            "median": -0.007927149831651603,
+            "q1": -0.03824915224781502,
+            "q3": 0.019201453375310845
+          },
+          "MI-annotated": {
+            "n": 3148,
+            "missing_fraction": 0.047791893526920703,
+            "median": -0.008982488608179993,
+            "q1": -0.040433652614191865,
+            "q3": 0.01702429486099298
+          }
+        },
+        "sl__st_j60_mv": {
+          "non-MI (eligible)": {
+            "n": 12379,
+            "missing_fraction": 0.01714966256450967,
+            "median": 0.008214943396452415,
+            "q1": -0.018366571171804656,
+            "q3": 0.031186165471980033
+          },
+          "MI-annotated": {
+            "n": 3148,
+            "missing_fraction": 0.047791893526920703,
+            "median": 0.002111719342541481,
+            "q1": -0.029464657380257886,
+            "q3": 0.03037079648739969
+          }
+        },
+        "sl__t_amp_mv": {
+          "non-MI (eligible)": {
+            "n": 12379,
+            "missing_fraction": 0.01714966256450967,
+            "median": 0.21291419214477642,
+            "q1": 0.138614473837255,
+            "q3": 0.29003147482272296
+          },
+          "MI-annotated": {
+            "n": 3148,
+            "missing_fraction": 0.047791893526920703,
+            "median": 0.11757588270935507,
+            "q1": 0.04895325123290537,
+            "q3": 0.19997474991350872
+          }
+        },
+        "sl__p_amp_mv": {
+          "non-MI (eligible)": {
+            "n": 12379,
+            "missing_fraction": 0.01714966256450967,
+            "median": 0.1254329619782529,
+            "q1": 0.08624405779246211,
+            "q3": 0.16161561132807767
+          },
+          "MI-annotated": {
+            "n": 3148,
+            "missing_fraction": 0.047791893526920703,
+            "median": 0.11697140483385896,
+            "q1": 0.06588497313636515,
+            "q3": 0.1567108216048962
+          }
+        },
+        "sl__spec_entropy": {
+          "non-MI (eligible)": {
+            "n": 12595,
+            "missing_fraction": 0.0,
+            "median": 0.8399129978806753,
+            "q1": 0.7991136883401795,
+            "q3": 0.8705306836649727
+          },
+          "MI-annotated": {
+            "n": 3306,
+            "missing_fraction": 0.0,
+            "median": 0.8055389064552985,
+            "q1": 0.7436077638334629,
+            "q3": 0.8553511942586749
+          }
+        },
+        "sl__rbp_5_15": {
+          "non-MI (eligible)": {
+            "n": 12595,
+            "missing_fraction": 0.0,
+            "median": 0.45545638866769295,
+            "q1": 0.3778184869139812,
+            "q3": 0.5159797476269745
+          },
+          "MI-annotated": {
+            "n": 3306,
+            "missing_fraction": 0.0,
+            "median": 0.4139976861851472,
+            "q1": 0.30396380212493607,
+            "q3": 0.5076802318896835
+          }
+        }
+      },
+      "seconds": 0.61
+    },
+    {
+      "figure": "fig08_single_lead_feature_correlation",
+      "title": "Single-lead feature correlation",
+      "caption": "Spearman correlation (ranks, pairwise complete, at least 100 shared values) in feature-registry order. Highly correlated groups (amplitude statistics; heart rate and RR interval) are expected by construction. Redundancy is reported here but resolved only inside Phase 4 training folds; no feature was removed in Phase 3.",
+      "files": [
+        {
+          "path": "results/figures/phase3/fig08_single_lead_feature_correlation.png",
+          "bytes": 326506,
+          "sha256": "42d01c84f12aae86db1ef7b503aab312720604b7199af132202d6c6016a20525"
+        },
+        {
+          "path": "results/figures/phase3/fig08_single_lead_feature_correlation.svg",
+          "bytes": 62878,
+          "sha256": "416c2f8d90d0be7331ee7fd548cf82e5565c863a6993e33384165c2b7e74c681"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/ml_ready/pathway_B_single_lead.parquet",
+          "sha256": "8baffa9431ba78b229967185a91807e10ea5b1adc897924a77acb43a6dbe1cf3"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/reports/high_correlation_pairs_train_pathway_B_single_lead.parquet",
+          "sha256": "311aae2d990c4b4d1e8489934d8be4f73b247f8b91cc07bd4c1ac437495e8df0"
+        }
+      ],
+      "details": {
+        "pairs": 990,
+        "pairs_abs_ge_0.9": 27,
+        "pairs_abs_ge_0.95": 16
+      },
+      "seconds": 0.79
+    },
+    {
+      "figure": "fig09_lead_ii_signal_quality",
+      "title": "Lead II signal-quality indices",
+      "caption": "Each threshold raises a soft flag (one flag: 'acceptable', two or more: 'poor'); only hard failures (missing, flat, saturated or absent signal) make a lead unusable, so abnormal but genuine morphology is not discarded as noise. Flag rates are shown per class so that any quality-related selection bias is visible; kurtosis is reported but never used as a flag because pathological QRS morphology changes it.",
+      "files": [
+        {
+          "path": "results/figures/phase3/fig09_lead_ii_signal_quality.png",
+          "bytes": 249382,
+          "sha256": "aa1f1067cda8f0748c9fe400e07da4929217e656399ff202a34797c755aee512"
+        },
+        {
+          "path": "results/figures/phase3/fig09_lead_ii_signal_quality.svg",
+          "bytes": 61624,
+          "sha256": "26d40b6e8b6c46cd4de4d3dc9f183b1fa6f17604d8ad53ea5b88acb3c7d5db81"
+        }
+      ],
+      "sources": [
+        {
+          "path": "datasets/processed/ptbxl/v1/labels/label_manifest.parquet",
+          "sha256": "266362fc72743c72e5f6ffafecc9db52307fb05026cd2dcb7479caace8f351a7"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/quality/signal_quality_report.parquet",
+          "sha256": "649ed34a01b0d4dc2a786b31c4aa44e039b88acb88de636e48fd0db7598bc28f"
+        },
+        {
+          "path": "datasets/processed/ptbxl/v1/splits/split_manifest.parquet",
+          "sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+        }
+      ],
+      "details": {
+        "bas_sqi": {
+          "non-MI (eligible)": {
+            "n": 12595,
+            "median": 0.9721572970619802,
+            "flagged": 0.10821754664549424
+          },
+          "MI-annotated": {
+            "n": 3306,
+            "median": 0.9844420239798932,
+            "flagged": 0.10314579552329099
+          }
+        },
+        "p_sqi": {
+          "non-MI (eligible)": {
+            "n": 12595,
+            "median": 0.6984787647637694,
+            "flagged": 0.004287415641127432
+          },
+          "MI-annotated": {
+            "n": 3306,
+            "median": 0.7218467573824764,
+            "flagged": 0.04083484573502722
+          }
+        },
+        "hf_ratio": {
+          "non-MI (eligible)": {
+            "n": 12595,
+            "median": 0.001840777337971573,
+            "flagged": 0.0
+          },
+          "MI-annotated": {
+            "n": 3306,
+            "median": 0.0018369760883853,
+            "flagged": 0.0
+          }
+        },
+        "b_sqi": {
+          "non-MI (eligible)": {
+            "n": 12595,
+            "median": 1.0,
+            "flagged": 0.05867407701468837
+          },
+          "MI-annotated": {
+            "n": 3306,
+            "median": 1.0,
+            "flagged": 0.12704174228675136
+          }
+        },
+        "k_sqi": {
+          "non-MI (eligible)": {
+            "n": 12595,
+            "median": 15.309139118422513,
+            "flagged": null
+          },
+          "MI-annotated": {
+            "n": 3306,
+            "median": 11.718599904536212,
+            "flagged": null
+          }
+        },
+        "rr_implausible_frac": {
+          "non-MI (eligible)": {
+            "n": 12595,
+            "median": 0.0,
+            "flagged": 0.0
+          },
+          "MI-annotated": {
+            "n": 3306,
+            "median": 0.0,
+            "flagged": 0.00030248033877797946
+          }
+        }
+      },
+      "seconds": 0.41
+    }
+  ],
+  "skipped": [],
+  "seconds": 4.58
+}

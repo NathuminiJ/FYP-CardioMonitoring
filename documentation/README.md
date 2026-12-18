@@ -2,7 +2,7 @@
 
 Project documentation for *Explainable AI-Based Remote Cardiovascular Risk Monitoring and Early Warning Framework for Post-Discharge Acute Coronary Syndrome (ACS) Patients Using Wearable Multi-Modal Physiological Data*. Author: W.M. Nathumini Pramuditha Jayathilake (CB012526), BSc (Hons) Computer Science, University of Staffordshire / APIIT Sri Lanka.
 
-All documents distinguish what is **implemented and verified** in Phase 1 from what is **planned** for later phases. Results quoted in them come from commands that were actually executed. The raw evidence is in [`evidence/phase1/`](evidence/phase1/), and every step is listed in [Appendix A of the development log](evidence/development-log.md#appendix-a-command-and-outcome-log).
+All documents distinguish what is **implemented and verified** in each phase from what is **planned** for later phases. Results quoted in them come from commands that were actually executed. Raw evidence is in [`evidence/phase1/`](evidence/phase1/) and [`evidence/phase2-phase3/`](evidence/phase2-phase3/), and Phase 1 steps are listed in [Appendix A of the development log](evidence/development-log.md#appendix-a-command-and-outcome-log).
 
 ## Phase 1 required documents
 
@@ -19,6 +19,16 @@ All documents distinguish what is **implemented and verified** in Phase 1 from w
 | [Installation and run guide](user-guide/installation-guide.md) | Set-up, configuration, dataset download, services, verification, troubleshooting |
 | [Project status report](../PROJECT_STATUS.md) | Current status per component, blockers and required user actions |
 
+## Phase 2–3 recovery documents
+
+| Document | Contents |
+|---|---|
+| [Dataset selection and justification](requirements/dataset-selection-and-justification.md) | PTB-XL cohort definitions, label rules, patient-level folds and exclusion counts |
+| [ECG preprocessing pipeline](architecture/ecg-preprocessing-pipeline.md) | Filtering, signal quality, R-peak/delineation validation and device-pathway limits |
+| [Feature engineering](architecture/feature-engineering.md) | Pathway A/B schemas, feature dictionary, QA results and limitations |
+| [Phase 2–3 testing report](testing/phase2-phase3-testing-report.md) | Actual test/coverage results, artifact verification, acceptance gate and Phase 4 readiness check |
+| [OpenCode handover audit](evidence/opencode-handover-audit.md) | Recovery audit, verified dataset facts and remaining gaps |
+
 ## Supporting documents
 
 | Document | Contents |
@@ -28,7 +38,9 @@ All documents distinguish what is **implemented and verified** in Phase 1 from w
 | [Reproducibility plan and controls](architecture/reproducibility.md) | What is controlled (dependency pinning, seeds, dataset version and folds), rebuilding from a clean checkout, non-determinism, the planned experiment manifest |
 | [MQTT infrastructure](../infrastructure/mqtt/README.md) | Broker configuration and the planned authenticated ESP32 set-up |
 | [Development environment report](evidence/phase1/environment_report.md) | Tool versions captured by `scripts/verify_environment.sh` |
-| [Changelog](../CHANGELOG.md) | Changes per release (0.1.0 = Phase 1) |
+| [Phase 4 readiness config](../config/phase4_readiness.json) | Frozen modelling protocol; `run_training` remains `false` until an explicit decision |
+| [Phase 4 readiness checker](../scripts/check_phase4_readiness.py) | Read-only acceptance check; never trains a model |
+| [Changelog](../CHANGELOG.md) | Changes per release (0.1.0 = Phase 1; 0.2.0 = verified Phase 2–3) |
 
 ## Component READMEs
 

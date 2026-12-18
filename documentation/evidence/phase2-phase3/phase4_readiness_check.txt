@@ -1,0 +1,26 @@
+[PASS] processed artifacts present                                              all present
+[PASS] manifest rows                                                            expected 21799, got 21799
+[PASS] primary cohort rows                                                      expected 19920, got 19920
+[PASS] pathway B rows                                                           expected 19920, got 19920
+[PASS] primary patients                                                         expected 17531, got 17531
+[PASS] duplicate ecg_id                                                         expected 0, got 0
+[PASS] primary MI rows                                                          expected 4132, got 4132
+[PASS] primary non-MI rows                                                      expected 15788, got 15788
+[PASS] train rows                                                               expected 15901, got 15901
+[PASS] validation rows                                                          expected 2009, got 2009
+[PASS] test rows                                                                expected 2010, got 2010
+[PASS] patients in multiple partitions                                          expected 0, got 0
+[PASS] pathway A features                                                       expected 397, got 397
+[PASS] pathway A schema rows                                                    expected 19920, got 19920
+[PASS] pathway B features                                                       expected 45, got 45
+[PASS] pathway B schema rows                                                    expected 19920, got 19920
+[PASS] QA failures                                                              expected 0, got 0
+[PASS] document documentation/testing/phase2-phase3-testing-report.md           present
+[PASS] document documentation/evidence/opencode-handover-audit.md               present
+[PASS] document documentation/requirements/research-limitations.md              present
+[PASS] document documentation/requirements/requirements-traceability-matrix.md  present
+[PASS] limitations doc v1.1                                                     v1.1
+[PASS] RTM doc v1.1                                                             v1.1
+
+READY: all checks passed; run_training is false, so no model is trained.
+Phase 4 may start only after an explicit, recorded change to run_training.

@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Document status | v1.0, end of Phase 1 (18 December 2026). Updated at the end of every phase. |
+| Document status | v1.1, end of Phases 2–3 (18 December 2026). v1.0 covered Phase 1. Updated at the end of every phase. |
 | Sources | Project brief §3 (requirements A–G), §4 (dataset requirements), §5 (Phase 1 tasks), §6 (quality standards) |
 | Objectives | RO1–RO5 as defined in [system architecture §2](../architecture/system-architecture.md#2-research-objectives-and-architectural-mapping). These are working definitions, to be replaced with the approved proposal wording. |
 
@@ -38,7 +38,7 @@
 | FR-A03 | SpO₂ monitoring (MAX30102) | C4 `spo2` | P3 | SPEC | B (not clinically calibrated, see limitations) |
 | FR-A04 | Skin temperature (DS18B20) | C4 `skin_temperature` (skin, not core) | P3 | SPEC | B |
 | FR-A05 | Activity detection (MPU6050) | C4 `activity` (`class`, `movement_index`, `posture`) | P3 | SPEC | B, T (classifier unit tests) |
-| FR-A06 | Signal quality assessment | C5 | P2 (simulator and backend), P3 (device) | SPEC | T, E |
+| FR-A06 | Signal quality assessment | C5, `ml_engine/preprocessing/quality.py` | P2 (research), P3 (device) | PARTIAL | T: `test_preprocessing.py`, `test_feature_qa.py`. E: `results/metrics/signal_quality_summary.json`. Device/simulator gating still PLANNED. |
 | FR-A07 | Timestamped readings | Contracts §1.2 (UTC epoch ms, `time_source`) | P3 | SPEC | T |
 | FR-A08 | MQTT communication | [MQTT conventions](../architecture/mqtt-topic-conventions.md), TDR-004 | P1 broker, P3 device | PARTIAL | T: `tests/infrastructure/test_mqtt_pubsub.py`. D: 20/20 QoS 1 in order (`mqtt_pubsub_result.json`). |
 | FR-A09 | Wi-Fi reconnection | C6 | P3 | SPEC | B (forced access-point outage) |
@@ -53,19 +53,19 @@
 | ID | Requirement | Design reference | Phase | Status | Verification and evidence |
 |---|---|---|---|---|---|
 | FR-B01 | Dataset acquisition | `ml_engine/data/`, TDR-011 | P1 | **IMPL** | T: 23 tests in `test_ptbxl_acquisition.py`. I: `ptbxl_verify_records100.txt` (43,605 files, 0 mismatches). |
-| FR-B02 | Exploratory data analysis | — | P2 | PLANNED | E |
-| FR-B03 | ECG preprocessing | [Data flow](../architecture/data-flow.md) F3 and R3 (one shared implementation) | P2 | SPEC | T, E |
-| FR-B04 | Noise filtering | F3, R3 (band-pass 0.5–40 Hz) | P2 | SPEC | T (synthetic-signal tests), E |
-| FR-B05 | Feature extraction | F3, R3 (interval-based single-lead features) | P2 | SPEC | T, E |
-| FR-B06 | Patient-level data splitting | `strat_fold` 1–8/9/10 | P1 verified, P2 used | PARTIAL | T, I: 0 patients span folds (verification report) |
-| FR-B07 | Class-imbalance handling within training folds only | R2 control 2 (`imblearn` pipeline) | P2 | SPEC | T (leakage tests), E |
-| FR-B08 | Cross-validation | R2 (leave-one-`strat_fold`-out over folds 1–8) | P2 | SPEC | E |
-| FR-B09 | Hyperparameter optimisation | R2 (search inside the training-fold CV, seeded, logged search space) | P2 | SPEC | E |
-| FR-B10 | Four model families: LR, RF, XGBoost, MLP | `ml_engine/models/` | P2 | PARTIAL | I: libraries import and fit on synthetic smoke data (`python_env_verification.json`). This is not a research result. |
-| FR-B11 | Model comparison and selection | R2 (threshold and calibration on fold 9, fold 10 evaluated once per frozen model) | P2 | SPEC | E |
+| FR-B02 | Exploratory data analysis | `ml_engine/pipeline/report.py` | P2 | **IMPL** | E: `results/figures/phase2/`, `results/metrics/phase2_dataset_summary.json`, `results/phase2_phase3_research_summary.md`. |
+| FR-B03 | ECG preprocessing | [ECG preprocessing](../architecture/ecg-preprocessing-pipeline.md), TDR-029–TDR-039 | P2 | **IMPL** (research) | T: `test_preprocessing.py`, `test_ptbxl_real_data.py`. E: filtered signals and quality reports in `datasets/processed/ptbxl/v1/quality/`. |
+| FR-B04 | Noise filtering | TDR-039 (0.5–40 Hz zero-phase, ST study) | P2 | **IMPL** (research) | T: synthetic-signal tests in `test_preprocessing.py`. E: `results/metrics/st_filter_analysis.json`. |
+| FR-B05 | Feature extraction | [Feature engineering](../architecture/feature-engineering.md), TDR-024, TDR-036, TDR-040 | P2 | **IMPL** | T: 32 tests in `test_features.py`. E: 397-feature and 45-feature ML-ready tables (19,920 rows each), `results/metrics/phase3_feature_summary.json`. |
+| FR-B06 | Patient-level data splitting | `strat_fold` 1–8/9/10, TDR-026 | P1 verified, P2 used | **IMPL** | T: `test_labels_and_splits.py`. I: `splits/split_manifest.parquet`, 0 patients span partitions; `cv_fold` populated in training only. |
+| FR-B07 | Class-imbalance handling within training folds only | R2 control 2 (`imblearn` pipeline); [Phase 4 readiness config](../../config/phase4_readiness.json) | P4 | SPEC | I: `protocol.fit_scope.class_imbalance_handling` is training-folds only; T (leakage tests), E (planned) |
+| FR-B08 | Cross-validation | R2 (grouped CV over official folds 1–8) | P2 design, P4 execution | SPEC | I: Phase 4 readiness config declares grouped CV and patient grouping; E (planned) |
+| FR-B09 | Hyperparameter optimisation | R2 (search inside the training-fold CV, seeded, logged search space) | P2 design, P4 execution | SPEC | I: Phase 4 readiness config declares seed and per-family search spaces; E (planned) |
+| FR-B10 | Four model families: LR, RF, XGBoost, MLP | `ml_engine/models/`; Phase 4 readiness config | P4 | PARTIAL | I: libraries import and fit on synthetic smoke data (`python_env_verification.json`); config declares all four families. This is not a research result. |
+| FR-B11 | Model comparison and selection | R2 (threshold and calibration on fold 9, fold 10 evaluated once per frozen model) | P2 design, P4 execution | SPEC | I: Phase 4 readiness config freezes selection/evaluation rules; T: `tests/test_phase4_readiness.py`; E (planned) |
 | FR-B12 | Model persistence | R2 (artefact plus SHA-256, experiment config and lock-file hash). F3 verifies the hash on load. | P2 | SPEC | T |
-| FR-B13 | Reproducible experiments | [Reproducibility](../architecture/reproducibility.md) | P1–P2 | PARTIAL | I: lock files, checksums, provenance, seeds |
-| FR-B14 | Metrics: accuracy, precision, recall, specificity, F1, ROC-AUC, PR-AUC, confusion matrix, inference latency | R2 (with confidence intervals), `ml_engine/evaluation/` | P2, P4 | PLANNED | E |
+| FR-B13 | Reproducible experiments | [Reproducibility](../architecture/reproducibility.md), TDR-033–TDR-035 | P1–P2 | PARTIAL | I: lock files, checksums, hashed and versioned pipeline configuration, seeds. Model-experiment manifests are Phase 4. |
+| FR-B14 | Metrics: accuracy, precision, recall, specificity, F1, ROC-AUC, PR-AUC, confusion matrix, inference latency | R2 (with confidence intervals), `ml_engine/evaluation/` | P4 | PLANNED | I: metric list in Phase 4 readiness config; E (planned) |
 
 ### C. Explainable AI engine (RO3)
 
@@ -91,7 +91,7 @@
 | FR-D02 | Signal-quality gating | C5 → C10 | P3 | SPEC | T |
 | FR-D03 | Activity-aware context | C4 activity → C10 | P3 | SPEC | T |
 | FR-D04 | Persistent abnormality detection | [Data flow F4](../architecture/data-flow.md), C10 `trigger.parameters` | P3 | SPEC | T, E |
-| FR-D05 | Missing-data handling | Contracts §1.4 | P2–P3 | SPEC | T |
+| FR-D05 | Missing-data handling | Contracts §1.4, [feature engineering §8.2](../architecture/feature-engineering.md#82-missingness-and-informative-missingness) | P2–P3 | PARTIAL | T, E: values retained as NaN with class-wise reports (`reports/missingness_train_pathway_*.csv`); train-fold imputation and indicators are Phase 4. |
 | FR-D06 | Alert prioritisation | C10 `priority` | P3 | SPEC | T |
 | FR-D07 | False-positive suppression | F4 (minimum SQI, activity context, persistence, suppression rules, de-duplication). C10 `resolution.outcome` measures false positives. | P3, evaluated P4 | SPEC | T, E |
 | FR-D08 | Alert history | C10 lifecycle | P3 | SPEC | T |
@@ -194,13 +194,13 @@
 | NFR-01 | Clean, modular architecture | **IMPL** (P1 scope) | Flask app factory, routes, services and schemas layers. Laravel service client. Flutter models, services, state and screens. |
 | NFR-02 | Maintainable code and consistent naming | **IMPL** | ruff check and format, Laravel Pint, `flutter analyze`. All pass in `scripts/run_tests.sh`. |
 | NFR-03 | Secure configuration | **IMPL** (P1 scope) | Security §4.1, `network_exposure.txt`, 10 configuration tests |
-| NFR-04 | Automated testing | **IMPL** | `scripts/run_tests.sh`: 11/11 suites ([testing report](../testing/phase1-testing-report.md)) |
-| NFR-05 | Reproducible research | PARTIAL | [Reproducibility](../architecture/reproducibility.md) |
+| NFR-04 | Automated testing | **IMPL** | `scripts/run_tests.sh`: all suites pass ([Phase 1](../testing/phase1-testing-report.md) and [Phase 2–3](../testing/phase2-phase3-testing-report.md) reports). |
+| NFR-05 | Reproducible research | PARTIAL | [Reproducibility](../architecture/reproducibility.md). P2–3 pipeline config is hashed and versioned; hashed model-experiment manifests are Phase 4. |
 | NFR-06 | Robust error handling | **IMPL** (P1 scope) | Error envelope tests. Unreachable-backend handling in both UIs (tests). |
 | NFR-07 | Professional documentation | **IMPL** (P1 scope) | `documentation/` (index in `documentation/README.md`) |
 | NFR-08 | Privacy and pseudonymisation | SPEC | TDR-015, security §5 |
 | NFR-09 | Performance: latency is measured, not assumed | PARTIAL | Health-check latencies reported live. Inference and XAI latency planned (P2–P4). |
-| NFR-10 | Academic integrity: no fabricated or placeholder results | POLICY | Testing report records only executed results. `results/` is empty until experiments run. |
+| NFR-10 | Academic integrity: no fabricated or placeholder results | POLICY | Testing report records only executed results. `results/metrics/` and `results/figures/` contain descriptive dataset/QA outputs only; no model performance is reported before Phase 4. |
 
 ## 4. Phase 1 tasks (brief §5)
 
@@ -218,3 +218,17 @@
 | T10 | Git configuration, `.gitignore`, initial commit (no push) | **IMPL** | Testing report §Git |
 | T11 | Development automation scripts and VS Code tasks | **IMPL** | `scripts/`, `.vscode/tasks.json` |
 | T12 | Academic documentation | **IMPL** | `documentation/README.md` index |
+
+## 5. Phase 2–3 tasks (recovery verification, 18 December 2026)
+
+| Task | Deliverable | Status | Evidence |
+|---|---|---|---|
+| P2-T1 | PTB-XL validation and descriptive EDA | **IMPL** | `results/metrics/phase2_dataset_summary.json`, `results/figures/phase2/` |
+| P2-T2 | MI label engineering, exclusions and cohorts | **IMPL** | `datasets/processed/ptbxl/v1/labels/`, `label_mapping_report.md` |
+| P2-T3 | Patient-level partitions and grouped CV keys | **IMPL** | `splits/split_manifest.parquet`, 0 patient overlap |
+| P2-T4 | Filtering, signal quality, R-peaks and delineation | **IMPL** | `quality/`, `results/metrics/{signal_quality_summary,delineation_validation_summary}.json` |
+| P3-T1 | Pathway A (397 features) and Pathway B (45 features) | **IMPL** | `ml_ready/`, `results/metrics/phase3_feature_summary.json` |
+| P3-T2 | Feature QA, leakage and missingness reports | **IMPL** | `reports/feature_validation_report.json`, `reports/missingness_train_pathway_*.csv` |
+| P3-T3 | Figures, research summary and documentation v1.1 | **IMPL** | `results/figures/phase3/`, `results/phase2_phase3_research_summary.md`, [limitations v1.1](research-limitations.md) |
+| P3-T4 | Regression tests and coverage accounting | **IMPL** | [Phase 2–3 testing report](../testing/phase2-phase3-testing-report.md), [handover audit](../evidence/opencode-handover-audit.md) |
+| P4-T1 | Model training, evaluation, XAI and alerts | PLANNED | No model performance is claimed yet |

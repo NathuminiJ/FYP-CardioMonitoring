@@ -1,0 +1,4 @@
+partition,records,patients,mi,non_mi,mi_fraction
+train,15901,13944,3306,12595,0.2079
+validation,2009,1819,412,1597,0.2051
+test,2010,1768,414,1596,0.206

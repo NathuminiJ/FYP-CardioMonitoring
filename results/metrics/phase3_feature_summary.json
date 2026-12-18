@@ -1,0 +1,283 @@
+{
+  "generated_at": "2026-12-18T09:26:34Z",
+  "subset": "full",
+  "git_commit": "a11102c72cbfd1e6eefcfa3125cb7bdc7caa2992",
+  "git_dirty": true,
+  "scope": "No classification performance (accuracy, ROC-AUC, ...) is reported: no model is trained before Phase 4. MI labels are PTB-XL diagnostic annotations, not adjudicated clinical outcomes.",
+  "versions": {
+    "pipeline_version": "1.0.0",
+    "feature_extraction_version": "1.2.0",
+    "schema_version": "1.0.0",
+    "signal_quality_method": "ptbxl_offline_sqi_v2",
+    "processing_config_hash": "3bd68e78b903",
+    "random_seed": 42
+  },
+  "extraction": {
+    "records_processed": 21799,
+    "records_with_processing_failure": 0,
+    "record_success_rate": 1.0,
+    "stages_complete": {
+      "baseline": true,
+      "morphology": true
+    },
+    "warnings_total": 0
+  },
+  "pathways": {
+    "A_multilead": {
+      "feature_count": 397,
+      "features_by_group": {
+        "time_domain": 168,
+        "spectral": 120,
+        "morphology": 100,
+        "rhythm": 9
+      },
+      "features_by_stage": {
+        "baseline": 297,
+        "morphology": 100
+      },
+      "features_by_unit": {
+        "mV": 216,
+        "dimensionless": 73,
+        "mV^2": 48,
+        "Hz": 24,
+        "ms": 22,
+        "mV^2*s": 12,
+        "count": 1,
+        "beats/min": 1
+      },
+      "non_feature_columns": {
+        "identifier": [
+          "ecg_id",
+          "patient_id",
+          "filename_lr"
+        ],
+        "split": [
+          "strat_fold",
+          "partition",
+          "cv_fold"
+        ],
+        "cohort": [
+          "in_primary_mi_vs_rest",
+          "primary_mi_vs_rest_label",
+          "in_sensitivity_mi_vs_norm",
+          "sensitivity_mi_vs_norm_label"
+        ],
+        "label_context": [
+          "label_mi_any",
+          "label_mi_strict",
+          "mi_max_likelihood",
+          "negative_subtype"
+        ],
+        "covariate": [
+          "age_years",
+          "age_censored",
+          "sex"
+        ],
+        "quality_context": [
+          "sqi_record__A_class"
+        ]
+      },
+      "ml_ready_rows": 19920,
+      "ml_ready_patients": 17531,
+      "feature_cells_available_fraction": 0.9957,
+      "records_with_all_features": 18756,
+      "feature_available_fraction_min": 0.9724,
+      "training_missingness": {
+        "features_with_missing_values_train": 156,
+        "max_missing_fraction_train": 0.0277,
+        "top_missing_train": {
+          "III__r_amp_mv": 0.0277,
+          "III__s_amp_mv": 0.0277,
+          "III__t_amp_mv": 0.0277,
+          "III__st_j60_mv": 0.0277,
+          "III__st_j0_mv": 0.0277,
+          "III__p_amp_mv": 0.0277,
+          "III__q_amp_mv": 0.0277,
+          "III__q_dur_ms": 0.0277
+        },
+        "largest_mi_minus_non_mi_missing_gap": {
+          "II__p_amp_mv": {
+            "mi": 0.0227,
+            "non_mi": 0.0145
+          },
+          "II__t_amp_mv": {
+            "mi": 0.0227,
+            "non_mi": 0.0145
+          },
+          "II__st_j60_mv": {
+            "mi": 0.0227,
+            "non_mi": 0.0145
+          },
+          "II__q_dur_ms": {
+            "mi": 0.0227,
+            "non_mi": 0.0145
+          },
+          "II__r_amp_mv": {
+            "mi": 0.0227,
+            "non_mi": 0.0145
+          }
+        }
+      },
+      "quality_assurance": {
+        "status": "warn",
+        "n_checks": 57,
+        "n_pass": 56,
+        "n_warn": 1,
+        "n_fail": 0,
+        "warnings": [
+          {
+            "check": "range_qtc_bazett_ms",
+            "status": "warn",
+            "bounds": [
+              250.0,
+              700.0
+            ],
+            "violations": 2,
+            "values_checked": 19734
+          }
+        ],
+        "training_reports": {
+          "rows_used": 15901,
+          "features_missing_over_50pct": 0,
+          "high_correlation_pairs_abs_rho_ge_0_95": 120
+        }
+      }
+    },
+    "B_single_lead": {
+      "feature_count": 45,
+      "features_by_group": {
+        "time_domain": 14,
+        "morphology": 12,
+        "spectral": 10,
+        "rhythm": 9
+      },
+      "features_by_stage": {
+        "baseline": 33,
+        "morphology": 12
+      },
+      "features_by_unit": {
+        "mV": 18,
+        "ms": 11,
+        "dimensionless": 7,
+        "mV^2": 4,
+        "Hz": 2,
+        "mV^2*s": 1,
+        "count": 1,
+        "beats/min": 1
+      },
+      "non_feature_columns": {
+        "identifier": [
+          "ecg_id",
+          "patient_id",
+          "filename_lr"
+        ],
+        "split": [
+          "strat_fold",
+          "partition",
+          "cv_fold"
+        ],
+        "cohort": [
+          "in_primary_mi_vs_rest",
+          "primary_mi_vs_rest_label",
+          "in_sensitivity_mi_vs_norm",
+          "sensitivity_mi_vs_norm_label"
+        ],
+        "label_context": [
+          "label_mi_any",
+          "label_mi_strict",
+          "mi_max_likelihood",
+          "negative_subtype"
+        ],
+        "covariate": [
+          "age_years",
+          "age_censored",
+          "sex"
+        ],
+        "quality_context": [
+          "sqi_record__B_class"
+        ]
+      },
+      "ml_ready_rows": 19920,
+      "ml_ready_patients": 17531,
+      "feature_cells_available_fraction": 0.9828,
+      "records_with_all_features": 16243,
+      "feature_available_fraction_min": 0.8156,
+      "training_missingness": {
+        "features_with_missing_values_train": 20,
+        "max_missing_fraction_train": 0.1843,
+        "top_missing_train": {
+          "sl__qtc_fridericia_ms": 0.1843,
+          "sl__qtc_bazett_ms": 0.1843,
+          "sl__qt_ms": 0.1843,
+          "sl__st_j0_mv": 0.0235,
+          "sl__q_amp_mv": 0.0235,
+          "sl__r_amp_mv": 0.0235,
+          "sl__s_amp_mv": 0.0235,
+          "sl__q_dur_ms": 0.0235
+        },
+        "largest_mi_minus_non_mi_missing_gap": {
+          "sl__qtc_fridericia_ms": {
+            "mi": 0.382,
+            "non_mi": 0.1324
+          },
+          "sl__qtc_bazett_ms": {
+            "mi": 0.382,
+            "non_mi": 0.1324
+          },
+          "sl__qt_ms": {
+            "mi": 0.382,
+            "non_mi": 0.1324
+          },
+          "sl__st_j0_mv": {
+            "mi": 0.0478,
+            "non_mi": 0.0171
+          },
+          "sl__q_amp_mv": {
+            "mi": 0.0478,
+            "non_mi": 0.0171
+          }
+        }
+      },
+      "quality_assurance": {
+        "status": "warn",
+        "n_checks": 57,
+        "n_pass": 55,
+        "n_warn": 2,
+        "n_fail": 0,
+        "warnings": [
+          {
+            "check": "range_qtc_bazett_ms",
+            "status": "warn",
+            "bounds": [
+              250.0,
+              700.0
+            ],
+            "violations": 35,
+            "values_checked": 16247
+          },
+          {
+            "check": "range_qtc_fridericia_ms",
+            "status": "warn",
+            "bounds": [
+              250.0,
+              700.0
+            ],
+            "violations": 14,
+            "values_checked": 16247
+          }
+        ],
+        "training_reports": {
+          "rows_used": 15901,
+          "features_missing_over_50pct": 0,
+          "high_correlation_pairs_abs_rho_ge_0_95": 16
+        }
+      }
+    }
+  },
+  "feature_qa_status": "warn",
+  "method_validation_files": [
+    "results/metrics/rpeak_polarity_evaluation.json",
+    "results/metrics/delineation_validation_summary.json",
+    "results/metrics/st_filter_analysis.json"
+  ]
+}

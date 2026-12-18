@@ -1,0 +1,8 @@
+# scripts/process_ptbxl.sh status — captured 2026-12-18 15:31 +0530
+
+[INFO] python -m ml_engine.pipeline status
+[status] subset=full config=3bd68e78b903 output=v1
+[status:full] baseline   complete   chunks 88/88 records 21799/21799 failures 0 (cache baseline-d37bdddc9bae)
+[status:full] morphology complete   chunks 88/88 records 21799/21799 failures 0 (cache morphology-657bbf4c05ec)
+[status] finished in 0m02s (exit 0)
+[ OK ] process_ptbxl.sh status finished in 0m2s

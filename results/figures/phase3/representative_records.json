@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-12-18T09:14:54Z",
+  "phase": "phase3",
+  "subset": "full",
+  "git_commit": "a11102c72cbfd1e6eefcfa3125cb7bdc7caa2992",
+  "selection_method": "numpy default_rng([random_seed, stream]) draw from a pool sorted by ecg_id",
+  "random_seed": 42,
+  "records": {
+    "fig03_st_measurement_example": {
+      "stream": "st_example",
+      "rule": "training MI-annotated record analysed in the ST filter experiment",
+      "pool_size": 298,
+      "seed": 42,
+      "ecg_id": 5645
+    },
+    "fig04_delineation_example": {
+      "stream": "delineation_example",
+      "rule": "training primary-cohort record, multi-lead SQI 'good', QRS delineated ('ok'), templates of II, V2 and V5 reliable (r >= 0.7)",
+      "pool_size": 12358,
+      "seed": 42,
+      "ecg_id": 15345
+    }
+  }
+}
