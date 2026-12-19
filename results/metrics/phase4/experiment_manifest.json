@@ -1,0 +1,551 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "phase4-fast-20261218",
+  "frozen_at": "2026-12-18T13:05:02Z",
+  "dataset": {
+    "dataset_name": "PTB-XL",
+    "dataset_version": "1.0.3",
+    "processed_version": "v1",
+    "pipeline_version": "1.0.0",
+    "cohort": "in_primary_mi_vs_rest == True",
+    "label": "label_mi_primary (MI likelihood >= 50 vs diagnostic non-MI)",
+    "partitions": {
+      "train": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "validation": [
+        9
+      ],
+      "test": [
+        10
+      ]
+    },
+    "manifest_sha256": "b70e49a25a0d9468c74108bc88a5d17107eaad60daf38f7fc10e8b84097d9b62"
+  },
+  "feature_schemas": {
+    "A_multilead": {
+      "path": "datasets/processed/ptbxl/v1/ml_ready/schema_pathway_A_multilead.json",
+      "sha256": "566320507e7ab5aaf665d3a89196fc965771ce86bfd2640a793ed65b37380d42",
+      "feature_count": 397
+    },
+    "B_single_lead": {
+      "path": "datasets/processed/ptbxl/v1/ml_ready/schema_pathway_B_single_lead.json",
+      "sha256": "f066b21ecfe7d3396a7c922d2f756618c698072b77a1509380296439b9625858",
+      "feature_count": 45
+    }
+  },
+  "random_seed": 42,
+  "execution_profile": {
+    "profile": "fast",
+    "description": "Demonstration-safe configuration: all eight primary models, bounded grouped-CV search, patient-clustered demonstration bootstrap.",
+    "search_iterations": 3,
+    "cv_splits": 3,
+    "bootstrap_repetitions": 200,
+    "calibration_bootstrap_repetitions": 100,
+    "n_jobs": 2,
+    "random_forest_max_estimators": 300,
+    "xgboost_max_estimators": 400,
+    "mlp_max_iter": 400,
+    "include_smote": true,
+    "notes": "This is a bounded search, not exhaustive optimisation. Every model is refit on folds 1-8 for validation and final evaluation.",
+    "name": "fast",
+    "random_seed": 42
+  },
+  "training_authorization": {
+    "authorised_at": "2026-12-18T18:03:13+0530",
+    "authorised_by": "User Phase 4 task brief (explicit authorisation after readiness verification)",
+    "scope": "Comparative training of LR, RF, XGBoost and MLP on Pathways A and B; validation threshold selection; frozen held-out evaluation",
+    "gate_result": "PASS",
+    "gate_evidence": "documentation/evidence/phase2-phase3/phase4_readiness_check.txt",
+    "constraint": "run_training is now true only for this recorded Phase 4 scope; no fold-10 result may be used for selection"
+  },
+  "readiness_gate": {
+    "result": "PASS",
+    "evidence": "documentation/evidence/phase2-phase3/phase4_readiness_check.txt"
+  },
+  "protocol": {
+    "cv": {
+      "scheme": "GroupKFold over official folds 1-8, grouped by patient",
+      "group_column": "cv_fold",
+      "patient_column": "patient_id",
+      "training_folds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "hyperparameter_search_scope": "training folds only",
+      "patient_grouping_rule": "Official cv_fold is the GroupKFold group; a runtime assertion verifies that no patient_id occurs in more than one cv_fold before any fit. patient_id is never a model input."
+    },
+    "fit_scope": {
+      "imputation": "training folds only",
+      "scaling": "training folds only",
+      "class_imbalance_handling": "training folds only (inside CV)",
+      "missing_indicators": "defined from training folds only"
+    },
+    "model_selection": {
+      "partition": "validation (fold 9)",
+      "allowed_on_validation": [
+        "hyperparameter choice",
+        "decision-threshold choice",
+        "calibration"
+      ],
+      "forbidden": [
+        "any use of fold 10 for selection, tuning, threshold choice, feature selection or calibration",
+        "fitting any transformer on validation or test rows",
+        "choosing the pathway, lead or feature set from fold-9 performance after the fact"
+      ]
+    },
+    "final_evaluation": {
+      "partition": "test (fold 10)",
+      "rule": "evaluate once per frozen model; record a manifest and artifact hash",
+      "uncertainty": "patient-level bootstrap confidence intervals",
+      "metrics": [
+        "accuracy",
+        "precision",
+        "recall",
+        "specificity",
+        "f1",
+        "roc_auc",
+        "pr_auc",
+        "confusion_matrix",
+        "inference_latency"
+      ],
+      "subgroup_reports": [
+        "sex",
+        "age band",
+        "MI territory on validation fold 9 (L-38)"
+      ]
+    }
+  },
+  "preprocessing": {
+    "transformers": "schema validation, median imputation with indicators, conditional StandardScaler, conditional training-fold sampler, training-OOF Platt calibration",
+    "all_learned_state_serialized_with_model": true,
+    "forbidden_model_inputs": [
+      "age_censored",
+      "age_years",
+      "cv_fold",
+      "diagnostic_subclasses",
+      "diagnostic_superclasses",
+      "ecg_id",
+      "filename_lr",
+      "in_primary_mi_vs_rest",
+      "in_sensitivity_mi_vs_norm",
+      "label_mi_any",
+      "label_mi_strict",
+      "mi_codes",
+      "mi_max_likelihood",
+      "mi_subclasses",
+      "negative_subtype",
+      "partition",
+      "patient_id",
+      "primary_mi_vs_rest_label",
+      "sensitivity_mi_vs_norm_label",
+      "sex",
+      "sqi_record__A_class",
+      "sqi_record__B_class",
+      "strat_fold"
+    ]
+  },
+  "model_selection": {
+    "rule": "Before fold 10 was read: among validation models with recall >= 0.85, specificity >= 0.10 and predicted positive rate <= 0.90, maximise ROC-AUC, then specificity, average precision, F1, observed inference speed and interpretability rank (LR > RF > XGBoost > MLP). If no model meets recall, report the shortfall and choose the safe model with the largest recall + specificity; never lower the target after seeing test results.",
+    "threshold_rule": "On validation fold 9 only, maximise specificity subject to recall >= 0.85, specificity >= 0.10 and predicted positive rate <= 0.90; report recall_target_met when infeasible.",
+    "preferred": {
+      "A_multilead": {
+        "model_id": "A_multilead__xgboost__v1",
+        "model_family": "xgboost",
+        "recall_target_met": true,
+        "fallback_used": false,
+        "validation_metrics": {
+          "threshold": 0.2613757721281562,
+          "n": 2009,
+          "positives": 412,
+          "negatives": 1597,
+          "tp": 351,
+          "tn": 1453,
+          "fp": 144,
+          "fn": 61,
+          "accuracy": 0.8979591836734694,
+          "balanced_accuracy": 0.8808863402860947,
+          "precision": 0.7090909090909091,
+          "recall": 0.8519417475728155,
+          "sensitivity": 0.8519417475728155,
+          "specificity": 0.9098309329993738,
+          "f1": 0.7739801543550165,
+          "roc_auc": 0.9589673599163481,
+          "average_precision": 0.8844324727628501,
+          "pr_auc": 0.8842894030058474,
+          "npv": 0.9597093791281374,
+          "false_positive_rate": 0.09016906700062617,
+          "false_negative_rate": 0.14805825242718446,
+          "mcc": 0.7137743259070586,
+          "brier": 0.06011120759087569,
+          "predicted_positive_rate": 0.2463912394225983,
+          "recall_target_met": true
+        },
+        "eligible_model_ids": [
+          "A_multilead__logistic_regression__v1",
+          "A_multilead__random_forest__v1",
+          "A_multilead__xgboost__v1",
+          "A_multilead__mlp__v1"
+        ],
+        "rule": "Before fold 10 was read: among validation models with recall >= 0.85, specificity >= 0.10 and predicted positive rate <= 0.90, maximise ROC-AUC, then specificity, average precision, F1, observed inference speed and interpretability rank (LR > RF > XGBoost > MLP). If no model meets recall, report the shortfall and choose the safe model with the largest recall + specificity; never lower the target after seeing test results."
+      },
+      "B_single_lead": {
+        "model_id": "B_single_lead__random_forest__v1",
+        "model_family": "random_forest",
+        "recall_target_met": true,
+        "fallback_used": false,
+        "validation_metrics": {
+          "threshold": 0.15085023184503468,
+          "n": 2009,
+          "positives": 412,
+          "negatives": 1597,
+          "tp": 351,
+          "tn": 1048,
+          "fp": 549,
+          "fn": 61,
+          "accuracy": 0.6963663514186162,
+          "balanced_accuracy": 0.7540860898164641,
+          "precision": 0.39,
+          "recall": 0.8519417475728155,
+          "sensitivity": 0.8519417475728155,
+          "specificity": 0.6562304320601127,
+          "f1": 0.5350609756097561,
+          "roc_auc": 0.8601139272057438,
+          "average_precision": 0.6659178629959294,
+          "pr_auc": 0.665489813815007,
+          "npv": 0.9449954914337241,
+          "false_positive_rate": 0.3437695679398873,
+          "false_negative_rate": 0.14805825242718446,
+          "mcc": 0.4125959149689676,
+          "brier": 0.10901607189355338,
+          "predicted_positive_rate": 0.44798407167745147,
+          "recall_target_met": true
+        },
+        "eligible_model_ids": [
+          "B_single_lead__logistic_regression__v1",
+          "B_single_lead__random_forest__v1",
+          "B_single_lead__xgboost__v1",
+          "B_single_lead__mlp__v1"
+        ],
+        "rule": "Before fold 10 was read: among validation models with recall >= 0.85, specificity >= 0.10 and predicted positive rate <= 0.90, maximise ROC-AUC, then specificity, average precision, F1, observed inference speed and interpretability rank (LR > RF > XGBoost > MLP). If no model meets recall, report the shortfall and choose the safe model with the largest recall + specificity; never lower the target after seeing test results."
+      }
+    },
+    "selected_before_fold_10_access": true
+  },
+  "models": {
+    "A_multilead__dummy_majority__v1": {
+      "pathway": "A_multilead",
+      "model_family": "dummy_majority",
+      "algorithm": "dummy_majority",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__dummy_majority__v1.joblib",
+      "artifact_sha256": "12e8dc0a6c927198cb5b6dd9ab8ac6c1562795b35cbed3e952d202fc433381b1",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__dummy_majority__v1.metadata.json",
+      "metadata_sha256": "6657314808c8d27df6a53d241bb577e2bf0dd8a2a0489eb81d80452bbcf1b995",
+      "threshold": 0.5,
+      "calibration": {
+        "method": "none"
+      },
+      "hyperparameters": {},
+      "sampler": "passthrough"
+    },
+    "A_multilead__dummy_stratified__v1": {
+      "pathway": "A_multilead",
+      "model_family": "dummy_stratified",
+      "algorithm": "dummy_stratified",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__dummy_stratified__v1.joblib",
+      "artifact_sha256": "28a8194bec48c24ce2c97f93e020a579ef6fe2e6c18a5c01c4ba7122c0c1cd08",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__dummy_stratified__v1.metadata.json",
+      "metadata_sha256": "72c4ae94ad509a3c94eeb0f6c789742740aa1e47e014cc0e187c3dd5463eabeb",
+      "threshold": 0.5,
+      "calibration": {
+        "method": "none"
+      },
+      "hyperparameters": {},
+      "sampler": "passthrough"
+    },
+    "A_multilead__logistic_regression__v1": {
+      "pathway": "A_multilead",
+      "model_family": "logistic_regression",
+      "algorithm": "logistic_regression",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__logistic_regression__v1.joblib",
+      "artifact_sha256": "2602fdb911232b9f477849ed9524b63ff56db551aa1f8024837525ace178208f",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__logistic_regression__v1.metadata.json",
+      "metadata_sha256": "9a3c6c9586f1df973635c1fe863d021febc3e4eb503381e8442eb5ab4321089b",
+      "threshold": 0.19684491903898024,
+      "calibration": {
+        "method": "platt_logit",
+        "a": 0.875074775175334,
+        "b": -0.12225592709149632
+      },
+      "hyperparameters": {
+        "sample": "passthrough",
+        "model__class_weight": null,
+        "model__C": 0.1
+      },
+      "sampler": "passthrough"
+    },
+    "A_multilead__mlp__v1": {
+      "pathway": "A_multilead",
+      "model_family": "mlp",
+      "algorithm": "mlp",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__mlp__v1.joblib",
+      "artifact_sha256": "dda6b60cb51b11cd826b477ca2b71f338beebe76d045e8cf56e39ba3a759d5db",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__mlp__v1.metadata.json",
+      "metadata_sha256": "fd73c8a5e408f08e9d080feff4721954a113354559759ef1992ab08ae70cb301",
+      "threshold": 0.14801887860504975,
+      "calibration": {
+        "method": "platt_logit",
+        "a": 0.22208093995295222,
+        "b": -0.5097731166919026
+      },
+      "hyperparameters": {
+        "sample": "passthrough",
+        "model__max_iter": 400,
+        "model__learning_rate_init": 0.001,
+        "model__hidden_layer_sizes": [
+          32
+        ],
+        "model__batch_size": 256,
+        "model__alpha": 0.0001,
+        "model__activation": "relu"
+      },
+      "sampler": "passthrough"
+    },
+    "A_multilead__random_forest__v1": {
+      "pathway": "A_multilead",
+      "model_family": "random_forest",
+      "algorithm": "random_forest",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__random_forest__v1.joblib",
+      "artifact_sha256": "7805a2e3eeb05adef6f9ad8e7e8691433e9fc2997975cb709e78c13ca8d91bd2",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__random_forest__v1.metadata.json",
+      "metadata_sha256": "948591182cdffde278722a5eda7f7f8f4452fad0605ea8a769fbeea40b93165b",
+      "threshold": 0.2676010491463201,
+      "calibration": {
+        "method": "platt_logit",
+        "a": 1.7605804589179155,
+        "b": 0.40184627308143117
+      },
+      "hyperparameters": {
+        "sample": "passthrough",
+        "model__n_estimators": 300,
+        "model__min_samples_split": 2,
+        "model__min_samples_leaf": 1,
+        "model__max_features": "sqrt",
+        "model__max_depth": null,
+        "model__class_weight": null
+      },
+      "sampler": "passthrough"
+    },
+    "A_multilead__xgboost__v1": {
+      "pathway": "A_multilead",
+      "model_family": "xgboost",
+      "algorithm": "xgboost",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__xgboost__v1.joblib",
+      "artifact_sha256": "3d05b1c3a352b3ed53c2f81adcc02f397cf44f741919e8d3efdb0ad1bb17215b",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__xgboost__v1.metadata.json",
+      "metadata_sha256": "d089bf3fa9a17b9bb5ad0c82cd796e1f9c46e67fd09f447a2722f02d7a68d6c8",
+      "threshold": 0.2613757721281562,
+      "calibration": {
+        "method": "platt_logit",
+        "a": 0.8808185094970251,
+        "b": 0.10099451057898758
+      },
+      "hyperparameters": {
+        "sample": "passthrough",
+        "model__subsample": 0.8,
+        "model__scale_pos_weight": 1.0,
+        "model__reg_lambda": 5.0,
+        "model__n_estimators": 400,
+        "model__min_child_weight": 1,
+        "model__max_depth": 5,
+        "model__learning_rate": 0.05,
+        "model__colsample_bytree": 1.0
+      },
+      "sampler": "passthrough"
+    },
+    "B_single_lead__dummy_majority__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "dummy_majority",
+      "algorithm": "dummy_majority",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__dummy_majority__v1.joblib",
+      "artifact_sha256": "ca7ae583f359a71b6cb4abf3d043217f3ba3ed497b06371190e83c29786a331d",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__dummy_majority__v1.metadata.json",
+      "metadata_sha256": "fd8a3abd7357054527af83eb4abcee8dffb5b65b80ea083688fb97358699cab4",
+      "threshold": 0.5,
+      "calibration": {
+        "method": "none"
+      },
+      "hyperparameters": {},
+      "sampler": "passthrough"
+    },
+    "B_single_lead__dummy_stratified__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "dummy_stratified",
+      "algorithm": "dummy_stratified",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__dummy_stratified__v1.joblib",
+      "artifact_sha256": "bcdab222a92f6fafba53798b384846c0331eca0a1143162a26bce53a349f02fc",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__dummy_stratified__v1.metadata.json",
+      "metadata_sha256": "d13cdef7f71304fb91230fbb7e31b3ccd3ca56987771f9e3562d575c5bea9be5",
+      "threshold": 0.5,
+      "calibration": {
+        "method": "none"
+      },
+      "hyperparameters": {},
+      "sampler": "passthrough"
+    },
+    "B_single_lead__logistic_regression__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "logistic_regression",
+      "algorithm": "logistic_regression",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__logistic_regression__v1.joblib",
+      "artifact_sha256": "95bc118a372e24708e00f9cd76134b724246c275d58b6c0d060a6a903a0c6921",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__logistic_regression__v1.metadata.json",
+      "metadata_sha256": "6c83462007da9c89cd25961187f3a285c81ab48659bb1c4b563c5b6e99cd6b30",
+      "threshold": 0.1655784529113267,
+      "calibration": {
+        "method": "platt_logit",
+        "a": 0.96585370582919,
+        "b": -0.042168006965584696
+      },
+      "hyperparameters": {
+        "sample": "passthrough",
+        "model__class_weight": null,
+        "model__C": 0.1
+      },
+      "sampler": "passthrough"
+    },
+    "B_single_lead__mlp__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "mlp",
+      "algorithm": "mlp",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__mlp__v1.joblib",
+      "artifact_sha256": "f405ff8e64fe5de0eb94e83d80dc0451e7451c54f1ffd53dbd05f6bf244b3c8f",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__mlp__v1.metadata.json",
+      "metadata_sha256": "64a46b0743e5279d614d791084a811ae4acc5af7755a4e49ef2c9f00069f5f76",
+      "threshold": 0.16846130364458095,
+      "calibration": {
+        "method": "platt_logit",
+        "a": 0.6095257912013736,
+        "b": -0.43724165223182265
+      },
+      "hyperparameters": {
+        "sample": "passthrough",
+        "model__max_iter": 400,
+        "model__learning_rate_init": 0.001,
+        "model__hidden_layer_sizes": [
+          32
+        ],
+        "model__batch_size": 256,
+        "model__alpha": 0.0001,
+        "model__activation": "relu"
+      },
+      "sampler": "passthrough"
+    },
+    "B_single_lead__random_forest__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "random_forest",
+      "algorithm": "random_forest",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__random_forest__v1.joblib",
+      "artifact_sha256": "cb2206b04b5686b14d74d58ca2175912a87857cdd23f41b99320f220b4943757",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__random_forest__v1.metadata.json",
+      "metadata_sha256": "32cf050d02518b2c368d6fdd616611332954d30c469b5d3371d30b14924076d4",
+      "threshold": 0.15085023184503468,
+      "calibration": {
+        "method": "platt_logit",
+        "a": 1.2146708313152863,
+        "b": -0.6443127514710667
+      },
+      "hyperparameters": {
+        "sample": "passthrough",
+        "model__n_estimators": 300,
+        "model__min_samples_split": 2,
+        "model__min_samples_leaf": 5,
+        "model__max_features": "sqrt",
+        "model__max_depth": 12,
+        "model__class_weight": "balanced_subsample"
+      },
+      "sampler": "passthrough"
+    },
+    "B_single_lead__xgboost__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "xgboost",
+      "algorithm": "xgboost",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__xgboost__v1.joblib",
+      "artifact_sha256": "215708ca4f70797daf46f36455165e29d6eee494c2449bed4b5dff9eabea1368",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__xgboost__v1.metadata.json",
+      "metadata_sha256": "2f0e25e646d271fbe23d67c79406caa44b3627062548376c3b9bfcd7c6e75919",
+      "threshold": 0.14948463660067182,
+      "calibration": {
+        "method": "platt_logit",
+        "a": 0.9566641929111595,
+        "b": -0.02987941535509361
+      },
+      "hyperparameters": {
+        "sample": "passthrough",
+        "model__subsample": 1.0,
+        "model__scale_pos_weight": 1.0,
+        "model__reg_lambda": 1.0,
+        "model__n_estimators": 200,
+        "model__min_child_weight": 5,
+        "model__max_depth": 5,
+        "model__learning_rate": 0.05,
+        "model__colsample_bytree": 0.8
+      },
+      "sampler": "passthrough"
+    }
+  },
+  "selected_artifact_aliases": {
+    "selected_clinical": {
+      "model_id": "A_multilead__xgboost__v1",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/A_multilead__xgboost__v1.joblib",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/selected_clinical.metadata.json",
+      "artifact_sha256": "3d05b1c3a352b3ed53c2f81adcc02f397cf44f741919e8d3efdb0ad1bb17215b",
+      "note": "symlink to the identical frozen primary artifact; no model binary is duplicated"
+    },
+    "selected_wearable": {
+      "model_id": "B_single_lead__random_forest__v1",
+      "artifact_path": "results/experiments/phase4-fast-20261218/artifacts/B_single_lead__random_forest__v1.joblib",
+      "metadata_path": "results/experiments/phase4-fast-20261218/artifacts/selected_wearable.metadata.json",
+      "artifact_sha256": "cb2206b04b5686b14d74d58ca2175912a87857cdd23f41b99320f220b4943757",
+      "note": "symlink to the identical frozen primary artifact; no model binary is duplicated"
+    }
+  },
+  "planned_metrics": [
+    "accuracy",
+    "precision",
+    "recall",
+    "specificity",
+    "f1",
+    "roc_auc",
+    "pr_auc",
+    "confusion_matrix",
+    "inference_latency"
+  ],
+  "confidence_interval_method": "patient-clustered percentile bootstrap with replacement at patient_id level",
+  "git_commit": "09b7a4f1de8e232487e64d5ee0562ee56a10bfa7",
+  "git_dirty_at_freeze": true,
+  "package_versions": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "imbalanced-learn": "0.14.2",
+    "xgboost": "3.2.0",
+    "joblib": "1.6.0",
+    "shap": "0.51.0",
+    "lime": "0.2.0.1"
+  },
+  "holdout_rule": "Fold 10 was not read by train/freeze; evaluate verifies this manifest checksum before access."
+}

@@ -1,0 +1,42 @@
+{
+  "phase": "phase5",
+  "profile": "fast",
+  "experiment_id": "phase4-fast-20261218",
+  "generated_at": "2026-12-19T02:35:14Z",
+  "models": {
+    "A_multilead__xgboost__v1": {
+      "model_role": "clinical",
+      "pathway": "A_multilead",
+      "background_n": 100,
+      "global_eval_n": 150,
+      "shap_init_ms": 537.5812080164906,
+      "shap_batch_global_ms": 1462.130875006551,
+      "shap_single_ms_mean": 9.612070905859582,
+      "shap_single_ms_median": 9.548833520966582,
+      "shap_single_ms_p95": 9.910180953738745,
+      "lime_single_ms_mean": 81.85600716387853,
+      "lime_single_ms_median": 79.69389599747956,
+      "lime_single_ms_p95": 90.02463575598085,
+      "lime_num_samples": 500,
+      "n_lime_cases": 6,
+      "notes": "Explanation latency only. Not end-to-end alert latency. SHAP uses interventional TreeExplainer in probability space on transformed features."
+    },
+    "B_single_lead__random_forest__v1": {
+      "model_role": "wearable",
+      "pathway": "B_single_lead",
+      "background_n": 100,
+      "global_eval_n": 150,
+      "shap_init_ms": 28.955624991795048,
+      "shap_batch_global_ms": 16687.267500004964,
+      "shap_single_ms_mean": 94.691708200844,
+      "shap_single_ms_median": 94.08806249848567,
+      "shap_single_ms_p95": 98.60091860027751,
+      "lime_single_ms_mean": 30.41263883157323,
+      "lime_single_ms_median": 30.134624990751036,
+      "lime_single_ms_p95": 31.56758325349074,
+      "lime_num_samples": 500,
+      "n_lime_cases": 6,
+      "notes": "Explanation latency only. Not end-to-end alert latency. SHAP uses interventional TreeExplainer in probability space on transformed features."
+    }
+  }
+}

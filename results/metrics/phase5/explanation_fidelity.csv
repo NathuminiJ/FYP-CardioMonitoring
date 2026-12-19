@@ -1,0 +1,36 @@
+model_role,model_id,method,case_type,row_index,abs_error,model_score,reconstructed_score,note
+clinical,A_multilead__xgboost__v1,SHAP,true_positive,154,2.0109627962838772e-08,0.9985669255256653,0.9985669456352932,uncalibrated probability space
+clinical,A_multilead__xgboost__v1,SHAP,true_positive,648,2.7145421743757225e-08,0.2151678055524826,0.21516777840706086,uncalibrated probability space
+clinical,A_multilead__xgboost__v1,SHAP,true_negative,54,1.811858163502933e-09,0.00024394072534050792,0.00024393891348234442,uncalibrated probability space
+clinical,A_multilead__xgboost__v1,SHAP,true_negative,199,1.5599386135600746e-07,0.21446320414543152,0.21446336013929287,uncalibrated probability space
+clinical,A_multilead__xgboost__v1,SHAP,false_positive,534,5.937300051606087e-08,0.9904559254646301,0.9904559848376306,uncalibrated probability space
+clinical,A_multilead__xgboost__v1,SHAP,false_positive,886,5.2382838011677535e-08,0.216474711894989,0.21647476427782703,uncalibrated probability space
+clinical,A_multilead__xgboost__v1,SHAP,false_negative,1873,1.3184975944380284e-08,0.006751618348062038,0.006751631533037983,uncalibrated probability space
+clinical,A_multilead__xgboost__v1,SHAP,false_negative,236,1.0875900324780474e-07,0.20470796525478363,0.20470785649578038,uncalibrated probability space
+clinical,A_multilead__xgboost__v1,SHAP,near_threshold,381,8.51784313637971e-08,0.16680143773555756,0.1668013525571262,uncalibrated probability space
+clinical,A_multilead__xgboost__v1,SHAP,high_confidence_positive,191,3.1944752509893704e-08,0.8657346963882446,0.8657347283329971,uncalibrated probability space
+clinical,A_multilead__xgboost__v1,SHAP,high_confidence_negative,1833,6.052613155116404e-08,0.03048642724752426,0.030486487773655813,uncalibrated probability space
+clinical,A_multilead__xgboost__v1,SHAP,has_missing_features,1230,2.3217574418588072e-08,0.9919843077659607,0.9919842845483863,uncalibrated probability space
+clinical,A_multilead__xgboost__v1,LIME,true_positive,154,0.8057640808544143,0.9985669255256653,0.19280284467125094,LIME surrogate vs uncalibrated model probability
+clinical,A_multilead__xgboost__v1,LIME,true_positive,648,0.5886116178533288,0.2151678055524826,0.8037794234058114,LIME surrogate vs uncalibrated model probability
+clinical,A_multilead__xgboost__v1,LIME,true_negative,54,0.8027993897077728,0.00024394072534050792,0.8030433304331133,LIME surrogate vs uncalibrated model probability
+clinical,A_multilead__xgboost__v1,LIME,true_negative,199,0.5828317160717007,0.21446320414543152,0.7972949202171322,LIME surrogate vs uncalibrated model probability
+clinical,A_multilead__xgboost__v1,LIME,false_positive,534,0.7008232406971808,0.9904559254646301,0.2896326847674493,LIME surrogate vs uncalibrated model probability
+clinical,A_multilead__xgboost__v1,LIME,false_positive,886,0.6056679369926246,0.216474711894989,0.8221426488876136,LIME surrogate vs uncalibrated model probability
+wearable,B_single_lead__random_forest__v1,SHAP,true_positive,1230,2.5207337107202576e-05,0.9789895916376734,0.9790147989747806,uncalibrated probability space
+wearable,B_single_lead__random_forest__v1,SHAP,true_positive,34,2.518047348365471e-05,0.2906719878780137,0.29069716835149734,uncalibrated probability space
+wearable,B_single_lead__random_forest__v1,SHAP,true_negative,1395,2.5174722583051756e-05,0.034253225414885416,0.03427840013746847,uncalibrated probability space
+wearable,B_single_lead__random_forest__v1,SHAP,true_negative,685,2.5181302186261245e-05,0.28857318470751075,0.288598366009697,uncalibrated probability space
+wearable,B_single_lead__random_forest__v1,SHAP,false_positive,1414,2.5200642954192887e-05,0.9160671817842263,0.9160923824271805,uncalibrated probability space
+wearable,B_single_lead__random_forest__v1,SHAP,false_positive,334,2.5180941492175535e-05,0.29105027206073775,0.2910754530022299,uncalibrated probability space
+wearable,B_single_lead__random_forest__v1,SHAP,false_negative,606,2.5175436111968263e-05,0.06714671411688627,0.06717188955299824,uncalibrated probability space
+wearable,B_single_lead__random_forest__v1,SHAP,false_negative,1292,2.518067483925357e-05,0.2852990847384895,0.2853242654133287,uncalibrated probability space
+wearable,B_single_lead__random_forest__v1,SHAP,near_threshold,1376,2.5182325558426033e-05,0.35270363781417957,0.352728820139738,uncalibrated probability space
+wearable,B_single_lead__random_forest__v1,SHAP,high_confidence_positive,1964,2.5199014481835924e-05,0.879695048832959,0.8797202478474409,uncalibrated probability space
+wearable,B_single_lead__random_forest__v1,SHAP,high_confidence_negative,825,2.5176890531164453e-05,0.13079977400733842,0.13082495089786958,uncalibrated probability space
+wearable,B_single_lead__random_forest__v1,LIME,true_positive,1230,0.18582180125838899,0.9789895916376734,0.7931677903792844,LIME surrogate vs uncalibrated model probability
+wearable,B_single_lead__random_forest__v1,LIME,true_positive,34,0.31689496692769686,0.2906719878780137,0.6075669548057105,LIME surrogate vs uncalibrated model probability
+wearable,B_single_lead__random_forest__v1,LIME,true_negative,1395,0.5632350058288325,0.034253225414885416,0.5974882312437179,LIME surrogate vs uncalibrated model probability
+wearable,B_single_lead__random_forest__v1,LIME,true_negative,685,0.2799314232078692,0.28857318470751075,0.5685046079153799,LIME surrogate vs uncalibrated model probability
+wearable,B_single_lead__random_forest__v1,LIME,false_positive,1414,0.20214454666184922,0.9160671817842263,0.7139226351223771,LIME surrogate vs uncalibrated model probability
+wearable,B_single_lead__random_forest__v1,LIME,false_positive,334,0.3849876873071755,0.29105027206073775,0.6760379593679132,LIME surrogate vs uncalibrated model probability

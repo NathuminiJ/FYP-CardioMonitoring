@@ -1,0 +1,159 @@
+{
+  "experiment_id": "phase4-fast-20261218",
+  "protocol": {
+    "description": "Local model-only benchmark on Apple M2, 16 GB RAM; not end-to-end alert latency.",
+    "machine": {
+      "processor": "arm",
+      "logical_cpus": 8,
+      "memory_gb": 16
+    },
+    "cold_start": "first joblib load, timed separately per artifact",
+    "warm_inference": "one warm-up batch, then repeated single-record calls and one full test batch"
+  },
+  "models": {
+    "A_multilead__dummy_majority__v1": {
+      "pathway": "A_multilead",
+      "model_family": "dummy_majority",
+      "model_loading_ms": 1.7423749959561974,
+      "artifact_size_bytes": 6591,
+      "single_record_median_ms": 7.406603981507942,
+      "single_record_p95_ms": 9.214825350500199,
+      "single_record_p99_ms": null,
+      "batch_records": 2010,
+      "batch_total_ms": 12.601624999660999,
+      "batch_per_record_ms": 0.006269465173960696
+    },
+    "A_multilead__dummy_stratified__v1": {
+      "pathway": "A_multilead",
+      "model_family": "dummy_stratified",
+      "model_loading_ms": 1.3842089974787086,
+      "artifact_size_bytes": 6583,
+      "single_record_median_ms": 7.350228494033217,
+      "single_record_p95_ms": 7.500462782627437,
+      "single_record_p99_ms": null,
+      "batch_records": 2010,
+      "batch_total_ms": 10.748875007266179,
+      "batch_per_record_ms": 0.005347699008590139
+    },
+    "A_multilead__logistic_regression__v1": {
+      "pathway": "A_multilead",
+      "model_family": "logistic_regression",
+      "model_loading_ms": 2.3817080073058605,
+      "artifact_size_bytes": 21171,
+      "single_record_median_ms": 7.4167295097140595,
+      "single_record_p95_ms": 7.488902697514277,
+      "single_record_p99_ms": null,
+      "batch_records": 2010,
+      "batch_total_ms": 13.148166995961219,
+      "batch_per_record_ms": 0.006541376614906079
+    },
+    "A_multilead__mlp__v1": {
+      "pathway": "A_multilead",
+      "model_family": "mlp",
+      "model_loading_ms": 5.30141600756906,
+      "artifact_size_bytes": 562098,
+      "single_record_median_ms": 7.416354012093507,
+      "single_record_p95_ms": 7.489743751648348,
+      "single_record_p99_ms": null,
+      "batch_records": 2010,
+      "batch_total_ms": 12.78754201484844,
+      "batch_per_record_ms": 0.006361961201417135
+    },
+    "A_multilead__random_forest__v1": {
+      "pathway": "A_multilead",
+      "model_family": "random_forest",
+      "model_loading_ms": 86.18954199482687,
+      "artifact_size_bytes": 9080716,
+      "single_record_median_ms": 14.135750010609627,
+      "single_record_p95_ms": 14.52756455691997,
+      "single_record_p99_ms": null,
+      "batch_records": 2010,
+      "batch_total_ms": 74.03737501590513,
+      "batch_per_record_ms": 0.036834514933286135
+    },
+    "A_multilead__xgboost__v1": {
+      "pathway": "A_multilead",
+      "model_family": "xgboost",
+      "model_loading_ms": 7.437874999595806,
+      "artifact_size_bytes": 343262,
+      "single_record_median_ms": 7.543624495156109,
+      "single_record_p95_ms": 7.63465836935211,
+      "single_record_p99_ms": null,
+      "batch_records": 2010,
+      "batch_total_ms": 18.421416985802352,
+      "batch_per_record_ms": 0.009164884072538484
+    },
+    "B_single_lead__dummy_majority__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "dummy_majority",
+      "model_loading_ms": 1.0172920010518283,
+      "artifact_size_bytes": 1838,
+      "single_record_median_ms": 1.4963330031605437,
+      "single_record_p95_ms": 1.5478461515158415,
+      "single_record_p99_ms": null,
+      "batch_records": 2010,
+      "batch_total_ms": 1.8719579966273159,
+      "batch_per_record_ms": 0.0009313223863817492
+    },
+    "B_single_lead__dummy_stratified__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "dummy_stratified",
+      "model_loading_ms": 0.5767080001533031,
+      "artifact_size_bytes": 1830,
+      "single_record_median_ms": 1.487083500251174,
+      "single_record_p95_ms": 1.5595080025377683,
+      "single_record_p99_ms": null,
+      "batch_records": 2010,
+      "batch_total_ms": 1.9432079861871898,
+      "batch_per_record_ms": 0.0009667701423816865
+    },
+    "B_single_lead__logistic_regression__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "logistic_regression",
+      "model_loading_ms": 0.6666249828413129,
+      "artifact_size_bytes": 3926,
+      "single_record_median_ms": 1.561958997626789,
+      "single_record_p95_ms": 1.594419396133162,
+      "single_record_p99_ms": null,
+      "batch_records": 2010,
+      "batch_total_ms": 2.156583999749273,
+      "batch_per_record_ms": 0.0010729273630593397
+    },
+    "B_single_lead__mlp__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "mlp",
+      "model_loading_ms": 1.950667006894946,
+      "artifact_size_bytes": 74369,
+      "single_record_median_ms": 1.5728959842817858,
+      "single_record_p95_ms": 1.6317166431690566,
+      "single_record_p99_ms": null,
+      "batch_records": 2010,
+      "batch_total_ms": 2.2000409953761846,
+      "batch_per_record_ms": 0.0010945477588936241
+    },
+    "B_single_lead__random_forest__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "random_forest",
+      "model_loading_ms": 70.02949999878183,
+      "artifact_size_bytes": 9458068,
+      "single_record_median_ms": 8.130562491714954,
+      "single_record_p95_ms": 8.270737786369864,
+      "single_record_p99_ms": null,
+      "batch_records": 2010,
+      "batch_total_ms": 48.48616698291153,
+      "batch_per_record_ms": 0.02412247113577688
+    },
+    "B_single_lead__xgboost__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "xgboost",
+      "model_loading_ms": 3.29895899631083,
+      "artifact_size_bytes": 134407,
+      "single_record_median_ms": 1.5590830007568002,
+      "single_record_p95_ms": 1.6661413304973394,
+      "single_record_p99_ms": null,
+      "batch_records": 2010,
+      "batch_total_ms": 4.51616698410362,
+      "batch_per_record_ms": 0.0022468492458226964
+    }
+  }
+}

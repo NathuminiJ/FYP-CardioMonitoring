@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "phase5",
+  "profile": "fast",
+  "experiment_id": "phase4-fast-20261218",
+  "generated_at": "2026-12-19T02:35:47Z",
+  "source_experiment_manifest": "/Users/minosha/Documents/FYP-CardioMonitoring/results/experiments/phase4-fast-20261218/experiment_manifest.json",
+  "source_experiment_manifest_sha256": "687e65014f60a30648333d18ebd6e9f488770ca091939a025d5da5ac552a788e",
+  "models": {
+    "clinical": {
+      "model_id": "A_multilead__xgboost__v1",
+      "pathway": "A_multilead"
+    },
+    "wearable": {
+      "model_id": "B_single_lead__random_forest__v1",
+      "pathway": "B_single_lead"
+    }
+  },
+  "config": {
+    "background": 100,
+    "global_eval": 150,
+    "local_cases_per_bucket": 2,
+    "lime_cases": 6,
+    "lime_samples": 500,
+    "lime_repeats": 3
+  },
+  "artifacts": {
+    "global_importance": "/Users/minosha/Documents/FYP-CardioMonitoring/results/metrics/phase5/shap_global_importance.csv",
+    "shap_local": "/Users/minosha/Documents/FYP-CardioMonitoring/results/metrics/phase5/shap_local_explanations.json",
+    "lime_local": "/Users/minosha/Documents/FYP-CardioMonitoring/results/metrics/phase5/lime_local_explanations.json",
+    "agreement": "/Users/minosha/Documents/FYP-CardioMonitoring/results/metrics/phase5/explanation_agreement.csv",
+    "fidelity": "/Users/minosha/Documents/FYP-CardioMonitoring/results/metrics/phase5/explanation_fidelity.csv",
+    "stability": "/Users/minosha/Documents/FYP-CardioMonitoring/results/metrics/phase5/explanation_stability.csv",
+    "benchmark": "/Users/minosha/Documents/FYP-CardioMonitoring/results/metrics/phase5/explanation_benchmark.json",
+    "representative_cases": "/Users/minosha/Documents/FYP-CardioMonitoring/results/metrics/phase5/representative_cases.json"
+  },
+  "notes": [
+    "PTB-XL MI classification is a research proxy, not post-discharge ACS deterioration prediction.",
+    "SHAP/LIME explain this model's behaviour on the provided features; they do not establish physiological causation.",
+    "Attributions depend on preprocessing/imputation, feature definitions, background data, and model version.",
+    "The single-lead pathway is a wearable-feasibility proxy, not AD8232 clinical validation.",
+    "Outputs are for research demonstration only and are not diagnosis or treatment advice.",
+    "Global/local explanations generated on validation fold 9 only for exploratory analysis; no threshold/model selection changed.",
+    "SHAP values are in uncalibrated model probability space; calibrated deployed score is also reported."
+  ]
+}

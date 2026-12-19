@@ -1,0 +1,208 @@
+{
+  "generated_at": "2026-12-19T02:35:47Z",
+  "experiment_id": "phase4-fast-20261218",
+  "cases": {
+    "clinical": {
+      "model_id": "A_multilead__xgboost__v1",
+      "pathway": "A_multilead",
+      "threshold": 0.2613757721281562,
+      "cases": [
+        {
+          "case_type": "true_positive",
+          "row_index": 154,
+          "y_true": 1,
+          "score_calibrated": 0.9971774050988641,
+          "pred": 1
+        },
+        {
+          "case_type": "true_positive",
+          "row_index": 648,
+          "y_true": 1,
+          "score_calibrated": 0.2613757721281562,
+          "pred": 1
+        },
+        {
+          "case_type": "true_negative",
+          "row_index": 54,
+          "y_true": 0,
+          "score_calibrated": 0.0007269290439724581,
+          "pred": 0
+        },
+        {
+          "case_type": "true_negative",
+          "row_index": 199,
+          "y_true": 0,
+          "score_calibrated": 0.2606660307189916,
+          "pred": 0
+        },
+        {
+          "case_type": "false_positive",
+          "row_index": 534,
+          "y_true": 0,
+          "score_calibrated": 0.98507925716631,
+          "pred": 1
+        },
+        {
+          "case_type": "false_positive",
+          "row_index": 886,
+          "y_true": 0,
+          "score_calibrated": 0.26269104341173993,
+          "pred": 1
+        },
+        {
+          "case_type": "false_negative",
+          "row_index": 1873,
+          "y_true": 1,
+          "score_calibrated": 0.013448531981910435,
+          "pred": 0
+        },
+        {
+          "case_type": "false_negative",
+          "row_index": 236,
+          "y_true": 1,
+          "score_calibrated": 0.2507932108597955,
+          "pred": 0
+        },
+        {
+          "case_type": "near_threshold",
+          "row_index": 381,
+          "y_true": 0,
+          "score_calibrated": 0.21152228816404758,
+          "pred": 0
+        },
+        {
+          "case_type": "high_confidence_positive",
+          "row_index": 191,
+          "y_true": 0,
+          "score_calibrated": 0.8510207539853362,
+          "pred": 1
+        },
+        {
+          "case_type": "high_confidence_negative",
+          "row_index": 1833,
+          "y_true": 0,
+          "score_calibrated": 0.04991601542406542,
+          "pred": 0
+        },
+        {
+          "case_type": "has_missing_features",
+          "row_index": 1230,
+          "y_true": 1,
+          "score_calibrated": 0.9871952006537965,
+          "pred": 1
+        },
+        {
+          "case_type": "has_missing_features",
+          "row_index": 1290,
+          "y_true": 0,
+          "score_calibrated": 0.2675940259973409,
+          "pred": 1
+        }
+      ],
+      "bucket_counts": {
+        "true_positive": 351,
+        "true_negative": 1453,
+        "false_positive": 144,
+        "false_negative": 61,
+        "near_threshold": 65,
+        "high_confidence_positive": 227,
+        "high_confidence_negative": 1185,
+        "has_missing_features": 124
+      }
+    },
+    "wearable": {
+      "model_id": "B_single_lead__random_forest__v1",
+      "pathway": "B_single_lead",
+      "threshold": 0.15085023184503468,
+      "cases": [
+        {
+          "case_type": "true_positive",
+          "row_index": 1230,
+          "y_true": 1,
+          "score_calibrated": 0.9823956649525961,
+          "pred": 1
+        },
+        {
+          "case_type": "true_positive",
+          "row_index": 34,
+          "y_true": 1,
+          "score_calibrated": 0.15085023184503468,
+          "pred": 1
+        },
+        {
+          "case_type": "true_negative",
+          "row_index": 1395,
+          "y_true": 0,
+          "score_calibrated": 0.009011105686952086,
+          "pred": 0
+        },
+        {
+          "case_type": "true_negative",
+          "row_index": 685,
+          "y_true": 0,
+          "score_calibrated": 0.1492698571402939,
+          "pred": 0
+        },
+        {
+          "case_type": "false_positive",
+          "row_index": 1414,
+          "y_true": 0,
+          "score_calibrated": 0.9054102654516273,
+          "pred": 1
+        },
+        {
+          "case_type": "false_positive",
+          "row_index": 334,
+          "y_true": 0,
+          "score_calibrated": 0.15113581190444214,
+          "pred": 1
+        },
+        {
+          "case_type": "false_negative",
+          "row_index": 606,
+          "y_true": 1,
+          "score_calibrated": 0.021029842743917313,
+          "pred": 0
+        },
+        {
+          "case_type": "false_negative",
+          "row_index": 1292,
+          "y_true": 1,
+          "score_calibrated": 0.14681831069803028,
+          "pred": 0
+        },
+        {
+          "case_type": "near_threshold",
+          "row_index": 1376,
+          "y_true": 0,
+          "score_calibrated": 0.2007149589416194,
+          "pred": 1
+        },
+        {
+          "case_type": "high_confidence_positive",
+          "row_index": 1964,
+          "y_true": 1,
+          "score_calibrated": 0.854747211798079,
+          "pred": 1
+        },
+        {
+          "case_type": "high_confidence_negative",
+          "row_index": 825,
+          "y_true": 0,
+          "score_calibrated": 0.04998357224347841,
+          "pred": 0
+        }
+      ],
+      "bucket_counts": {
+        "true_positive": 351,
+        "true_negative": 1048,
+        "false_positive": 549,
+        "false_negative": 61,
+        "near_threshold": 367,
+        "high_confidence_positive": 54,
+        "high_confidence_negative": 538,
+        "has_missing_features": 382
+      }
+    }
+  }
+}

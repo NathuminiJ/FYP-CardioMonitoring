@@ -1,0 +1,117 @@
+{
+  "experiment_id": "phase4-fast-20261218",
+  "thresholds": {
+    "A_multilead__dummy_majority__v1": {
+      "threshold": 0.5,
+      "selection": "fixed 0.5 dummy baseline",
+      "calibration": {
+        "method": "none"
+      },
+      "recall_target_met": false
+    },
+    "A_multilead__dummy_stratified__v1": {
+      "threshold": 0.5,
+      "selection": "fixed 0.5 dummy baseline",
+      "calibration": {
+        "method": "none"
+      },
+      "recall_target_met": false
+    },
+    "A_multilead__logistic_regression__v1": {
+      "threshold": 0.19684491903898024,
+      "selection": "validation fold 9",
+      "calibration": {
+        "method": "platt_logit",
+        "a": 0.875074775175334,
+        "b": -0.12225592709149632
+      },
+      "recall_target_met": true
+    },
+    "A_multilead__mlp__v1": {
+      "threshold": 0.14801887860504975,
+      "selection": "validation fold 9",
+      "calibration": {
+        "method": "platt_logit",
+        "a": 0.22208093995295222,
+        "b": -0.5097731166919026
+      },
+      "recall_target_met": true
+    },
+    "A_multilead__random_forest__v1": {
+      "threshold": 0.2676010491463201,
+      "selection": "validation fold 9",
+      "calibration": {
+        "method": "platt_logit",
+        "a": 1.7605804589179155,
+        "b": 0.40184627308143117
+      },
+      "recall_target_met": true
+    },
+    "A_multilead__xgboost__v1": {
+      "threshold": 0.2613757721281562,
+      "selection": "validation fold 9",
+      "calibration": {
+        "method": "platt_logit",
+        "a": 0.8808185094970251,
+        "b": 0.10099451057898758
+      },
+      "recall_target_met": true
+    },
+    "B_single_lead__dummy_majority__v1": {
+      "threshold": 0.5,
+      "selection": "fixed 0.5 dummy baseline",
+      "calibration": {
+        "method": "none"
+      },
+      "recall_target_met": false
+    },
+    "B_single_lead__dummy_stratified__v1": {
+      "threshold": 0.5,
+      "selection": "fixed 0.5 dummy baseline",
+      "calibration": {
+        "method": "none"
+      },
+      "recall_target_met": false
+    },
+    "B_single_lead__logistic_regression__v1": {
+      "threshold": 0.1655784529113267,
+      "selection": "validation fold 9",
+      "calibration": {
+        "method": "platt_logit",
+        "a": 0.96585370582919,
+        "b": -0.042168006965584696
+      },
+      "recall_target_met": true
+    },
+    "B_single_lead__mlp__v1": {
+      "threshold": 0.16846130364458095,
+      "selection": "validation fold 9",
+      "calibration": {
+        "method": "platt_logit",
+        "a": 0.6095257912013736,
+        "b": -0.43724165223182265
+      },
+      "recall_target_met": true
+    },
+    "B_single_lead__random_forest__v1": {
+      "threshold": 0.15085023184503468,
+      "selection": "validation fold 9",
+      "calibration": {
+        "method": "platt_logit",
+        "a": 1.2146708313152863,
+        "b": -0.6443127514710667
+      },
+      "recall_target_met": true
+    },
+    "B_single_lead__xgboost__v1": {
+      "threshold": 0.14948463660067182,
+      "selection": "validation fold 9",
+      "calibration": {
+        "method": "platt_logit",
+        "a": 0.9566641929111595,
+        "b": -0.02987941535509361
+      },
+      "recall_target_met": true
+    }
+  }
+}

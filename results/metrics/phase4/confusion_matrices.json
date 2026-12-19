@@ -1,0 +1,233 @@
+{
+  "experiment_id": "phase4-fast-20261218",
+  "matrices": {
+    "A_multilead__dummy_majority__v1": {
+      "pathway": "A_multilead",
+      "model_family": "dummy_majority",
+      "threshold": 0.5,
+      "matrix": [
+        [
+          1596,
+          0
+        ],
+        [
+          414,
+          0
+        ]
+      ],
+      "labels": [
+        "negative",
+        "positive"
+      ]
+    },
+    "A_multilead__dummy_stratified__v1": {
+      "pathway": "A_multilead",
+      "model_family": "dummy_stratified",
+      "threshold": 0.5,
+      "matrix": [
+        [
+          1262,
+          334
+        ],
+        [
+          324,
+          90
+        ]
+      ],
+      "labels": [
+        "negative",
+        "positive"
+      ]
+    },
+    "A_multilead__logistic_regression__v1": {
+      "pathway": "A_multilead",
+      "model_family": "logistic_regression",
+      "threshold": 0.19684491903898024,
+      "matrix": [
+        [
+          1371,
+          225
+        ],
+        [
+          66,
+          348
+        ]
+      ],
+      "labels": [
+        "negative",
+        "positive"
+      ]
+    },
+    "A_multilead__mlp__v1": {
+      "pathway": "A_multilead",
+      "model_family": "mlp",
+      "threshold": 0.14801887860504975,
+      "matrix": [
+        [
+          1352,
+          244
+        ],
+        [
+          71,
+          343
+        ]
+      ],
+      "labels": [
+        "negative",
+        "positive"
+      ]
+    },
+    "A_multilead__random_forest__v1": {
+      "pathway": "A_multilead",
+      "model_family": "random_forest",
+      "threshold": 0.2676010491463201,
+      "matrix": [
+        [
+          1428,
+          168
+        ],
+        [
+          61,
+          353
+        ]
+      ],
+      "labels": [
+        "negative",
+        "positive"
+      ]
+    },
+    "A_multilead__xgboost__v1": {
+      "pathway": "A_multilead",
+      "model_family": "xgboost",
+      "threshold": 0.2613757721281562,
+      "matrix": [
+        [
+          1462,
+          134
+        ],
+        [
+          62,
+          352
+        ]
+      ],
+      "labels": [
+        "negative",
+        "positive"
+      ]
+    },
+    "B_single_lead__dummy_majority__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "dummy_majority",
+      "threshold": 0.5,
+      "matrix": [
+        [
+          1596,
+          0
+        ],
+        [
+          414,
+          0
+        ]
+      ],
+      "labels": [
+        "negative",
+        "positive"
+      ]
+    },
+    "B_single_lead__dummy_stratified__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "dummy_stratified",
+      "threshold": 0.5,
+      "matrix": [
+        [
+          1262,
+          334
+        ],
+        [
+          324,
+          90
+        ]
+      ],
+      "labels": [
+        "negative",
+        "positive"
+      ]
+    },
+    "B_single_lead__logistic_regression__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "logistic_regression",
+      "threshold": 0.1655784529113267,
+      "matrix": [
+        [
+          1073,
+          523
+        ],
+        [
+          95,
+          319
+        ]
+      ],
+      "labels": [
+        "negative",
+        "positive"
+      ]
+    },
+    "B_single_lead__mlp__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "mlp",
+      "threshold": 0.16846130364458095,
+      "matrix": [
+        [
+          1055,
+          541
+        ],
+        [
+          74,
+          340
+        ]
+      ],
+      "labels": [
+        "negative",
+        "positive"
+      ]
+    },
+    "B_single_lead__random_forest__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "random_forest",
+      "threshold": 0.15085023184503468,
+      "matrix": [
+        [
+          1067,
+          529
+        ],
+        [
+          78,
+          336
+        ]
+      ],
+      "labels": [
+        "negative",
+        "positive"
+      ]
+    },
+    "B_single_lead__xgboost__v1": {
+      "pathway": "B_single_lead",
+      "model_family": "xgboost",
+      "threshold": 0.14948463660067182,
+      "matrix": [
+        [
+          1083,
+          513
+        ],
+        [
+          82,
+          332
+        ]
+      ],
+      "labels": [
+        "negative",
+        "positive"
+      ]
+    }
+  }
+}

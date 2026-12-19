@@ -1,0 +1,11 @@
+{"topic": "cardiomon/v1/devices/cm-sim-000001/status", "seq": 1, "boot_id": 201, "published_at_ms": 1797692386302, "mode": "live", "ok": true}
+{"topic": "cardiomon/v1/devices/cm-sim-000001/vitals", "seq": 1, "boot_id": 201, "published_at_ms": 1797692386303, "mode": "live", "ok": true}
+{"topic": "cardiomon/v1/devices/cm-sim-000001/heartbeat", "seq": 1, "boot_id": 201, "published_at_ms": 1797692386303, "mode": "live", "ok": true}
+{"topic": "cardiomon/v1/devices/cm-sim-000001/vitals", "seq": 2, "boot_id": 201, "published_at_ms": 1797692387314, "mode": "live", "ok": true}
+{"topic": "cardiomon/v1/devices/cm-sim-000001/heartbeat", "seq": 2, "boot_id": 201, "published_at_ms": 1797692387316, "mode": "live", "ok": true}
+{"topic": "cardiomon/v1/devices/cm-sim-000001/ecg", "seq": 1, "boot_id": 201, "published_at_ms": 1797692387419, "mode": "live", "ok": true}
+{"topic": "cardiomon/v1/devices/cm-sim-000001/vitals", "seq": 3, "boot_id": 201, "published_at_ms": 1797692388432, "mode": "live", "ok": true}
+{"topic": "cardiomon/v1/devices/cm-sim-000001/heartbeat", "seq": 3, "boot_id": 201, "published_at_ms": 1797692388433, "mode": "live", "ok": true}
+{"topic": "cardiomon/v1/devices/cm-sim-000001/vitals", "seq": 4, "boot_id": 201, "published_at_ms": 1797692389443, "mode": "live", "ok": true}
+{"topic": "cardiomon/v1/devices/cm-sim-000001/heartbeat", "seq": 4, "boot_id": 201, "published_at_ms": 1797692389446, "mode": "live", "ok": true}
+{"topic": "cardiomon/v1/devices/cm-sim-000001/status", "seq": 2, "boot_id": 201, "published_at_ms": 1797692389447, "mode": "live", "ok": true}
