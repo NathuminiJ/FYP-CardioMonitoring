@@ -22,7 +22,7 @@ Status labels follow [system-architecture.md](documentation/architecture/system-
 |---|---|---|
 | 1. Foundation | Environment, structure, Python stack, skeleton apps, backend health, MQTT, dataset acquisition, contracts, automation, documentation | **Complete.** iOS simulator run is blocked (see §4). |
 | 2. Data and models | PTB-XL validation, label engineering, patient-separated partitions, preprocessing/SQI, clinical + single-lead feature tables, QA and figures | **Complete (verified)** |
-| 3. Device, XAI and alerts | ESP32 firmware, connectivity, SHAP/LIME execution, alerting, symptoms/weights, full dashboard/app screens | Planned / partial (SHAP/LIME readiness only; firmware/simulator not implemented) |
+| 3. Device, XAI and alerts | ESP32 firmware, connectivity, SHAP/LIME execution, alerting, symptoms/weights, full dashboard/app screens | Partial (Phase 5 fast-profile SHAP/LIME executed for frozen selected models; backend/UI integration and alerting pending; firmware/simulator not implemented) |
 | 4. Evaluation and hardening | Comparative ML training/evaluation, explanation execution, alerting and system evaluation; demonstration; final submission | **Partially complete**: fast-profile training + frozen fold-10 evaluation + figures/report done; extended tuning, SHAP/LIME execution, system integration pending |
 
 The detailed roadmap is in [system-architecture.md §9](documentation/architecture/system-architecture.md#9-phase-roadmap).
@@ -36,7 +36,7 @@ The detailed roadmap is in [system-architecture.md §9](documentation/architectu
 | MQTT broker (Mosquitto 2.1.4, `127.0.0.1:1883`) | **IMPLEMENTED (local development)** | Loopback only; QoS 1 publish-subscribe verified. Authenticated TLS template validated but not in use. |
 | PTB-XL 1.0.3 acquisition | **IMPLEMENTED** | Metadata and all 21,799 100 Hz records downloaded and SHA-256 verified (43,605 files) |
 | ML engine: preprocessing, features, QA and pipeline | **IMPLEMENTED (Phases 2–4 fast profile)** | PTB-XL pipeline + leakage-safe training/evaluation/inference for A/B pathways. `phase4-fast-20261218` frozen and evaluated on sealed fold 10 (actual metrics in `results/metrics/phase4/`). |
-| XAI engine (SHAP, LIME) | PARTIAL (readiness implemented) | Training-only background/LIME prediction-function readiness generated for selected models; SHAP/LIME explanation results not yet executed/reported |
+| XAI engine (SHAP, LIME) | **IMPLEMENTED (Phase 5 fast profile)** | Actual SHAP/LIME explanations generated for frozen selected clinical XGBoost and wearable Random Forest (validation fold, training-only background). Metrics/figures/manifests in `results/metrics/phase5/`, `results/figures/phase5/`. No model retraining. |
 | Early-warning engine | PLANNED (Phase 3) | Alert contract C10 specified |
 | Cardio Track (Laravel, `127.0.0.1:8000`) | **IMPLEMENTED (skeleton)** | System-status page with live backend health and a Chart.js chart. Clinical features are planned. |
 | Heart Guard (Flutter) | **IMPLEMENTED (skeleton, web on `localhost:3000`)**; iOS **BLOCKED** | System-status screen with live backend health. iOS needs the Xcode first-launch tasks (U1). |
@@ -79,7 +79,15 @@ Verified after the Copilot interruption: processed PTB-XL v1 outputs are complet
 - Executed `phase4-fast-20261218` (bounded fast profile): 8 primary models + 2 dummy baselines per pathway, grouped CV on folds 1–8, threshold/calibration selection on fold 9, frozen manifest/checksum, then one sealed fold-10 evaluation.
 - Actual held-out results (research proxy only): clinical Pathway A best XGBoost ROC-AUC 0.9588 / recall 0.8502 / specificity 0.9160; wearable Pathway B best-by-validation Random Forest ROC-AUC 0.8260 / recall 0.8116 / specificity 0.6685 (XGBoost slightly higher test ROC-AUC 0.8314 but was not selected because selection was frozen before test). No wearable primary model met ROC-AUC>=0.85.
 - Artifacts: `results/metrics/phase4/`, `results/figures/phase4/`, `documentation/evidence/phase4-research-results.md`, explainability readiness under `results/experiments/phase4-fast-20261218/explainability/`. Model binaries are gitignored.
-- Not done: extended-profile tuning, SHAP/LIME executed explanations, wearable simulator/firmware, NHK clinical validation, end-to-end latency claim.
+- Not done: extended-profile tuning, SHAP/LIME extended stability/permutation study, backend/UI explanation integration, wearable simulator/firmware, NHK clinical validation, end-to-end latency claim.
+
+## 3c. Phase 5 explainability status (19 December 2026)
+
+- Executed fast-profile SHAP/LIME for frozen selected models only (`A_multilead__xgboost__v1`, `B_single_lead__random_forest__v1`); no retraining, no threshold changes.
+- SHAP: TreeSHAP interventional, probability output space, training-only background (100), validation evaluation (150). Additivity max abs error 1.56e-07 (clinical) / 2.52e-05 (wearable).
+- LIME: Tabular LIME, 500 perturbations, 6 cases/model. Local surrogate fidelity poor for clinical (mean abs error 0.681) and moderate for wearable (0.322); treat as directional local evidence.
+- Agreement/stability/latency measured (see `results/metrics/phase5/`). SHAP single-explanation mean 9.6 ms clinical / 94.7 ms wearable; LIME 81.9 ms / 30.4 ms (explanation only, not end-to-end alert latency).
+- Artifacts: `results/metrics/phase5/*`, `results/figures/phase5/*`, `results/experiments/phase5/explainability_manifest.json`, report `documentation/evidence/phase5-research-results.md`.
 
 ## 4. Open blockers and user actions
 

@@ -6,6 +6,18 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 Phase 4 fast-profile comparative ML run executed (`phase4-fast-20261218`) after explicit training authorisation. See `documentation/testing/phase4-testing-report.md` and `documentation/evidence/phase4-research-results.md`.
 
+Phase 5 fast-profile SHAP/LIME explainability executed for frozen selected models only (no retraining). See `documentation/testing/phase5-testing-report.md` and `documentation/evidence/phase5-research-results.md`.
+
+### Added (Phase 5, local)
+- `ml_engine/explainability/engine.py`, `schema.py`, `service.py` for SHAP/LIME generation, validation, and backend-facing cached explanation responses.
+- `scripts/run_phase5.py`, `scripts/run_phase5_demo.sh`, `tests/ml_engine/test_phase5_explainability.py`.
+- Phase 5 docs: architecture/log/results/testing report and TDR-051.
+
+### Results (Phase 5 actual, PTB-XL proxy only)
+- Clinical XGBoost SHAP: additivity max abs error 1.56e-07; mean single explanation 9.61 ms.
+- Wearable RF SHAP: additivity max abs error 2.52e-05; mean single explanation 94.69 ms.
+- LIME local surrogate fidelity poor/moderate (clinical mean abs error 0.681, wearable 0.322); used as directional local evidence only.
+
 ### Added (Phase 4, uncommitted follow-up work in progress)
 - Leakage-safe Phase 4 modules: `ml_engine/models/{data,pipelines,artifact}.py`, `ml_engine/evaluation/{metrics,thresholds,bootstrap,calibration}.py`, `ml_engine/inference/phase4.py`, `ml_engine/explainability/readiness.py`.
 - Orchestration/reporting: `scripts/run_phase4.py`, `scripts/generate_phase4_figures.py`, `scripts/generate_phase4_report.py`, `ml_engine/visualization/phase4.py`, `ml_engine/reporting/phase4_report.py`.

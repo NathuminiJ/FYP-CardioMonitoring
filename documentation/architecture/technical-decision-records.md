@@ -553,3 +553,10 @@ Phase numbers follow the Phase 2–3 brief: Phases 2–3 are the dataset, prepro
 * **Decision.** Frozen artifacts store the fitted pipeline, exact feature order, threshold, calibration and metadata, with a SHA-256 checked on load. `Phase4InferenceService` returns structured errors and timing, and rejects forbidden columns. SHAP background records are sampled from training data only; LIME uses the frozen prediction function. No explanation result is reported before Phase 5 executes it.
 * **Consequences.** (+) Inference reproduces the evaluated pipeline; explanation inputs cannot leak validation/test rows into the background. (−) Artifact binaries are excluded from Git and must be regenerated from the documented command.
 * **Evidence.** `ml_engine/models/artifact.py`, `ml_engine/inference/phase4.py`, `ml_engine/explainability/readiness.py`.
+
+## TDR-051: Phase 5 SHAP/LIME explanation scope and output space
+* **Date.** 2026-12-19.
+* **Status.** Accepted (fast demonstration profile executed).
+* **Context.** Frozen Phase 4 models are tree ensembles (XGBoost, Random Forest) with training-fold preprocessing and post-hoc Platt calibration. Explanations must be faithful to deployed behaviour but also auditable.
+* **Decision.** Use TreeSHAP interventional explanations in uncalibrated positive-class probability space for additivity checks; also report calibrated deployed score and thresholded class. Use training-only background samples. Use LIME Tabular on transformed features with recorded perturbation settings. Validation fold 9 used only for exploratory explanations; test fold 10 not used.
+* **Consequences.** SHAP additivity can be checked directly against estimator probabilities. LIME may diverge locally (observed for clinical model) and is treated as directional local surrogate evidence, not fidelity proof.
