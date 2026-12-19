@@ -6,8 +6,7 @@ import '../models/backend_health.dart';
 import '../state/backend_health_controller.dart';
 import '../widgets/latency_chart.dart';
 
-/// Phase 1 screen: live status of the CardioMonitoring backend. No patient or
-/// physiological data is shown (monitoring features arrive in later phases).
+/// Live status of the CardioMonitoring backend services (no patient data).
 class SystemStatusScreen extends StatelessWidget {
   const SystemStatusScreen({super.key});
 
@@ -17,7 +16,7 @@ class SystemStatusScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Heart Guard'),
+        title: const Text('Service status'),
         actions: [
           IconButton(
             tooltip: 'Refresh status',
@@ -36,9 +35,8 @@ class SystemStatusScreen extends StatelessWidget {
             Text('System status', style: textTheme.headlineSmall),
             const SizedBox(height: 4),
             Text(
-              'Phase 1 foundation: this screen shows the live status of the '
-              'CardioMonitoring backend. Monitoring features are added in later '
-              'phases; no patient or physiological data is shown here.',
+              'Live status of the CardioMonitoring backend services used by '
+              'Heart Guard. No patient or physiological data is shown here.',
               style: textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),

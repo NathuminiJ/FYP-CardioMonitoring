@@ -85,6 +85,21 @@ final class Display
         return $value ? ucfirst(str_replace('_', ' ', $value)) : self::UNAVAILABLE;
     }
 
+    /**
+     * Patient-reported severity is stored as an integer 1-3 (Heart Guard: mild/moderate/severe).
+     *
+     * @return array{label: string, tone: string}
+     */
+    public static function severity(mixed $severity): array
+    {
+        return match ((int) $severity) {
+            1 => ['label' => 'Mild', 'tone' => 'slate'],
+            2 => ['label' => 'Moderate', 'tone' => 'amber'],
+            3 => ['label' => 'Severe', 'tone' => 'red'],
+            default => ['label' => $severity === null ? 'Severity not given' : 'Severity '.$severity, 'tone' => 'slate'],
+        };
+    }
+
     public static function priorityTone(?string $priority): string
     {
         return match ($priority) {

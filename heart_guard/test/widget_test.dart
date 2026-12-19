@@ -1,16 +1,21 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:heart_guard/app.dart';
+import 'package:heart_guard/screens/system_status_screen.dart';
 import 'package:heart_guard/services/health_api.dart';
+import 'package:heart_guard/state/backend_health_controller.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import 'support/health_fixtures.dart';
 
-HeartGuardApp _app(MockClient client) => HeartGuardApp(
-  healthApi: HealthApi(client: client, baseUrl: 'http://127.0.0.1:5001/api/v1'),
+Widget _app(MockClient client) => ChangeNotifierProvider(
+  create: (_) => BackendHealthController(
+    HealthApi(client: client, baseUrl: 'http://127.0.0.1:5001/api/v1'),
+  )..refresh(),
+  child: const MaterialApp(home: SystemStatusScreen()),
 );
 
 void main() {

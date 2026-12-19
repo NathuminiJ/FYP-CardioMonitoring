@@ -233,7 +233,7 @@
         @forelse ($symptoms as $s)
             <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-2.5 last:border-0">
                 <div><p class="text-sm font-medium text-navy-900">{{ Display::label($s['symptom_code']) }}</p>@if ($s['notes'])<p class="text-xs text-slate-500">{{ $s['notes'] }}</p>@endif</div>
-                <div class="text-right"><x-badge :tone="in_array($s['severity'], ['severe'], true) ? 'red' : (($s['severity'] ?? '') === 'moderate' ? 'amber' : 'slate')">{{ Display::label($s['severity']) }}</x-badge><p class="mt-0.5 text-[11px] text-slate-400">{{ Display::time($s['reported_at']) }}</p></div>
+                <div class="text-right">@php($sev = Display::severity($s['severity'] ?? null))<x-badge :tone="$sev['tone']">{{ $sev['label'] }}</x-badge><p class="mt-0.5 text-[11px] text-slate-400">{{ Display::time($s['reported_at']) }}</p></div>
             </div>
         @empty
             <x-empty icon="clipboard" title="No symptom reports" />
