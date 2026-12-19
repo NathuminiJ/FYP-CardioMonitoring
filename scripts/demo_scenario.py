@@ -34,7 +34,9 @@ STABLE_ECG_ID = 3
 ELEVATED_ECG_ID = 17
 
 
-def call(method: str, path: str, token: str | None = None, body: dict[str, Any] | None = None, timeout: float = 60) -> dict[str, Any]:
+def call(
+    method: str, path: str, token: str | None = None, body: dict[str, Any] | None = None, timeout: float = 60
+) -> dict[str, Any]:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(f"{API}{path}", data=data, method=method)  # noqa: S310 - fixed local API URL
     req.add_header("Accept", "application/json")
@@ -79,12 +81,29 @@ def boot_id() -> int:
 
 def simulate(scenario: str, iterations: int, ecg_id: int = STABLE_ECG_ID) -> None:
     cmd = [
-        sys.executable, "-m", "wearable.simulator", "run", "--scenario", scenario, "--device", DEVICE,
-        "--boot-id", str(boot_id()), "--interval", "1", "--iterations", str(iterations),
-        "--ecg-id", str(ecg_id), "--seed", "7",
+        sys.executable,
+        "-m",
+        "wearable.simulator",
+        "run",
+        "--scenario",
+        scenario,
+        "--device",
+        DEVICE,
+        "--boot-id",
+        str(boot_id()),
+        "--interval",
+        "1",
+        "--iterations",
+        str(iterations),
+        "--ecg-id",
+        str(ecg_id),
+        "--seed",
+        "7",
     ]
     print(f"→ wearable simulator scenario {scenario} ({iterations} messages, device {DEVICE})")
-    result = subprocess.run(cmd, cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT)}, capture_output=True, text=True, timeout=180)  # noqa: S603
+    result = subprocess.run(  # noqa: S603 - fixed argv built from local constants
+        cmd, cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT)}, capture_output=True, text=True, timeout=180
+    )
     if result.returncode != 0:
         raise SystemExit(f"Simulator failed:\n{result.stderr[-1500:]}")
     published = sum(1 for line in result.stdout.splitlines() if line.startswith("[publish] ok=True"))
@@ -107,15 +126,23 @@ def existing_ecg_ids(token: str, patient_id: str) -> set[str]:
 
 
 def analyse(token: str, patient_id: str, recording: dict[str, Any]) -> None:
-    print(f"→ ECG recording {recording['recording_id']} ({recording.get('source_ref') or recording.get('data_origin')})")
-    pred = data_of(call("POST", f"/ecg/{recording['recording_id']}/infer", token, {"pathway": "B_single_lead", "model_id": MODEL_ID}))
+    print(
+        f"→ ECG recording {recording['recording_id']} ({recording.get('source_ref') or recording.get('data_origin')})"
+    )
+    pred = data_of(
+        call(
+            "POST", f"/ecg/{recording['recording_id']}/infer", token, {"pathway": "B_single_lead", "model_id": MODEL_ID}
+        )
+    )
     pred = pred.get("prediction", pred)
     above = "ABOVE" if pred.get("predicted_class") == 1 else "below"
     print(
         f"  frozen model {pred.get('model_id')}: calibrated score {pred.get('score'):.4f} "
         f"vs threshold {pred.get('threshold'):.6f} → {above} threshold (experimental, not a diagnosis)"
     )
-    exp = data_of(call("POST", f"/predictions/{pred['prediction_id']}/explanations", token, {"method": "SHAP"}, timeout=120))
+    exp = data_of(
+        call("POST", f"/predictions/{pred['prediction_id']}/explanations", token, {"method": "SHAP"}, timeout=120)
+    )
     exp_id = exp.get("explanation_id")
     print(f"  SHAP explanation {exp_id} status={exp.get('status')}")
     review(token, patient_id, pred["prediction_id"], exp_id)
@@ -140,8 +167,14 @@ def publish_offline() -> None:
     from wearable.simulator.payloads import status_payload, status_topic
 
     payload = status_payload(device_id=DEVICE, boot_id=boot_id(), seq=1, state="offline", reason="demo_disconnect")
-    publish.single(status_topic(DEVICE), json.dumps(payload), qos=1, retain=True,
-                   hostname=os.getenv("MQTT_HOST", "127.0.0.1"), port=int(os.getenv("MQTT_PORT", "1883")))
+    publish.single(
+        status_topic(DEVICE),
+        json.dumps(payload),
+        qos=1,
+        retain=True,
+        hostname=os.getenv("MQTT_HOST", "127.0.0.1"),
+        port=int(os.getenv("MQTT_PORT", "1883")),
+    )
     print(f"→ published retained offline status for {DEVICE}")
 
 

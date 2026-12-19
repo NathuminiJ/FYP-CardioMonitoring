@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -20,12 +21,12 @@ class ClinicianDashboardTest extends TestCase
     }
 
     /** @param array<string, mixed>|null $data */
-    private function ok(?array $data, int $status = 200): \GuzzleHttp\Promise\PromiseInterface
+    private function ok(?array $data, int $status = 200): PromiseInterface
     {
         return Http::response(['success' => true, 'data' => $data, 'error' => null, 'meta' => ['request_id' => 'req-test']], $status);
     }
 
-    private function apiError(int $status, string $code, string $message): \GuzzleHttp\Promise\PromiseInterface
+    private function apiError(int $status, string $code, string $message): PromiseInterface
     {
         return Http::response(['success' => false, 'data' => null, 'error' => ['code' => $code, 'message' => $message], 'meta' => []], $status);
     }

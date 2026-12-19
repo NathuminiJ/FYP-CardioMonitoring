@@ -107,7 +107,7 @@ heart_guard_web_ok() {
 
 dashboard_page_ok() {
   local html
-  html="$(curl -fsS --max-time 10 "http://$DASHBOARD_HOST:$DASHBOARD_PORT/")" || return 1
+  html="$(curl -fsSL --max-time 10 "http://$DASHBOARD_HOST:$DASHBOARD_PORT/")" || return 1
   echo "GET / -> 200 ($(printf '%s' "$html" | wc -c | tr -d ' ') bytes)"
   printf '%s' "$html" | grep -q "Cardio Track" || { echo "page does not contain 'Cardio Track'"; return 1; }
 }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\BackendSessionExpired;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\Cache;
 
@@ -147,7 +148,7 @@ class CardioMonSession
 
                     return $new;
                 });
-        } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+        } catch (LockTimeoutException) {
             return null;
         }
     }
