@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import secrets
 import time
 from pathlib import Path
 
@@ -405,10 +406,21 @@ def test_mqtt_ingestion_via_broker(tmp_path, monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "phase6-mqtt-test-secret-0123456789abcdef")
     monkeypatch.setenv("JWT_SECRET_KEY", "phase6-mqtt-test-jwt-secret-0123456789abcdef")
     mqtt_app = __import__("backend.app", fromlist=["create_app"]).create_app("development")
+    # The broker is shared with any running demo subscriber, so publish under a device ID that exists only in
+    # this temporary database; otherwise the zero-valued fixture is also ingested into the live demo database.
+    demo_device_ids = {"cm-sim-000001", "cm-sim-000002", "cm-sim-000003"}
+    test_device_id = next(d for d in (f"cm-sim-{secrets.token_hex(3)}" for _ in range(10)) if d not in demo_device_ids)
     with mqtt_app.app_context():
+        from backend.database.models.device import Device
         from backend.services.demo import seed_demo
 
         seed_demo(environment="testing")
+        device = db.session.scalar(db.select(Device).where(Device.device_id == "cm-sim-000001"))
+        device.device_id = test_device_id
+        db.session.commit()
+        seeded_ids = set(db.session.scalars(db.select(Device.device_id)))
+    assert test_device_id in seeded_ids
+    assert not seeded_ids & {"cm-sim-000001"}, "broker test must not publish as the live demo device"
 
     env = {
         **os.environ,
@@ -430,8 +442,8 @@ def test_mqtt_ingestion_via_broker(tmp_path, monkeypatch):
     )
     try:
         time.sleep(1.5)
-        payload = _vitals(seq=777)
-        topic = "cardiomon/v1/devices/cm-sim-000001/vitals"
+        payload = {**_vitals(seq=777), "device_id": test_device_id}
+        topic = f"cardiomon/v1/devices/{test_device_id}/vitals"
         publish.single(topic, json.dumps(payload), hostname="127.0.0.1", port=int(port_env), qos=1)
         publish.single(topic, json.dumps(payload), hostname="127.0.0.1", port=int(port_env), qos=1)
         deadline = time.time() + 5
