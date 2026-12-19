@@ -4,11 +4,11 @@
 |---|---|
 | Project | Explainable AI-Based Remote Cardiovascular Risk Monitoring and Early Warning Framework for Post-Discharge ACS Patients Using Wearable Multi-Modal Physiological Data |
 | Student | W.M. Nathumini Pramuditha Jayathilake (CB012526) |
-| Status as of | **Friday 18 December 2026** |
-| Version | **0.2.0 + Phase 4 ML execution (fast profile)**: Phase 1–3 complete/verified; Phase 4 comparative training/evaluation executed for `phase4-fast-20261218`. See [CHANGELOG.md](CHANGELOG.md). |
-| Next milestones | System demonstration on **Sunday 20 December 2026**. Extended optimisation, SHAP/LIME execution, alerting integration and final submission in the following week. |
+| Status as of | **Saturday 19 December 2026** |
+| Version | **Phase 6 backend integration (local completion commit)**: Phase 1–5 complete/verified through their fast profiles; frozen Phase 4 models and Phase 5 SHAP/LIME explanations now reachable through the Flask/SQLite API. See [CHANGELOG.md](CHANGELOG.md). |
+| Next milestones | System demonstration on **Sunday 20 December 2026**. Extended optimisation, early-warning rules, wearable simulator/firmware and final submission in the following week. |
 
-> **Research prototype.** This is not a medical device. No clinical, machine-learning or explanation functionality exists yet. Future model outputs will be experimental classification scores, not clinically validated predictions of post-discharge deterioration.
+> **Research prototype.** This is not a medical device. The model outputs exposed by the API are experimental MI-proxy classification scores from frozen research models, not clinically validated predictions of post-discharge deterioration. Telemetry is synthetic and ECG replays come from public PTB-XL; no NHK or physical-wearable clinical data is used.
 
 Status labels follow [system-architecture.md](documentation/architecture/system-architecture.md):
 
@@ -22,8 +22,10 @@ Status labels follow [system-architecture.md](documentation/architecture/system-
 |---|---|---|
 | 1. Foundation | Environment, structure, Python stack, skeleton apps, backend health, MQTT, dataset acquisition, contracts, automation, documentation | **Complete.** iOS simulator run is blocked (see §4). |
 | 2. Data and models | PTB-XL validation, label engineering, patient-separated partitions, preprocessing/SQI, clinical + single-lead feature tables, QA and figures | **Complete (verified)** |
-| 3. Device, XAI and alerts | ESP32 firmware, connectivity, SHAP/LIME execution, alerting, symptoms/weights, full dashboard/app screens | Partial (Phase 5 fast-profile SHAP/LIME executed for frozen selected models; backend/UI integration and alerting pending; firmware/simulator not implemented) |
-| 4. Evaluation and hardening | Comparative ML training/evaluation, explanation execution, alerting and system evaluation; demonstration; final submission | **Partially complete**: fast-profile training + frozen fold-10 evaluation + figures/report done; extended tuning, SHAP/LIME execution, system integration pending |
+| 3. Device, XAI and alerts | ESP32 firmware, connectivity, SHAP/LIME execution, alerting, symptoms/weights, full dashboard/app screens | Partial (Phase 5 SHAP/LIME executed; Phase 6 backend APIs for alerts/symptoms/weights done, UI integration and early-warning rules still pending; firmware/simulator not implemented) |
+| 4. Evaluation and hardening | Comparative ML training/evaluation, explanation execution, alerting and system evaluation; demonstration; final submission | **Partially complete**: fast-profile training + frozen fold-10 evaluation + figures/report done; extended tuning pending |
+| 5. Explainability | SHAP/LIME execution for frozen selected models | **Complete (fast profile)**: actual SHAP/LIME for both pinned models, no retraining; stability/permutation study deferred |
+| 6. Backend integration | Auth, patient/device APIs, C4 telemetry, MQTT subscriber, frozen inference, explanations, clinical workflows, health | **Complete (essential vertical slice, verified)**: 14 focused tests, deterministic demo, full suite green; async jobs/admin/performance deferred |
 
 The detailed roadmap is in [system-architecture.md §9](documentation/architecture/system-architecture.md#9-phase-roadmap).
 
@@ -31,9 +33,10 @@ The detailed roadmap is in [system-architecture.md §9](documentation/architectu
 
 | Component | Status | Notes |
 |---|---|---|
-| Backend API (Flask, `127.0.0.1:5001`) | **IMPLEMENTED (foundation)** | `GET /api/v1/health` with real database and broker checks; response envelope, structured errors, security headers. Domain endpoints are planned. |
-| Database (SQLite) | **IMPLEMENTED (connectivity only)** | No domain tables yet |
-| MQTT broker (Mosquitto 2.1.4, `127.0.0.1:1883`) | **IMPLEMENTED (local development)** | Loopback only; QoS 1 publish-subscribe verified. Authenticated TLS template validated but not in use. |
+| Backend API (Flask, `127.0.0.1:5001`) | **IMPLEMENTED (Phase 6 vertical slice)** | JWT auth (login/refresh/logout/me), patients, devices/assignment, C4 telemetry mirror, raw ECG and precomputed-feature inference, SHAP/LIME explanations, alerts/notifications, symptoms/weights, dashboard summary; envelope, structured errors, request IDs, RBAC, patient isolation. |
+| Database (SQLite) | **IMPLEMENTED (domain schema)** | ≥14 tables with foreign keys and `PRAGMA foreign_key_check` clean; idempotent telemetry; audit and revoked-token persistence. Local DBs are gitignored. |
+| MQTT broker (Mosquitto 2.1.4, `127.0.0.1:1883`) | **IMPLEMENTED (local development)** | Loopback only; QoS 1 publish-subscribe verified (10/10). Authenticated TLS template validated but not in use. |
+| MQTT ingestion (dedicated `backend/mqtt_ingest.py`) | **IMPLEMENTED (Phase 6)** | Bounded queue/single DB worker, topic/identity match, registered/assigned-device checks, reconnection, graceful shutdown, no inference in callbacks; verified by broker round-trip test. |
 | PTB-XL 1.0.3 acquisition | **IMPLEMENTED** | Metadata and all 21,799 100 Hz records downloaded and SHA-256 verified (43,605 files) |
 | ML engine: preprocessing, features, QA and pipeline | **IMPLEMENTED (Phases 2–4 fast profile)** | PTB-XL pipeline + leakage-safe training/evaluation/inference for A/B pathways. `phase4-fast-20261218` frozen and evaluated on sealed fold 10 (actual metrics in `results/metrics/phase4/`). |
 | XAI engine (SHAP, LIME) | **IMPLEMENTED (Phase 5 fast profile)** | Actual SHAP/LIME explanations generated for frozen selected clinical XGBoost and wearable Random Forest (validation fold, training-only background). Metrics/figures/manifests in `results/metrics/phase5/`, `results/figures/phase5/`. No model retraining. |
@@ -48,15 +51,17 @@ Versions and responsibilities for each component are in the [component catalogue
 
 ## 3. Latest verification
 
-The latest full run of `scripts/run_tests.sh` passed all checks (2026-12-19):
+The latest full run of `scripts/run_tests.sh` passed all checks (2026-12-19, final run after the health/settings/bootstrap edits):
 
-- ruff lint and format
-- **262 pytest tests**; full `backend+ml_engine` branch coverage **55%** (broader denominator including Phase 4 orchestration/report/figure scripts)
+- ruff lint and format (all 180 files formatted)
+- **280 pytest tests**; full `backend+ml_engine` branch coverage **58%** (broader denominator including Phase 4 orchestration/report/figure scripts)
 - Pint
-- **5 PHPUnit tests**: 4 feature tests and the Laravel scaffold example
-- `flutter analyze`
+- **5 PHPUnit tests, 19 assertions**: 4 feature tests and the Laravel scaffold example
+- `flutter analyze` (no issues)
 - **15 Flutter tests**
-- live probes of the backend, dashboard, web app and MQTT
+- live probes of the backend (`healthy`, including `frozen_models`), dashboard, web app and MQTT (**10/10** QoS 1 messages, in order)
+
+The focused Phase 6 suite (`tests/backend/test_phase6.py`) is **14 passed**. See the [Phase 6 testing report](documentation/testing/phase6-testing-report.md) and the committed evidence excerpt `documentation/evidence/phase6/run_tests_summary.txt`.
 
 Phase 4 fast-profile experiment (`phase4-fast-20261218`) was executed with authorised gate, frozen manifest/checksums, and sealed fold-10 evaluation. Actual held-out results are recorded in `results/metrics/phase4/heldout_test_results.csv` and summarised in `documentation/testing/phase4-testing-report.md`.
 
@@ -89,6 +94,14 @@ Verified after the Copilot interruption: processed PTB-XL v1 outputs are complet
 - Agreement/stability/latency measured (see `results/metrics/phase5/`). SHAP single-explanation mean 9.6 ms clinical / 94.7 ms wearable; LIME 81.9 ms / 30.4 ms (explanation only, not end-to-end alert latency).
 - Artifacts: `results/metrics/phase5/*`, `results/figures/phase5/*`, `results/experiments/phase5/explainability_manifest.json`, report `documentation/evidence/phase5-research-results.md`.
 
+## 3d. Phase 6 backend integration status (19 December 2026)
+
+- Essential vertical slice complete and verified: JWT auth/RBAC and patient isolation; patient/device registration and assignment; C4 telemetry validation with null/zero preservation and idempotence; dedicated MQTT subscriber with reconnection, bounded queue and safe sessions; raw PTB-XL mV replay through the frozen Phase 3 pipeline; precomputed-feature research pathway; SHAP (primary)/LIME (secondary) endpoints; alerts, symptoms, weights and dashboard summary; health with non-critical `frozen_models` check.
+- Explicit model contract: only `A_multilead__xgboost__v1` (397 features) and `B_single_lead__random_forest__v1` (45 features), schema `1.0.0`; manifest SHA-256 sidecar and per-artifact/schema checksums verified before load; exact feature names/order required; no feature-count inference and no threshold changes.
+- C4 identity is the internal registered-device UUID; `(device_id, boot_id, stream, seq)` is unique; unregistered/unassigned devices rejected; MQTT callbacks perform no inference.
+- Evidence: 14 focused tests, demo `PHASE 6 DEMO PASSED`, live health `healthy` with `frozen_models` up, full suite 280 passed / 58% coverage, PHPUnit 5/19, Flutter 15, MQTT 10/10. See [Phase 6 architecture](documentation/architecture/phase6-backend-integration.md), [testing report](documentation/testing/phase6-testing-report.md), [development log](documentation/evidence/phase6-development-log.md) and [research results](documentation/evidence/phase6-research-results.md).
+- Deferred: optional async explanation jobs, Flask-Migrate, Redis/Celery, expanded admin tooling and performance work. No retraining and no Phase 1–5 artefact was deleted or regenerated.
+
 ## 4. Open blockers and user actions
 
 | ID | Item | Impact | Action required (owner) |
@@ -109,16 +122,19 @@ Not blockers:
 
 ## 5. Schedule risk
 
-The demonstration is close; Phase 4 fast-profile ML training/evaluation is complete for PTB-XL research proxy models, but SHAP/LIME execution, simulator/device integration and clinical validation are not. For the demonstration, present only executed results: PTB-XL proxy metrics, frozen manifest/checksum, figures, and model-only inference benchmark. Do not present post-discharge ACS prediction, wearable diagnostic accuracy, NHK/clinical validation, or end-to-end alert latency as completed.
+The demonstration is close. Phase 4 fast-profile ML training/evaluation, Phase 5 SHAP/LIME for the frozen models and the Phase 6 backend vertical slice are complete. For the demonstration, present only executed results: PTB-XL proxy metrics, frozen manifest/checksum, figures, the frozen model inference with a genuine SHAP explanation, labelled synthetic telemetry through MQTT, and measured local processing latencies. Do **not** present post-discharge ACS prediction, wearable diagnostic accuracy, NHK/clinical validation, physical-device latency, or end-to-end alert latency as completed.
 
-1. Simulator (C3–C5) → MQTT → backend ingestion and storage → Cardio Track live chart.
-2. One baseline model on PTB-XL with the recommended patient-level folds (train 1–8, validation 9, test 10), with real metrics and a genuine SHAP explanation of a test-set prediction.
+Demonstration path verified locally:
 
-The remaining features can then be completed and evaluated in the following week.
+1. synthetic telemetry (C4) → MQTT → dedicated subscriber → SQLite → Cardio Track/API summary;
+2. real PTB-XL mV replay → Phase 3 preprocessing/features → frozen wearable model → genuine SHAP explanation → patient/clinician access checks.
+
+Still planned after the demonstration: wearable simulator/firmware, early-warning rules and false-positive suppression, extended tuning/stability study, and NHK clinical validation.
 
 ## 6. Where to find things
 
 - [Documentation index](documentation/README.md)
 - [Installation guide](documentation/user-guide/installation-guide.md)
-- [Development log](documentation/evidence/development-log.md)
+- [Overall development log](documentation/evidence/development-log.md)
+- [Phase 6 architecture](documentation/architecture/phase6-backend-integration.md), [testing report](documentation/testing/phase6-testing-report.md), [development log](documentation/evidence/phase6-development-log.md), [research results](documentation/evidence/phase6-research-results.md) and [raw evidence](documentation/evidence/phase6/)
 - [Research limitations](documentation/requirements/research-limitations.md)

@@ -1,0 +1,41 @@
+{
+    "success": true,
+    "data": {
+        "status": "healthy",
+        "service": "cardiomonitoring-backend",
+        "version": "0.1.0",
+        "api_version": "v1",
+        "environment": "development",
+        "timestamp": "2026-12-19T08:16:39.095145Z",
+        "uptime_seconds": 287.453,
+        "checks": {
+            "database": {
+                "status": "up",
+                "critical": true,
+                "check": "sql_select_1",
+                "latency_ms": 0.327,
+                "detail": null
+            },
+            "mqtt_broker": {
+                "status": "up",
+                "critical": false,
+                "check": "tcp_connect",
+                "latency_ms": 0.219,
+                "detail": "127.0.0.1:1883"
+            },
+            "frozen_models": {
+                "status": "up",
+                "critical": false,
+                "check": "manifest_sha256_and_artifacts",
+                "latency_ms": 0.4,
+                "detail": "phase4-fast-20261218: manifest SHA-256 verified; artifacts loaded"
+            }
+        }
+    },
+    "error": null,
+    "meta": {
+        "request_id": "49e45114a9794c41b0eb53f5b962b9aa",
+        "timestamp": "2026-12-19T08:16:39.095188Z",
+        "api_version": "v1"
+    }
+}

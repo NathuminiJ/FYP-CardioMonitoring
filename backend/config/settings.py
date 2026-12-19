@@ -94,6 +94,9 @@ def load_settings(env_name: str | None = None, overrides: dict[str, Any] | None 
         "SQLALCHEMY_TRACK_MODIFICATIONS": False,
         "SQLALCHEMY_ENGINE_OPTIONS": {"pool_pre_ping": True},
         "PROPAGATE_EXCEPTIONS": False,
+        "JWT_TOKEN_LOCATION": ["headers"],
+        "JWT_BLOCKLIST_ENABLED": True,
+        "JWT_BLOCKLIST_TOKEN_CHECKS": ["access", "refresh"],
     }
 
     if env_name == "testing":

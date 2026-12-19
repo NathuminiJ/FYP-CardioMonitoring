@@ -10,6 +10,8 @@ from flask import Flask
 
 from backend.app import create_app
 
+TEST_DEMO_PASSWORD = "TestDemoPass!2026"  # test-only fixture; never used outside pytest
+
 
 @pytest.fixture
 def make_app() -> Callable[..., Flask]:
@@ -27,6 +29,27 @@ def app(make_app) -> Flask:
 @pytest.fixture
 def client(app):
     return app.test_client()
+
+
+@pytest.fixture
+def seeded(app, monkeypatch):
+    """Deterministic local demo fixtures with a test-only password from the environment."""
+    monkeypatch.setenv("CARDIOMON_DEMO_PASSWORD", TEST_DEMO_PASSWORD)
+    with app.app_context():
+        from backend.services.demo import seed_demo
+
+        result = seed_demo(environment="testing")
+    return result
+
+
+@pytest.fixture
+def auth_headers(client, seeded):
+    def _login(email: str, password: str | None = None) -> dict[str, str]:
+        response = client.post("/api/v1/auth/login", json={"email": email, "password": password or TEST_DEMO_PASSWORD})
+        assert response.status_code == 200, response.get_json()
+        return {"Authorization": f"Bearer {response.get_json()['data']['access_token']}"}
+
+    return _login
 
 
 @pytest.fixture

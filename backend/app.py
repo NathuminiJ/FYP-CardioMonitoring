@@ -31,10 +31,14 @@ def create_app(env_name: str | None = None, overrides: dict[str, Any] | None = N
     _init_extensions(app)
     _register_request_hooks(app)
     register_error_handlers(app)
+    _register_auth_callbacks()
 
+    from backend.database.bootstrap import init_db
     from backend.routes import api_v1
 
     app.register_blueprint(api_v1)
+    with app.app_context():
+        init_db()
     return app
 
 
@@ -57,28 +61,34 @@ def _init_extensions(app: Flask) -> None:
         supports_credentials=False,
         always_send=False,  # CORS headers only for browser requests from an allowed Origin
     )
-    _register_jwt_callbacks()
+    _register_auth_callbacks()
 
 
-def _register_jwt_callbacks() -> None:
+def _register_auth_callbacks() -> None:
+    from backend.services.auth import is_token_revoked
+
+    @jwt.token_in_blocklist_loader
+    def check_revoked(_jwt_header: dict, jwt_payload: dict):
+        return is_token_revoked(jwt_payload)
+
     @jwt.unauthorized_loader
-    def missing_token(reason: str):
+    def missing_token(_reason: str):
         return api_error("UNAUTHORIZED", "A valid access token is required.", 401)
 
     @jwt.invalid_token_loader
-    def invalid_token(reason: str):
+    def invalid_token(_reason: str):
         return api_error("UNAUTHORIZED", "The access token is invalid.", 401)
 
     @jwt.expired_token_loader
-    def expired_token(jwt_header: dict, jwt_payload: dict):
+    def expired_token(_jwt_header: dict, _jwt_payload: dict):
         return api_error("TOKEN_EXPIRED", "The access token has expired.", 401)
 
     @jwt.revoked_token_loader
-    def revoked_token(jwt_header: dict, jwt_payload: dict):
+    def revoked_token(_jwt_header: dict, _jwt_payload: dict):
         return api_error("TOKEN_REVOKED", "The access token has been revoked.", 401)
 
     @jwt.needs_fresh_token_loader
-    def stale_token(jwt_header: dict, jwt_payload: dict):
+    def stale_token(_jwt_header: dict, _jwt_payload: dict):
         return api_error("FRESH_TOKEN_REQUIRED", "A fresh access token is required.", 401)
 
 

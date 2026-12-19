@@ -2,7 +2,7 @@
 
 Project documentation for *Explainable AI-Based Remote Cardiovascular Risk Monitoring and Early Warning Framework for Post-Discharge Acute Coronary Syndrome (ACS) Patients Using Wearable Multi-Modal Physiological Data*. Author: W.M. Nathumini Pramuditha Jayathilake (CB012526), BSc (Hons) Computer Science, University of Staffordshire / APIIT Sri Lanka.
 
-All documents distinguish what is **implemented and verified** in each phase from what is **planned** for later phases. Results quoted in them come from commands that were actually executed. Raw evidence is in [`evidence/phase1/`](evidence/phase1/) and [`evidence/phase2-phase3/`](evidence/phase2-phase3/), and Phase 1 steps are listed in [Appendix A of the development log](evidence/development-log.md#appendix-a-command-and-outcome-log).
+All documents distinguish what is **implemented and verified** in each phase from what is **planned** for later phases. Results quoted in them come from commands that were actually executed. Raw evidence is in [`evidence/phase1/`](evidence/phase1/), [`evidence/phase2-phase3/`](evidence/phase2-phase3/) and [`evidence/phase6/`](evidence/phase6/), and Phase 1 steps are listed in [Appendix A of the development log](evidence/development-log.md#appendix-a-command-and-outcome-log).
 
 ## Phase 1 required documents
 
@@ -37,6 +37,23 @@ All documents distinguish what is **implemented and verified** in each phase fro
 | [Phase 4 research results](../documentation/evidence/phase4-research-results.md) | Generated report from the verified experiment manifest and held-out metrics |
 | [Phase 4 testing report](testing/phase4-testing-report.md) | Actual test, coverage, figure and artifact verification results |
 | [Phase 4 development log](evidence/phase4-development-log.md) | Authorisation, implementation, defects found and fixed, and executed commands |
+
+## Phase 5 documents
+
+| Document | Contents |
+|---|---|
+| [Phase 5 testing report](testing/phase5-testing-report.md) | Actual SHAP/LIME test results and coverage status |
+| [Phase 5 research results](evidence/phase5-research-results.md) | Genuine SHAP/LIME outputs, additivity/fidelity and latency for the frozen models |
+
+## Phase 6 documents
+
+| Document | Contents |
+|---|---|
+| [Phase 6 backend integration architecture](architecture/phase6-backend-integration.md) | Flask/SQLite API, pinned model contract, raw/precomputed inference, C4 telemetry, MQTT subscriber, explanations, health and research limits |
+| [Phase 6 testing report](testing/phase6-testing-report.md) | 14 focused tests, full-suite results (280 passed, 58%), demo and health evidence, defects fixed |
+| [Phase 6 development log](evidence/phase6-development-log.md) | Approach, executed commands, defects and preservation of Phase 1–5 artefacts |
+| [Phase 6 research results](evidence/phase6-research-results.md) | Real PTB-XL replay score, SHAP output, telemetry dedupe and interpretation limits |
+| [`evidence/phase6/`](evidence/phase6/) | Raw committed evidence: `phase6_demo.txt`, `run_tests_summary.txt`, `health_check.json` |
 
 ## Supporting documents
 

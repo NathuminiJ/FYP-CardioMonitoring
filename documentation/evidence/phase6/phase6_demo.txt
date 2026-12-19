@@ -1,0 +1,35 @@
+Command (password supplied locally, never printed):
+  PYTHONPATH=. CARDIOMON_DEMO_PASSWORD='<local value>' .venv/bin/python scripts/demo_phase6.py
+Executed: 2026-12-19 13:43 IST
+
+Mosquitto listener verified at 127.0.0.1:1883
+[01] Initialise and seed demonstration database
+database=backend/instance/phase6_demo.db seeded=True
+[02] Start dedicated MQTT subscriber process
+[03] Authenticate as clinician
+clinician authenticated; authorized patients=3
+[04] Publish labelled synthetic telemetry twice (QoS 1) and verify deduplication
+message_identity=cm-sim-000001:101:vitals:9001 rows=1 heart_rate=74.0 spo2=None broker_to_persist_ms=1.0
+[05] Load real PTB-XL Lead II 10 s/100 Hz mV replay window
+PTB-XL ecg_id=3 file=records100/00000/00003_lr samples=1000 fs=100Hz duration=10.0s units=mV
+[06] Run Phase 3 preprocessing, exact feature extraction and frozen wearable inference
+model=B_single_lead__random_forest__v1 status=completed score=0.13908850177418533 threshold=0.15085023184503468 class=0
+preprocessing_ms=20.36 feature_extraction_ms=13.09 model_inference_ms=82.98 api_response_ms=384.83 acquisition_window_s=10.0
+[07] Retrieve prediction through API
+GET /predictions/ecbe7fb1-4cd7-4095-9fab-278b796d565a -> 200
+[08] Generate and retrieve genuine SHAP explanation
+explanation=0508b299-1e5c-4845-be33-5934a97e559d status=completed cache_hit=False shap_api_ms=696.03 output_space=positive_class_probability_uncalibrated
+[09] Retrieve clinician dashboard summary
+dashboard totals={'patients': 3, 'active_devices': 3, 'open_alerts': 1, 'predictions': 1, 'pending_explanations': 0}
+[10] Authenticate assigned patient and verify record access
+patient own prediction/explanation/telemetry=200 other_patient_summary=403
+[11] Verify persisted relationships
+patient=bda4f262-47c3-433a-8593-a8659373c8f9 recording=3efcd676-3fab-447e-bf8f-1dc559b0e220 prediction=ecbe7fb1-4cd7-4095-9fab-278b796d565a explanation=0508b299-1e5c-4845-be33-5934a97e559d
+
+PHASE 6 DEMO PASSED — research/demo only; not a clinical decision system.
+
+Interpretation:
+- `spo2=None` with `missing_reason=warming_up` is preserved as missing, not replaced by a fabricated zero.
+- `broker_to_persist_ms` is a local loop-back measurement, not a wearable-to-cloud latency claim.
+- The 10 s acquisition window is not included in the API response time; processing latencies are measured separately.
+- The score is the frozen PTB-XL MI-proxy wearable classifier score, not an ACS/deterioration probability.

@@ -1,10 +1,7 @@
 """Database layer.
 
-The SQLAlchemy instance lives in :mod:`backend.extensions`. ORM models
-(patients, devices, telemetry, predictions, alerts, audit log, ...) are added
-in Phase 2 following ``documentation/architecture/api-data-contracts.md``;
-schema migrations will be managed with Flask-Migrate in
-``backend/database/migrations``.
+SQLAlchemy instance lives in :mod:`backend.extensions`. Models are imported by
+``backend.app`` so Flask-Migrate/Alembic can discover metadata.
 """
 
 from pathlib import Path

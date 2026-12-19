@@ -8,6 +8,23 @@ Phase 4 fast-profile comparative ML run executed (`phase4-fast-20261218`) after 
 
 Phase 5 fast-profile SHAP/LIME explainability executed for frozen selected models only (no retraining). See `documentation/testing/phase5-testing-report.md` and `documentation/evidence/phase5-research-results.md`.
 
+Phase 6 essential Flask/SQLite backend integration completed and verified: pinned frozen-model inference, C4 telemetry via a dedicated MQTT subscriber, raw PTB-XL replay, SHAP/LIME endpoints and role-protected clinical APIs. See `documentation/testing/phase6-testing-report.md`, `documentation/architecture/phase6-backend-integration.md` and `documentation/evidence/phase6-research-results.md`.
+
+### Added (Phase 6, local)
+- `backend/services/model_registry.py` and `model_runtime.py`: explicit pathway/model allow-list, manifest SHA-256 sidecar verification before load, per-schema/per-artifact checksums and exact feature-name/order/version validation (no feature-count inference; no threshold changes).
+- `backend/services/ecg.py`: raw calibrated PTB-XL Lead II mV replay through the frozen Phase 3 preprocessing/feature pipeline; rejects ADC counts, wrong fs/units/lead order, malformed windows and low signal quality. Precomputed-feature inference remains a separate, documented research pathway.
+- `backend/routes/predictions.py`, `services/predictions.py`: `POST /api/v1/ecg` (raw and precomputed modes), `GET /api/v1/predictions/<id>`, SHAP/LIME explanation endpoints with measured latency and patient-level authorization on cache hits; explicit `failed` status for explanation errors.
+- `backend/schemas/telemetry.py`, `services/telemetry.py`, `routes/telemetry.py`: C4 validation preserving `null` vs `0`, registered-device and active-assignment checks, idempotence on `(device_id, boot_id, stream, seq)`, clinician/admin-only HTTP mirror.
+- `backend/mqtt_ingest.py`: dedicated MQTT subscriber process with topic/payload identity checks, bounded queue, single DB worker, safe sessions, reconnection, structured errors and graceful shutdown; no inference in callbacks.
+- `backend/routes/{auth,patients,devices,clinical}.py`, `services/{auth,security,authorization,audit,demo}.py`, `backend/cli/seed_demo.py`, `backend/database/{base,bootstrap.py,models/}`: JWT login/refresh/logout, PBKDF2 hashing, RBAC and patient isolation, patient/device APIs, alerts/notifications/symptoms/weights, dashboard summary, audit logging, environment-driven demo seeding (production seeding disabled).
+- `backend/services/health_service.py`: non-critical `frozen_models` readiness check (`manifest_sha256_and_artifacts`) added while preserving the Phase 5 `healthy/degraded/unhealthy` contract; `init_db()` no longer aborts app creation on DB failure; `MAX_CONTENT_LENGTH` restored.
+- `scripts/demo_phase6.py`, `tests/backend/test_phase6.py` (14 tests) and Phase 6 architecture/testing/log/results documentation with committed evidence under `documentation/evidence/phase6/`.
+
+### Results (Phase 6 actual, research/demo only)
+- Deterministic demo (`PHASE 6 DEMO PASSED`): one persisted row from two QoS 1 vitals publications (`spo2=None`, real `0.0` heart rate in tests); real PTB-XL `records100/00000/00003_lr` replay scored `0.13908850177418533` at frozen threshold `0.15085023184503468`, class 0; genuine SHAP `cache_hit=False` in `696.03 ms`.
+- Focused suite 14 passed; full `scripts/run_tests.sh`: **280 pytest passed in 31.45s**, **58%** branch coverage, PHPUnit **5 passed / 19 assertions**, Flutter **15 passed**, MQTT **10/10**; live health `healthy` with `frozen_models` up.
+- No retraining, no threshold/parameter change and no Phase 1–5 artefact deleted or regenerated. No ACS/deterioration, diagnostic or end-to-end latency claim.
+
 ### Added (Phase 5, local)
 - `ml_engine/explainability/engine.py`, `schema.py`, `service.py` for SHAP/LIME generation, validation, and backend-facing cached explanation responses.
 - `scripts/run_phase5.py`, `scripts/run_phase5_demo.sh`, `tests/ml_engine/test_phase5_explainability.py`.

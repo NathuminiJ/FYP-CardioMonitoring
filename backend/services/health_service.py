@@ -70,8 +70,40 @@ def check_mqtt_broker() -> ComponentCheck:
         )
 
 
+def check_frozen_models() -> ComponentCheck:
+    """Verify the experiment manifest sidecar before loading the frozen inference artifacts."""
+    start = time.perf_counter()
+    try:
+        from backend.services.model_registry import load_verified_manifest
+        from backend.services.model_runtime import load_models
+
+        manifest = load_verified_manifest()
+        load_models()
+        experiment_id = manifest.get("experiment_id", "phase4-fast-20261218")
+        return ComponentCheck(
+            status="up",
+            critical=False,
+            check="manifest_sha256_and_artifacts",
+            latency_ms=_elapsed_ms(start),
+            detail=f"{experiment_id}: manifest SHA-256 verified; artifacts loaded",
+        )
+    except Exception as exc:  # noqa: BLE001 - readiness must degrade, never crash the request
+        current_app.logger.warning("Frozen model readiness check failed: %s", exc.__class__.__name__)
+        return ComponentCheck(
+            status="down",
+            critical=False,
+            check="manifest_sha256_and_artifacts",
+            latency_ms=_elapsed_ms(start),
+            detail=f"Frozen model readiness failed ({exc.__class__.__name__}).",
+        )
+
+
 def build_health_report() -> HealthReport:
-    checks = {"database": check_database(), "mqtt_broker": check_mqtt_broker()}
+    checks = {
+        "database": check_database(),
+        "mqtt_broker": check_mqtt_broker(),
+        "frozen_models": check_frozen_models(),
+    }
     if any(c.critical and c.status == "down" for c in checks.values()):
         status = "unhealthy"
     elif any(c.status == "down" for c in checks.values()):
