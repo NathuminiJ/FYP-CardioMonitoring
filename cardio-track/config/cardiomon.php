@@ -18,4 +18,13 @@ return [
 
     'api_timeout_seconds' => (float) env('CARDIOMON_API_TIMEOUT_SECONDS', 3),
 
+    // Read-only access to generated Phase 4/5 research metrics and figures (never modified here).
+    'results_path' => env('CARDIOMON_RESULTS_PATH', dirname(__DIR__, 2).'/results'),
+
+    // Backend timestamps are UTC; they are displayed in this timezone.
+    'display_timezone' => env('CARDIOMON_DISPLAY_TIMEZONE', 'Asia/Colombo'),
+
+    // Dashboard polling interval for live monitoring views.
+    'poll_seconds' => (int) env('CARDIOMON_POLL_SECONDS', 5),
+
 ];

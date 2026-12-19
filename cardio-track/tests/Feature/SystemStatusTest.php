@@ -50,7 +50,7 @@ class SystemStatusTest extends TestCase
             ),
         ]);
 
-        $this->get('/')
+        $this->get('/system-status')
             ->assertOk()
             ->assertSeeText('System status')
             ->assertSee('data-testid="overall-status"', false)
@@ -78,7 +78,7 @@ class SystemStatusTest extends TestCase
             ], 503),
         ]);
 
-        $this->get('/')
+        $this->get('/system-status')
             ->assertOk()
             ->assertSeeText('unhealthy')
             ->assertSeeText('503')
@@ -89,7 +89,7 @@ class SystemStatusTest extends TestCase
     {
         Http::fake([$this->healthUrl() => Http::failedConnection()]);
 
-        $this->get('/')
+        $this->get('/system-status')
             ->assertOk()
             ->assertSeeText('unreachable')
             ->assertSeeText('The backend API is unreachable.')
@@ -100,7 +100,7 @@ class SystemStatusTest extends TestCase
     {
         Http::fake([$this->healthUrl() => Http::response('<html>proxy error</html>', 502)]);
 
-        $this->get('/')
+        $this->get('/system-status')
             ->assertOk()
             ->assertSeeText('The backend returned an unexpected response.');
     }
