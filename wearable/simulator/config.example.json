@@ -1,0 +1,15 @@
+{
+  "device_id": "cm-sim-000001",
+  "boot_id": 1,
+  "interval_s": 2.0,
+  "scenario": "A",
+  "ecg_id": 3,
+  "seed": 7,
+  "broker_host": "127.0.0.1",
+  "broker_port": 1883,
+  "firmware_version": "sim-0.1.0",
+  "buffer_path": ".tmp/simulator_buffer.jsonl",
+  "evidence_out": "results/metrics/phase7/simulator_evidence.jsonl",
+  "mqtt_username": null,
+  "mqtt_password_env": "MQTT_PASSWORD"
+}

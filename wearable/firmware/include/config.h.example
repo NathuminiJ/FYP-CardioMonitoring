@@ -1,0 +1,77 @@
+#pragma once
+
+// Copy this file to `include/config.h` and fill in local values.
+// `config.h` is gitignored and MUST NEVER be committed.
+//
+// SECURITY / SAFETY NOTES (prototype):
+// - Do NOT commit real Wi-Fi or MQTT credentials.
+// - Do NOT expose the MQTT broker to the public internet.
+// - Local development should use a private LAN / loopback broker only.
+// - Production/hospital deployment requires TLS, per-device credentials,
+//   broker ACLs, secure provisioning, and a clinical safety review.
+// - This firmware is a research prototype, not a medical device.
+
+namespace config {
+
+// ---- Wi-Fi (local values only; keep placeholders in git) ----
+constexpr const char* WIFI_SSID = "YOUR_WIFI_SSID";
+constexpr const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
+
+// ---- MQTT broker (private network only) ----
+// For local dev, point to a machine running Mosquitto on the same LAN.
+// The backend subscriber in this repo defaults to 127.0.0.1:1883.
+constexpr const char* MQTT_HOST = "192.168.1.100"; // REPLACE with private broker IP/hostname
+constexpr uint16_t MQTT_PORT = 1883;                // 1883 = dev plaintext (LAN only). 8883 TLS required for real deployment.
+constexpr const char* MQTT_USERNAME = "";            // optional in local loopback dev; REQUIRED in device-integration mode
+constexpr const char* MQTT_PASSWORD = "";            // optional in local loopback dev; REQUIRED in device-integration mode
+constexpr bool MQTT_USE_TLS = false;                 // MUST be true for non-local/production deployment
+constexpr const char* MQTT_TLS_CA_CERT = "";         // PEM CA cert when MQTT_USE_TLS=true
+constexpr const char* MQTT_CLIENT_ID_PREFIX = "cm-"; // client id becomes DEVICE_ID
+
+// ---- Device identity ----
+// Must match backend/device contract: ^cm-(esp32|sim)-[0-9a-f]{6}$
+// Example for a real board: "cm-esp32-a1b2c3" (suffix from eFuse MAC).
+// PATIENT ASSIGNMENT IS NOT STORED ON THE DEVICE. The backend maps device->patient.
+constexpr const char* DEVICE_ID = "cm-esp32-000001"; // REPLACE with provisioned device id
+constexpr const char* FIRMWARE_VERSION = "0.1.0";
+constexpr const char* HARDWARE_REVISION = "breadboard-r1-proposed"; // UNVERIFIED physical build
+
+// ---- Stream/timing configuration ----
+constexpr uint16_t ECG_SAMPLE_RATE_HZ = 100;        // configurable acquisition rate (default 100 Hz)
+constexpr uint16_t ECG_WINDOW_SECONDS = 10;          // 10 s window => 1000 samples at 100 Hz
+constexpr uint16_t ECG_LIVE_PUBLISH_SECONDS = 1;     // live ECG packet cadence (1 s packets)
+constexpr uint32_t VITALS_INTERVAL_MS = 5000;        // C4 vitals window cadence (5 s default)
+constexpr uint32_t HEARTBEAT_INTERVAL_MS = 30000;    // C6 heartbeat cadence
+constexpr uint32_t STATUS_INTERVAL_MS = 60000;       // periodic status refresh (retained status also sent on connect/LWT)
+constexpr uint32_t TEMP_READ_INTERVAL_MS = 5000;     // DS18B20 conversion schedule (non-blocking target)
+constexpr uint32_t MAX30102_POLL_INTERVAL_MS = 20;   // PPG poll; do not block main loop
+constexpr uint32_t MPU_POLL_INTERVAL_MS = 50;        // 20 Hz activity sampling target
+
+// ---- SD buffering / replay ----
+constexpr bool SD_BUFFER_ENABLED = true;
+constexpr const char* SD_BUFFER_DIR = "/cm_buf";
+constexpr uint32_t SD_MAX_FILE_BYTES = 512 * 1024;   // rotate buffer files
+constexpr uint32_t SD_MIN_FREE_BYTES = 2 * 1024 * 1024; // stop buffering when low space
+constexpr uint16_t BACKFILL_BATCH_MAX = 5;           // rate-limited replay; keep live traffic responsive
+constexpr uint32_t BACKFILL_INTERVAL_MS = 500;       // <= ~10 msgs/s across streams by default
+
+// ---- Signal/quality thresholds (heuristic, NOT clinically validated) ----
+constexpr int ADC_BITS = 12;
+constexpr int ADC_MAX = 4095;                        // ESP32 12-bit ADC default
+constexpr float ADC_VREF_MV = 3300.0f;               // nominal only; board-dependent
+constexpr uint8_t ECG_FLATLINE_MIN_DELTA = 2;       // ADC counts; heuristic
+constexpr uint16_t ECG_LEAD_OFF_DEBOUNCE_MS = 100;
+
+// ---- Battery monitor (optional) ----
+constexpr bool BATTERY_MONITOR_ENABLED = false;      // set true only when divider is wired/calibrated
+constexpr float BATTERY_R1_OHMS = 100000.0f;         // PROPOSED divider value; verify
+constexpr float BATTERY_R2_OHMS = 100000.0f;         // PROPOSED divider value; verify
+constexpr float BATTERY_FULL_V = 4.20f;
+constexpr float BATTERY_EMPTY_V = 3.30f;
+
+// ---- Debug ----
+constexpr bool SERIAL_DEBUG_ENABLED = true;
+constexpr uint32_t SERIAL_BAUD = 115200;
+constexpr bool LOG_SENSOR_VALUES = false;            // avoid noisy PHI-like raw dumps by default
+
+} // namespace config

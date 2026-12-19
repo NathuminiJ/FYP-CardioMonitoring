@@ -118,3 +118,39 @@ The `device_id` is taken from the topic and must equal the `device_id` inside th
 
 * `mosquitto --test-config` succeeds for `mosquitto.dev.conf`.
 * A CLI publish–subscribe test (`mosquitto_pub` / `mosquitto_sub`, QoS 1) and the scripted round-trip test (`scripts/mqtt_pubsub_test.py`) were executed. Results are recorded in `documentation/testing/phase1-testing-report.md` and `documentation/evidence/phase1/`.
+
+## 9. Phase 7 implementation notes (simulator + firmware source)
+
+Phase 7 exercised the MQTT path with the Python simulator and the dedicated backend subscriber. Firmware source exists but was not hardware-verified.
+
+### 9.1 Implemented producer/consumer path
+
+| Component | Role | Status |
+|---|---|---|
+| `wearable/simulator/` (paho-mqtt) | Publishes contract-shaped vitals/heartbeat/status/ecg/backfill messages to local broker | Implemented and exercised in local demo |
+| `backend/mqtt_ingest.py` | Dedicated subscriber; validates topic/payload identity; bounded queue + single DB worker; persists telemetry/ECG packets | Implemented |
+| `wearable/firmware/src/mqtt_client.cpp` (PubSubClient) | ESP32 MQTT source for status/heartbeat/vitals/ecg | Source present; compile/upload/hardware NOT executed |
+
+### 9.2 Topic/payload identity and dedupe rules
+
+- Topic pattern accepted by subscriber: `cardiomon/v1/devices/{device_id}/(vitals|heartbeat|status|ecg|backfill/(vitals|ecg))`.
+- `device_id` must match `^cm-(?:esp32|sim)-[0-9a-f]{6}$` and payload `device_id` must equal the topic device id; mismatches are rejected.
+- Backend persistence identity is `(device_id, boot_id, stream, seq)`. Duplicates are ignored safely (idempotent ingest / no duplicate ECG row for same identity).
+- Simulator backfill replay preserves original identities and publishes vitals replay to `.../backfill/vitals` with `delivery_mode=backfill`.
+
+### 9.3 QoS / retained / LWT differences (observed)
+
+| Behaviour | Python simulator (paho-mqtt) | ESP32 firmware source (PubSubClient) | Backend subscriber |
+|---|---|---|---|
+| Publish QoS | QoS 1 (`qos=1`, waits for publish) | QoS 0 publishes (PubSubClient code path) | Subscribes with QoS 1 |
+| Status retained | Yes (`.../status`, retained) | Yes (`.../status`, retained) | Handles status stream |
+| LWT | Yes, retained offline status with identity (`reason=last_will`) set before connect | Yes, retained offline status with identity (`reason=last_will`) configured in connect | N/A (consumer) |
+| Backfill | Yes, local JSONL buffer; replay after interruption | SD buffer code present; hardware behaviour not verified | Accepts `backfill/*` and dedupes |
+
+MQTT QoS 1 is at-least-once delivery, not a database transaction. The backend identity/dedupe rule remains the persistence safety net for both simulator and firmware-originated messages.
+
+### 9.4 Inference boundary (important)
+
+- The MQTT subscriber persists ECG packets and telemetry; it **does not run AI inference** in callbacks or in the worker.
+- Raw ADC-count ECG payloads from firmware (`unit: "adc_counts"`) are labelled as not inference input. The frozen ML path requires calibrated mV ECG and is triggered explicitly via `POST /api/v1/ecg/<recording_id>/infer`.
+- The demonstrated genuine inference path is: real PTB-XL calibrated mV replay persisted by MQTT ingest -> explicit stored-ECG inference endpoint -> frozen Phase 3/4 pipeline.

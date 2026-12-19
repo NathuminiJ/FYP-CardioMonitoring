@@ -141,6 +141,15 @@ class Subscriber:
             if assignment is None:
                 log.warning("rejected ECG from unassigned device=%s", body["device_id"])
                 return
+            waveform = {
+                "samples": samples,
+                "unit": body.get("unit"),
+                "units": body.get("units"),
+                "leads": body.get("leads"),
+                "primary_lead": body.get("primary_lead", body.get("lead", "II")),
+                "quality": body.get("quality"),
+                "schema": body.get("schema"),
+            }
             rec = ECGRecording(
                 device_id=device.id,
                 patient_id=assignment.patient_id,
@@ -148,9 +157,9 @@ class Subscriber:
                 if body.get("t0_ms") is not None
                 else datetime.fromtimestamp(received_ms / 1000, tz=UTC),
                 sampling_frequency_hz=fs,
-                lead_name=body.get("lead", "II"),
+                lead_name=str(body.get("primary_lead") or body.get("lead") or "II"),
                 sample_count=len(samples),
-                waveform_json={"samples": samples, "unit": body.get("unit"), "quality": body.get("quality")},
+                waveform_json=waveform,
                 signal_quality=(body.get("quality") or {}).get("class", "unknown"),
                 data_origin=body.get("data_origin", DataOrigin.physical_sensor),
                 delivery_mode="backfill" if "backfill" in topic else body.get("delivery_mode", DeliveryMode.live),

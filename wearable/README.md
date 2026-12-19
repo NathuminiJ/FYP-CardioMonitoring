@@ -5,7 +5,7 @@
 | Directory | Contents | Planned phase |
 |---|---|---|
 | `firmware/` | ESP32 firmware (Arduino framework) | Phase 3 |
-| `simulator/` | Python wearable simulator that publishes the same MQTT payloads as the device | Phase 2 |
+| `simulator/` | Python wearable simulator (`python -m wearable.simulator run --scenario A`) | Implemented (Phase 7) |
 
 ## Hardware available
 

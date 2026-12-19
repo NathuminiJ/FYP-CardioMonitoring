@@ -1,0 +1,8 @@
+# Local secrets / machine-specific config - NEVER commit real credentials.
+include/config.h
+include/pin_map.h
+
+# PlatformIO build artifacts
+.pio/
+.vscode/
+.DS_Store
