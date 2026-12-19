@@ -5,6 +5,7 @@ from flask_jwt_extended import jwt_required
 
 from backend.database.models.clinical import (
     Alert,
+    ECGRecording,
     Explanation,
     Prediction,
     TelemetryReading,
@@ -205,6 +206,11 @@ def patient_summary(patient_id: str):
     )
 
 
+def _activity_class(r: TelemetryReading) -> str | None:
+    activity = (r.payload or {}).get("activity")
+    return activity.get("class") if isinstance(activity, dict) else None
+
+
 @api_v1.get("/patients/<patient_id>/telemetry")
 @jwt_required()
 def patient_telemetry(patient_id: str):
@@ -229,10 +235,13 @@ def patient_telemetry(patient_id: str):
                     "spo2_percent": r.spo2_percent,
                     "temperature_c": r.temperature_c,
                     "movement_index": r.movement_index,
+                    "activity_class": _activity_class(r),
+                    "battery_percent": r.battery_percent,
                     "signal_quality": r.signal_quality,
                     "sensor_availability": r.sensor_availability,
                     "missing_reasons": r.missing_reasons,
                     "data_origin": r.data_origin,
+                    "delivery_mode": r.delivery_mode,
                 }
                 for r in rows
             ],
@@ -266,6 +275,8 @@ def patient_latest_telemetry(patient_id: str):
             "spo2_percent": r.spo2_percent,
             "temperature_c": r.temperature_c,
             "movement_index": r.movement_index,
+            "activity_class": _activity_class(r),
+            "battery_percent": r.battery_percent,
             "signal_quality": r.signal_quality,
             "sensor_availability": r.sensor_availability,
             "missing_reasons": r.missing_reasons,
@@ -298,6 +309,42 @@ def patient_predictions(patient_id: str):
                     "processing_duration_ms": r.processing_duration_ms,
                     "created_at": r.created_at.isoformat(),
                     "data_origin": r.data_origin,
+                }
+                for r in rows
+            ]
+        }
+    )
+
+
+@api_v1.get("/patients/<patient_id>/ecg")
+@jwt_required()
+def patient_ecg_recordings(patient_id: str):
+    """List stored ECG recordings (metadata only; fetch samples via GET /ecg/<recording_id>)."""
+    user = current_user()
+    p = require_patient_access(user, patient_id)
+    limit = min(max(int(request.args.get("limit", 20)), 1), 100)
+    rows = db.session.scalars(
+        db.select(ECGRecording)
+        .where(ECGRecording.patient_id == p.id)
+        .order_by(ECGRecording.measured_at.desc())
+        .limit(limit)
+    ).all()
+    return api_success(
+        {
+            "items": [
+                {
+                    "recording_id": r.id,
+                    "measured_at": r.measured_at.isoformat() if r.measured_at else None,
+                    "received_at": r.created_at.isoformat() if r.created_at else None,
+                    "device_id": r.device_id,
+                    "sampling_frequency_hz": r.sampling_frequency_hz,
+                    "sample_count": r.sample_count,
+                    "lead_name": r.lead_name,
+                    "signal_quality": r.signal_quality,
+                    "data_origin": r.data_origin,
+                    "delivery_mode": r.delivery_mode,
+                    "processing_status": r.processing_status,
+                    "prediction_id": r.prediction_id,
                 }
                 for r in rows
             ]

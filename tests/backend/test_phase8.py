@@ -382,3 +382,21 @@ def test_frontend_readiness_and_patient_access_control(client, seeded, auth_head
     assert client.get(f"/api/v1/patients/{patient_id}/monitoring", headers=other_headers).status_code == 403
     denied = client.get(f"/api/v1/explanations/{explanation['explanation_id']}/patient-view", headers=other_headers)
     assert denied.status_code == 403
+
+
+def test_patient_ecg_recording_list_is_metadata_only_and_access_controlled(client, seeded, auth_headers):
+    clinician = auth_headers(CLINICIAN)
+    patient = auth_headers(PATIENT)
+    patient_id = _patient_id(client, clinician)
+    other_id = _patient_id(client, clinician, "CMP-2026-0002")
+    prediction = _create_prediction(client, clinician, patient_id, BELOW_ID)
+
+    listed = client.get(f"/api/v1/patients/{patient_id}/ecg", headers=clinician)
+    assert listed.status_code == 200
+    items = listed.get_json()["data"]["items"]
+    assert items and items[0]["prediction_id"] == prediction["prediction_id"]
+    assert "samples" not in items[0] and "waveform" not in items[0]
+    assert items[0]["sampling_frequency_hz"] == 100
+
+    assert client.get(f"/api/v1/patients/{patient_id}/ecg", headers=patient).status_code == 200
+    assert client.get(f"/api/v1/patients/{other_id}/ecg", headers=patient).status_code == 403

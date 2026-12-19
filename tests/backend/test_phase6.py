@@ -415,6 +415,7 @@ def test_mqtt_ingestion_via_broker(tmp_path, monkeypatch):
         "PYTHONPATH": str(Path(__file__).resolve().parents[2]),
         "MQTT_HOST": "127.0.0.1",
         "MQTT_PORT": port_env,
+        "FLASK_ENV": "development",
         "DATABASE_URL": db_url,
         "SECRET_KEY": "phase6-mqtt-test-secret-0123456789abcdef",
         "JWT_SECRET_KEY": "phase6-mqtt-test-jwt-secret-0123456789abcdef",
@@ -463,3 +464,63 @@ def test_mqtt_ingestion_via_broker(tmp_path, monkeypatch):
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 proc.kill()
+
+
+def test_offline_device_can_report_reconnection(tmp_path, monkeypatch):
+    """A registered device marked offline must accept its own 'online' status (no broker needed)."""
+    monkeypatch.setenv("CARDIOMON_DEMO_PASSWORD", PASSWORD)
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'reconnect.db'}")
+    monkeypatch.setenv("SECRET_KEY", "phase6-reconnect-secret-0123456789abcdef")
+    monkeypatch.setenv("JWT_SECRET_KEY", "phase6-reconnect-jwt-secret-0123456789abcdef")
+    monkeypatch.setenv("FLASK_ENV", "development")
+    from backend.database.models.device import Device
+    from backend.mqtt_ingest import Subscriber
+    from backend.services.demo import seed_demo
+
+    sub = Subscriber(host="127.0.0.1", port=1)
+    topic = "cardiomon/v1/devices/cm-sim-000001/status"
+    with sub.app.app_context():
+        seed_demo(environment="testing")
+    sub._handle(topic, "status", {"device_id": "cm-sim-000001", "state": "offline"}, int(time.time() * 1000))
+    with sub.app.app_context():
+        assert db.session.scalar(db.select(Device.status).where(Device.device_id == "cm-sim-000001")) == "inactive"
+    sub._handle(topic, "vitals", _vitals(seq=901), int(time.time() * 1000))
+    sub._handle(topic, "status", {"device_id": "cm-sim-000001", "state": "online"}, int(time.time() * 1000))
+    with sub.app.app_context():
+        assert db.session.scalar(db.select(Device.status).where(Device.device_id == "cm-sim-000001")) == "active"
+        from backend.database.models.clinical import TelemetryReading
+
+        assert db.session.scalar(db.select(TelemetryReading).where(TelemetryReading.seq == 901)) is None
+
+
+def test_mqtt_ecg_ingest_preserves_dataset_provenance(tmp_path, monkeypatch):
+    """Ingest must keep the replay's PTB-XL ecg_id/filename_lr alongside the MQTT identity."""
+    monkeypatch.setenv("CARDIOMON_DEMO_PASSWORD", PASSWORD)
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'provenance.db'}")
+    monkeypatch.setenv("SECRET_KEY", "phase6-provenance-secret-0123456789abcdef")
+    monkeypatch.setenv("JWT_SECRET_KEY", "phase6-provenance-jwt-secret-0123456789abcdef")
+    monkeypatch.setenv("FLASK_ENV", "development")
+    from backend.database.models.clinical import ECGRecording
+    from backend.mqtt_ingest import Subscriber
+    from backend.services.demo import seed_demo
+
+    sub = Subscriber(host="127.0.0.1", port=1)
+    with sub.app.app_context():
+        seed_demo(environment="testing")
+    body = {
+        "device_id": "cm-sim-000001",
+        "boot_id": 7,
+        "seq": 1,
+        "fs_hz": 100,
+        "n_samples": 3,
+        "samples": [0.0, 0.1, 0.0],  # structural test fixture, not physiological data
+        "unit": "mV",
+        "source_ref": {"ecg_id": 17, "filename_lr": "records100/00000/00017_lr", "evil": "x"},
+    }
+    sub._persist_ecg("cardiomon/v1/devices/cm-sim-000001/ecg", body, int(time.time() * 1000))
+    with sub.app.app_context():
+        ref = db.session.scalar(db.select(ECGRecording.source_ref).where(ECGRecording.boot_id == 7))
+    assert ref["ecg_id"] == 17
+    assert ref["filename_lr"] == "records100/00000/00017_lr"
+    assert ref["topic"].endswith("/ecg")
+    assert "evil" not in ref

@@ -19,6 +19,12 @@ check backend         "$BACKEND_HOST"   "$BACKEND_PORT"         "http://$BACKEND
 check dashboard       "$DASHBOARD_HOST" "$DASHBOARD_PORT"       "http://$DASHBOARD_HOST:$DASHBOARD_PORT"
 check heart_guard_web "127.0.0.1"       "$HEART_GUARD_WEB_PORT" "http://localhost:$HEART_GUARD_WEB_PORT"
 
+if pid="$(service_pid subscriber)"; then
+  ok "$(printf '%-16s %-28s running (managed PID: %s)' subscriber "mqtt ingest -> database" "$pid")"
+else
+  warn "$(printf '%-16s %-28s not running' subscriber "mqtt ingest -> database")"
+fi
+
 if port_in_use "$BACKEND_PORT"; then
   info "Backend health:"
   curl -sS --max-time 5 "http://$BACKEND_HOST:$BACKEND_PORT/api/v1/health" | "${VENV_PYTHON:-python3}" -m json.tool 2>/dev/null \

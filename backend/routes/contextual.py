@@ -20,7 +20,7 @@ from backend.database.models.clinical import (
     SymptomReport,
     TelemetryReading,
 )
-from backend.database.models.device import Device
+from backend.database.models.device import Device, DeviceAssignment
 from backend.database.models.enums import UserRole
 from backend.errors import APIError
 from backend.extensions import db
@@ -209,6 +209,14 @@ def patient_monitoring(patient_id: str):
     patient = require_patient_access(user, patient_id)
     latest = _latest_telemetry(patient.id)
     device = db.session.get(Device, latest.device_id) if latest and latest.device_id else None
+    if device is None:
+        # No telemetry yet: report the currently assigned device (if any) so connectivity is still visible.
+        device = db.session.scalar(
+            db.select(Device)
+            .join(DeviceAssignment, DeviceAssignment.device_id == Device.id)
+            .where(DeviceAssignment.patient_id == patient.id, DeviceAssignment.ends_at.is_(None))
+            .order_by(DeviceAssignment.starts_at.desc())
+        )
     prediction = db.session.scalar(
         db.select(Prediction).where(Prediction.patient_id == patient.id).order_by(Prediction.created_at.desc())
     )

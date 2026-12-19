@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start every local service in the background:
-#   MQTT broker (127.0.0.1:1883) → Flask backend (127.0.0.1:5001)
+#   MQTT broker (127.0.0.1:1883) → Flask backend (127.0.0.1:5001) → MQTT subscriber
 #   → Cardio Track (127.0.0.1:8000) → Heart Guard web (localhost:3000)
 # Components that are not installed yet are skipped with a warning.
 # Stop everything with scripts/stop_all.sh; check with scripts/status.sh.
@@ -17,6 +17,7 @@ run_step() {
 
 run_step "MQTT broker" "$PROJECT_ROOT/scripts/start_mqtt.sh" --background
 run_step "Backend" "$PROJECT_ROOT/scripts/start_backend.sh" --background
+run_step "MQTT subscriber" "$PROJECT_ROOT/scripts/start_subscriber.sh" --background
 
 if [[ -d "$CARDIO_TRACK_DIR/vendor" ]]; then
   run_step "Cardio Track" "$PROJECT_ROOT/scripts/start_dashboard.sh" --background

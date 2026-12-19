@@ -47,12 +47,13 @@ SUBSCRIBE_TOPICS = [
 
 class Subscriber:
     def __init__(self, *, host: str, port: int, queue_size: int = 256):
-        self.app = create_app(os.getenv("FLASK_ENV", "development"))
+        # None lets load_settings read the project .env (APP_ENV, DATABASE_URL) like the API server.
+        self.app = create_app(os.getenv("FLASK_ENV") or None)
         self.work: queue.Queue = queue.Queue(maxsize=queue_size)
         self.stop = threading.Event()
         self.client = mqtt.Client(
             mqtt.CallbackAPIVersion.VERSION2,
-            client_id=f"cardiomon-backend-{socket.gethostname()}",
+            client_id=os.getenv("MQTT_CLIENT_ID") or f"cardiomon-backend-{socket.gethostname()}",
             clean_session=False,
         )
         self.host = host
@@ -163,7 +164,16 @@ class Subscriber:
                 signal_quality=(body.get("quality") or {}).get("class", "unknown"),
                 data_origin=body.get("data_origin", DataOrigin.physical_sensor),
                 delivery_mode="backfill" if "backfill" in topic else body.get("delivery_mode", DeliveryMode.live),
-                source_ref={"topic": topic, "message_id": ":".join(str(v) for v in identity)},
+                source_ref={
+                    # Keep the dataset provenance (e.g. PTB-XL ecg_id) supplied by the device/replay.
+                    **{
+                        k: v
+                        for k, v in (body.get("source_ref") or {}).items()
+                        if k in {"ecg_id", "filename_lr"} and isinstance(v, (int, str))
+                    },
+                    "topic": topic,
+                    "message_id": ":".join(str(v) for v in identity),
+                },
                 processing_status="received",
                 boot_id=body["boot_id"],
                 seq=body["seq"],
@@ -180,7 +190,9 @@ class Subscriber:
                 from backend.extensions import db
 
                 device = db.session.scalar(db.select(Device).where(Device.device_id == body["device_id"]))
-                if device is None or device.status not in {"active", "registered"}:
+                # An offline ("inactive") registered device must still be able to report that it is back online.
+                reconnecting = device is not None and device.status == "inactive" and stream == "status"
+                if device is None or (device.status not in {"active", "registered"} and not reconnecting):
                     log.warning("rejected message from unregistered device=%s", body["device_id"])
                     return
                 if stream == "vitals":
