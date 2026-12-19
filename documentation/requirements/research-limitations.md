@@ -2,9 +2,9 @@
 
 | Item | Value |
 |---|---|
-| Document status | v1.1, end of Phases 2–3 (18 December 2026). v1.0 covered Phase 1 foundation only. Reviewed at the end of every phase. |
+| Document status | v1.2, end of Phases 7–8 (19 December 2026). v1.1 covered Phases 2–3; v1.0 covered Phase 1 foundation. Reviewed at the end of every phase. |
 | Purpose | Records what this project can and cannot claim, why, and how each limitation is mitigated. |
-| Related | [System architecture](../architecture/system-architecture.md) · [Data flow R2–R3](../architecture/data-flow.md) · [TDR-011 to TDR-014, TDR-024 to TDR-044](../architecture/technical-decision-records.md) · [Dataset selection](dataset-selection-and-justification.md) · [ECG preprocessing](../architecture/ecg-preprocessing-pipeline.md) · [Feature engineering](../architecture/feature-engineering.md) · [Security, privacy and ethics](../architecture/security-privacy-ethics.md) · [Reproducibility](../architecture/reproducibility.md) · [RTM](requirements-traceability-matrix.md) |
+| Related | [System architecture](../architecture/system-architecture.md) · [Data flow R2–R3](../architecture/data-flow.md) · [TDR-011 to TDR-014, TDR-024 to TDR-054](../architecture/technical-decision-records.md) · [Dataset selection](dataset-selection-and-justification.md) · [ECG preprocessing](../architecture/ecg-preprocessing-pipeline.md) · [Feature engineering](../architecture/feature-engineering.md) · [Security, privacy and ethics](../architecture/security-privacy-ethics.md) · [Reproducibility](../architecture/reproducibility.md) · [RTM](requirements-traceability-matrix.md) · [Phase 7/8 results](../evidence/phase7-phase8-research-results.md) |
 
 Each limitation lists its **impact** on the conclusions, the **mitigation** (marked IMPLEMENTED or PLANNED) and the **residual** limitation that remains after mitigation. Figures below were measured from actual PTB-XL 1.0.3 files/processed outputs on 18 December 2026 unless marked as a historical Phase 1 snapshot. They are descriptive dataset/processing facts, not model-performance results.
 
@@ -105,10 +105,10 @@ The ML output is named an **experimental classification score** everywhere (TDR-
 * **Residual.** Misclassified activity can lead to missed or unnecessary alerts. This is evaluated with scripted bench scenarios only.
 
 ### L-14 Bench-only hardware testing
-* **Limitation.** The hardware is tested on the bench only. There is no human-connected electrical testing until electrical safety is verified and ethics approval is granted (security §7–§8). Firmware work has not started, and the ESP32 Arduino core is not yet installed (Phase 1 records only the installed `arduino:avr` core; rechecked 18 December 2026 in `documentation/evidence/phase2-phase3/verify_environment.txt`).
-* **Impact.** **Phase 2–3 status:** there are still **no** wearable physiological recordings. The single-lead pathway is a PTB-XL lead-II proxy, not device data (L-38, L-41); later wearable data will come from bench sources or simulation unless approval is obtained.
-* **Mitigation.** PLANNED: a simulator (originally scheduled for Phase 2, still not implemented) clearly labelled `data_origin = simulated`, and bench tests with signal sources. IMPLEMENTED: `ml_engine/multimodal/` enforces provenance and blocks supervised training on fabricated paired sensor data (TDR-041).
-* **Residual.** No real-world wearable performance data; the wearable simulator, firmware and device-domain evaluation remain outstanding.
+* **Limitation.** The hardware is tested on the bench only. There is no human-connected electrical testing until electrical safety is verified and ethics approval is granted (security §7–§8).
+* **Impact.** **Phase 2–3 status:** there were **no** wearable physiological recordings. **Phase 7 status (19 December 2026):** a Python wearable simulator and source-modular ESP32 firmware exist, but firmware compile/upload/hardware verification were **not** executed (no PlatformIO, no Arduino CLI, no confirmed ESP32 board/ADC wiring) and there is still **no** real wearable physiological recording.
+* **Mitigation.** IMPLEMENTED (Phase 7): `wearable/simulator/` publishes C3/C4 envelopes with explicit `data_origin`, `delivery_mode`, `simulator_scenario` ; no synthetic ECG waveform (ECG topic carries only public PTB-XL mV replay); `ml_engine/multimodal/` continues to block supervised training on fabricated paired sensor data (TDR-041). Source modularity is in `wearable/firmware/src/`, but it is not a hardware verification claim.
+* **Residual.** No real-world wearable performance data, no compiled firmware artefact, no bench ADC capture, and no device-derived research features. The simulator is a local research/demo transport path only.
 
 ### L-15 Device time
 * **Limitation.** Device timestamps rely on SNTP. Clocks may drift or be unsynchronised after a reboot without Wi-Fi.
@@ -196,11 +196,11 @@ The items below record findings from the actual Phase 2–3 PTB-XL processing ru
 * **Mitigation.** IMPLEMENTED: a separate, flagged MI-versus-pure-normal sensitivity cohort (13,042 rows: 4,132 MI / 8,910 normal) is available; negative subtypes are recorded in `labels/label_mapping_report.md`.
 * **Residual.** The headline result refers to the realistic mixed-negative cohort; clinical specificity cannot be inferred from it.
 
-### L-34 The windowed device pathway is designed but not implemented
-* **Limitation.** The real-time wearable design buffers a 10 s window and applies zero-phase filtering before computing morphology features, so its features match the research pipeline. The windowed pathway, edge-beat handling and its latency have not been implemented or bench-tested.
-* **Impact.** Device morphology features are not yet comparable with the research features; minimum feature latency is one 10 s window.
-* **Mitigation.** IMPLEMENTED: the design is fixed in TDR-039 and in the preprocessing document §8, and causal filtering is restricted to display/rhythm. PLANNED: implement and bench-test windowed zero-phase extraction before any wearable inference.
-* **Residual.** No device-derived research features exist yet.
+### L-34 The windowed device pathway is designed but not implemented for real hardware
+* **Limitation.** The real-time wearable design buffers a 10 s window and applies zero-phase filtering before computing morphology features, so its features match the research pipeline. A **Python simulator** can replay a public PTB-XL record as windowed research-pathway ECG metadata/requests, but edge-beat handling and the on-device/firmware windowed pathway have not been implemented or bench-tested.
+* **Impact.** Device morphology features are not yet comparable with the research features; minimum feature latency is one 10 s window. Simulator replay proves software-path behaviour only, not wearable acquisition behaviour.
+* **Mitigation.** IMPLEMENTED: the design is fixed in TDR-039 and preprocessing §8; Phase 7 adds a calibrated PTB-XL simulator replay (`ecg_id=3`, 1000x12/100 Hz/Lead II, mV), null/zero-preserving telemetry, and backfill dedupe evidence. PLANNED: implement and bench-test windowed zero-phase extraction on confirmed hardware before any wearable inference claim.
+* **Residual.** No device-derived research features exist yet. Raw ADC ECG is not an inference input; only calibrated replay mV or precomputed research feature vectors are accepted by the implemented inference paths.
 
 ### L-35 The INJ\* subendocardial-injury codes are diagnostic ambiguity
 * **Limitation.** Five of the 14 statements in the official MI diagnostic class (`INJAS`, `INJAL`, `INJIL`, `INJIN`, `INJLA`) describe subendocardial injury rather than infarction. 208 primary positives qualify only through these codes.
@@ -255,3 +255,47 @@ The items below record findings from the actual Phase 2–3 PTB-XL processing ru
 * **Observation.** On the sealed fold-10 evaluation, Pathway B primary models achieved ROC-AUC 0.811–0.831 (below the 0.85 research target) with recall 0.771–0.821. Clinical Pathway A models achieved ROC-AUC 0.906–0.959; recall met 0.85 for random forest and XGBoost only.
 * **Impact.** The single-lead PTB-XL proxy does not support a wearable diagnostic-performance claim, and the clinical proxy does not support post-discharge ACS prediction.
 * **Mitigation / next step.** Keep Pathway B labelled as technical feasibility only; use calibration/thresholds for research comparison; require real wearable-signal and clinical validation before any deployment claim.
+
+## 9. Phase 7–8 limitations (added in v1.2, 19 December 2026)
+
+### L-44 No real-patient synchronisation in the wearable simulator
+
+* **Limitation.** The Phase 7 Python simulator emits labelled C3/C4 telemetry and calibrated PTB-XL Lead II ECG metadata/requests from scripts. It does not capture any real-patient ECG, vitals or symptom stream, and does not create synchronised multi-modal clinical records.
+* **Impact.** All scenario evidence (A–E, backfill, null/zero preservation) demonstrates software transport, validation and persistence behaviour, not clinical ground truth.
+* **Mitigation.** IMPLEMENTED: explicit `data_origin`/`delivery_mode`/scenario provenance; frozen PTB-XL `ecg_id=3` replay (1000x12/100 Hz/Lead II, mV); no fabricated NHK data. POLICY: DR-13 still forbids combining unrelated records into synthetic patients.
+* **Residual.** Synchronised real-patient multi-modal validation remains unavailable (L-16, L-18).
+
+### L-45 Firmware is source-modular but uncompiled and unverified on hardware
+
+* **Limitation.** ESP32 source was reorganised into modules in Phase 7, but no compile or upload was executed: PlatformIO and Arduino CLI are unavailable, the exact board variant and ADC wiring are unconfirmed, and no ESP32 hardware was verified.
+* **Impact.** Firmware behaviour, ADC gain, sensor drivers, Wi-Fi reconnection and backfill on real hardware remain unverified. No bench or human-connected test result exists.
+* **Mitigation.** IMPLEMENTED: source modularity and documented build prerequisites. PLANNED: install the Espressif core/PlatformIO, confirm board/wiring, compile, upload, then run bench-only tests with signal sources (U4/U7).
+* **Residual.** No firmware artefact or hardware measurement supports the device requirements.
+
+### L-46 The versioned contextual research policy is not clinically validated
+
+* **Limitation.** `cardiomon-contextual-research@1.0.0` is a transparent, pure research rule engine combined with a persistence service. Its thresholds and rules were not derived or validated on clinical outcomes.
+* **Impact.** Contextual decisions demonstrate deterministic software behaviour in scripted scenarios only; they cannot estimate clinical sensitivity, specificity or patient benefit.
+* **Mitigation.** IMPLEMENTED: explicit policy version and route traces; stored-ECG inference is an explicit route; no inference occurs inside MQTT callbacks/worker; ECG metadata is preserved across MQTT. POLICY: no combined clinical risk probability, diagnosis, emergency triage or recovery claim.
+* **Residual.** Clinical validation, clinician review and ethics approval remain future work (L-16, L-21).
+
+### L-47 Poor ECG quality and missing physiology are separate findings
+
+* **Limitation.** In the Phase 8 engine, insufficient ECG quality yields `ECG_SIGNAL_INSUFFICIENT` with **no inference**; a missing physiology row yields `PHYSIOLOGICAL_DATA_MISSING` and/or `SENSOR_DISCONNECTED`. These are distinct findings, not a low-confidence combined risk score.
+* **Impact.** The engine does not fill gaps by guessing or convert a failed input into a diagnosis; a missing context row must not be read as a normal measurement.
+* **Mitigation.** IMPLEMENTED: explicit finding codes and no inference on insufficient ECG; telemetry preserves `null` versus `0`; repeated events update the active alert within cooldown, and manual resolution is recorded.
+* **Residual.** Rule thresholds are research parameters and require clinical review before any clinical use.
+
+### L-48 Single end-to-end latency observation is not a benchmark
+
+* **Limitation.** The Phase 8 demo transcript records one local end-to-end observation (`demo_latency.json`, n=1). It is not a repeated, distributed or hardware latency study.
+* **Impact.** No percentile, tail-latency, throughput, real-device or network-impaired performance claim can be made from it.
+* **Mitigation.** IMPLEMENTED: the observation is stored as evidence and labelled as a single demonstration measurement. Component-level SHAP/LIME and API latencies from Phases 5–6 remain separately reported.
+* **Residual.** Robust latency and load benchmarking remain future work.
+
+### L-49 Frozen models and threshold remain unchanged in Phases 7–8
+
+* **Limitation.** The Phase 7/8 work added simulator, contextual and persistence paths; it did not retrain models, redownload PTB-XL, rerun feature extraction or change the frozen threshold.
+* **Impact.** No new model accuracy or calibration claim is introduced. `B_single_lead__random_forest__v1` remains pinned at threshold `0.15085023184503468`; `A_multilead__xgboost__v1` remains pinned unchanged.
+* **Mitigation.** IMPLEMENTED: explicit model allow-list, checksum verification and demo scores (`0.13908850177418533` below threshold / `0.2746845245952815` above threshold) recorded as research replay results.
+* **Residual.** Clinical utility remains unvalidated (L-01, L-43).

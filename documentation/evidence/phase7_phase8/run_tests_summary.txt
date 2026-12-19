@@ -1,0 +1,28 @@
+Command: ./scripts/run_tests.sh
+Date: 2026-12-19
+
+Final summary lines (from local log):
+  PASS   python: ruff check                               0s
+  PASS   python: ruff format --check                      0s
+  PASS   python: pytest + coverage                       35s
+  PASS   dashboard: pint --test                           0s
+  PASS   dashboard: php artisan test                      1s
+  PASS   flutter: analyze                                 4s
+  PASS   flutter: test                                    3s
+  PASS   integration: backend GET /api/v1/health          0s
+  PASS   integration: Cardio Track GET /                  0s
+  PASS   integration: Heart Guard web assets              0s
+  PASS   integration: MQTT publish-subscribe              2s
+[ OK ] All executed checks passed.
+
+Key results:
+- pytest: 295 passed in 34.20s
+- coverage: TOTAL 59% (backend+ml_engine branch coverage)
+- PHPUnit: 5 passed, 19 assertions
+- Flutter: analyze passed; 16 tests passed
+- MQTT loopback: 10/10 messages received, QoS 1, in order
+
+Focused suites in this phase:
+- tests/wearable/test_phase7.py: 6 passed in 3.40s
+- tests/backend/test_phase8.py: 8 passed
+- tests/backend/test_phase8.py + tests/backend/test_phase6.py: 22 passed in 14.82s

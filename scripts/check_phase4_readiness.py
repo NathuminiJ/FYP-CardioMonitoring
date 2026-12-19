@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -42,6 +43,23 @@ def _read_json(path: Path) -> dict:
 
 def _check_values(checks: list[Check], name: str, actual: object, expected: object) -> None:
     checks.append(Check(name, actual == expected, f"expected {expected!r}, got {actual!r}"))
+
+
+def _document_status_version(text: str) -> tuple[int, int] | None:
+    """Read the current version from a document status table row.
+
+    Later phases append newer versions to the same documents, so the gate must
+    accept any status that supersedes the Phase 2-3 evidence version instead of
+    requiring the historical exact string.
+    """
+    for line in text.splitlines():
+        if not line.startswith("| Document status |"):
+            continue
+        candidate = line.split("|")[2].strip()
+        match = re.match(r"^v(\d+)\.(\d+)", candidate)
+        if match:
+            return int(match.group(1)), int(match.group(2))
+    return None
 
 
 def run_checks(config: dict) -> list[Check]:
@@ -101,16 +119,19 @@ def run_checks(config: dict) -> list[Check]:
         path = root / relative
         checks.append(Check(f"document {relative}", path.exists(), "present" if path.exists() else "missing"))
 
-    limitations = (root / "documentation/requirements/research-limitations.md").read_text(encoding="utf-8")
-    checks.append(
-        Check(
-            "limitations doc v1.1",
-            "| Document status | v1.1," in limitations,
-            "v1.1" if "v1.1" in limitations else "not v1.1",
+    for label, relative in (
+        ("limitations doc", "documentation/requirements/research-limitations.md"),
+        ("RTM doc", "documentation/requirements/requirements-traceability-matrix.md"),
+    ):
+        text = (root / relative).read_text(encoding="utf-8")
+        version = _document_status_version(text)
+        checks.append(
+            Check(
+                f"{label} status >= v1.1",
+                version is not None and version >= (1, 1),
+                f"v{version[0]}.{version[1]}" if version else "missing version",
+            )
         )
-    )
-    rtm = (root / "documentation/requirements/requirements-traceability-matrix.md").read_text(encoding="utf-8")
-    checks.append(Check("RTM doc v1.1", "| Document status | v1.1," in rtm, "v1.1" if "v1.1" in rtm else "not v1.1"))
     return checks
 
 

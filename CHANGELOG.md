@@ -25,6 +25,28 @@ Phase 6 essential Flask/SQLite backend integration completed and verified: pinne
 - Focused suite 14 passed; full `scripts/run_tests.sh`: **280 pytest passed in 31.45s**, **58%** branch coverage, PHPUnit **5 passed / 19 assertions**, Flutter **15 passed**, MQTT **10/10**; live health `healthy` with `frozen_models` up.
 - No retraining, no threshold/parameter change and no Phase 1–5 artefact deleted or regenerated. No ACS/deterioration, diagnostic or end-to-end latency claim.
 
+### Added (Phase 7, local; executed, not yet committed at documentation time)
+- Python wearable simulator (`wearable/simulator/`): scenarios A–E over paho MQTT QoS 1 to the local broker, explicit `data_origin`/`delivery_mode` and C4 identity/dedupe, JSONL evidence, null/zero preservation, public PTB-XL `ecg_id=3` calibrated mV replay (1000x12 / 100 Hz / Lead II) and backfill with 3 deduped rows. No synthetic ECG waveform is generated; the ECG topic carries only public PTB-XL replay in mV.
+- Modular ESP32 firmware source (`wearable/firmware/src/`): sensor/connectivity modules with PubSubClient QoS 0. Source only: compile, upload and hardware verification were **not** executed (no PlatformIO/Arduino CLI, no confirmed board/wiring). Raw ADC ECG is not an inference input.
+- Focused Phase 7 suite: 6 passed. Frozen models and threshold unchanged; no retraining, redownload or feature-extraction re-run.
+
+### Results (Phase 7 actual, research/demo only)
+- Scenario/backfill evidence: `documentation/evidence/phase7_phase8/sim_a_evidence.jsonl`; 6/6 focused tests passed.
+- Device claims remain limited: no real wearable physiological recording, no bench ADC capture and no compiled firmware artefact (L-14/L-34/L-45).
+
+### Added (Phase 8, local; executed, not yet committed at documentation time)
+- Versioned `cardiomon-contextual-research@1.0.0` policy: pure transparent engine, contextual persistence service and contextual routes.
+- Explicit stored-ECG inference route; MQTT preserves ECG metadata. No inference in MQTT callbacks or the ingestion worker.
+- Safety behaviour: poor ECG quality returns `ECG_SIGNAL_INSUFFICIENT` with no inference; missing physiology is reported as `PHYSIOLOGICAL_DATA_MISSING`/`SENSOR_DISCONNECTED`; repeated events update the active alert within cooldown; manual resolution is recorded. No combined clinical risk probability, diagnosis, emergency triage or clinical recovery claim.
+- Focused Phase 8 suite: 8 passed; combined Phase 8 + Phase 6: 22 passed in 14.82s.
+- Checker fix: readiness tooling now accepts superseding document versions, so v1.3 RTM / v1.2 limitations do not break the gate (the exact old v1.1 rows need not be reinserted).
+
+### Results (Phase 8 end-to-end demonstration, 19 December 2026)
+- Demo passed with stable PTB-XL `ecg_id=3` score `0.13908850177418533` (below frozen threshold `0.15085023184503468`, class 0) and elevated `ecg_id=17` score `0.2746845245952815` (above threshold, class 1); SHAP completed with `cache_hit=True`.
+- Alert transitions `['created','acknowledged','resolved_manually']`; poor-quality and missing-physiology scenarios produced the finding codes above; backfill produced 3 deduped rows.
+- Full `./scripts/run_tests.sh`: 11/11 checks passed; **295 pytest passed in 34.20s**, 59% branch coverage; PHPUnit 5 passed / 19 assertions; Flutter 16 passed; MQTT 10/10 QoS 1 in order; live integration health `healthy` and UI assets 200. One local latency observation is recorded in `demo_latency.json` (n=1, not a benchmark).
+- Evidence: `documentation/evidence/phase7_phase8/demo_transcript.txt`, `demo_latency.json`, `sim_a_evidence.jsonl`, `run_tests_summary.txt`. Phase 7/8 software work is complete locally, but uncommitted at documentation time; no push was performed.
+
 ### Added (Phase 5, local)
 - `ml_engine/explainability/engine.py`, `schema.py`, `service.py` for SHAP/LIME generation, validation, and backend-facing cached explanation responses.
 - `scripts/run_phase5.py`, `scripts/run_phase5_demo.sh`, `tests/ml_engine/test_phase5_explainability.py`.

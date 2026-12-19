@@ -1,0 +1,90 @@
+{
+  "policy_id": "cardiomon-contextual-research",
+  "version": "1.0.0",
+  "status": "research Demonstration policy — not clinically validated",
+  "description": "Versioned rules that turn an existing frozen ECG model result plus device/telemetry context into transparent research monitoring events. Thresholds are technical demonstration parameters, not clinical reference ranges. This policy never modifies the frozen ECG model, its features or its threshold.",
+  "label": "RESEARCH MONITORING EVENT — experimental, not a diagnosis or emergency triage decision",
+  "thresholds": {
+    "low_battery_percent": 20.0,
+    "critical_battery_percent": 10.0,
+    "stale_after_s": 120.0,
+    "min_acceptable_signal_quality": ["good", "acceptable"],
+    "poor_signal_quality": ["poor", "bad", "unusable"],
+    "escalate_after_repeats": 3,
+    "symptom_codes_requiring_review": [
+      "chest_pain",
+      "shortness_of_breath",
+      "dizziness",
+      "palpitations",
+      "fatigue"
+    ],
+    "cooldown_s": {
+      "experimental_ecg_classification": 300.0,
+      "insufficient_ecg_signal_quality": 180.0,
+      "missing_physiological_data": 300.0,
+      "stale_monitoring_data": 300.0,
+      "sensor_disconnection": 300.0,
+      "device_connectivity": 300.0,
+      "device_maintenance": 600.0,
+      "patient_reported_symptom": 600.0
+    }
+  },
+  "priorities": {
+    "experimental_ecg_classification": "high",
+    "insufficient_ecg_signal_quality": "medium",
+    "missing_physiological_data": "medium",
+    "stale_monitoring_data": "medium",
+    "sensor_disconnection": "medium",
+    "device_connectivity": "high",
+    "device_maintenance": "info",
+    "patient_reported_symptom": "medium"
+  },
+  "reason_codes": {
+    "ECG_SCORE_ABOVE_FROZEN_THRESHOLD": {
+      "category": "experimental_ecg_classification",
+      "title": "Experimental elevated ECG classification score",
+      "explanation": "A frozen research model produced a score at or above its unchanged classification threshold. This is an MI-associated ECG pattern flag from public PTB-XL data, not a diagnosis and not a prediction of future ACS deterioration."
+    },
+    "ECG_SIGNAL_INSUFFICIENT": {
+      "category": "insufficient_ecg_signal_quality",
+      "title": "ECG insufficient for model interpretation",
+      "explanation": "The ECG window was rejected or its quality class was below the research minimum. No classification score should be interpreted from this window."
+    },
+    "PHYSIOLOGICAL_DATA_MISSING": {
+      "category": "missing_physiological_data",
+      "title": "Physiological measurements missing",
+      "explanation": "One or more simulated sensor values were explicitly reported as missing. Missing values were preserved as null and were not replaced with fabricated readings."
+    },
+    "MONITORING_DATA_STALE": {
+      "category": "stale_monitoring_data",
+      "title": "Monitoring data is stale",
+      "explanation": "The latest telemetry sample is older than the configured research freshness window; context should be treated as out of date."
+    },
+    "SENSOR_DISCONNECTED": {
+      "category": "sensor_disconnection",
+      "title": "Sensor availability lost",
+      "explanation": "A sensor explicitly reported unavailable or disconnected. No substitute normal value was generated."
+    },
+    "DEVICE_CONNECTIVITY_INTERRUPTION": {
+      "category": "device_connectivity",
+      "title": "Device connectivity interruption",
+      "explanation": "The device status indicated a temporary disconnection. Buffered messages are replayed with their original identities on reconnection."
+    },
+    "BATTERY_LOW": {
+      "category": "device_maintenance",
+      "title": "Device battery requires attention",
+      "explanation": "A simulated battery level crossed the research maintenance threshold. This is a device event, not a cardiovascular interpretation."
+    },
+    "SYMPTOM_REQUIRES_REVIEW": {
+      "category": "patient_reported_symptom",
+      "title": "Patient-reported symptom requires review",
+      "explanation": "A recently reported symptom appears in the research review list. It is contextual information and is not combined into a risk probability."
+    }
+  },
+  "priority_labels": {
+    "info": "Informational",
+    "medium": "Review required",
+    "high": "High-priority review"
+  },
+  "safety_note": "All outputs are experimental workflow priorities for a software demonstration. They are not clinically validated emergency triage levels. Activity or poor signal quality never suppresses an ECG classification event. A falling score never marks a patient clinically recovered."
+}

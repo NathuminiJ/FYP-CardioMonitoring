@@ -256,3 +256,38 @@ Phase assignments follow the contract headings in [api-data-contracts.md](api-da
 | **2. Data and models** | PTB-XL preprocessing and features, single-lead pathway, LR/RF/XGBoost/MLP with patient-level CV and evaluation; backend authentication and RBAC, patients (C1), devices (C2); simulator and ingestion of C3–C5; first predictions (C7) | Planned |
 | **3. Device, XAI and alerts** | ESP32 firmware (sensors, SQI, SD buffering, reconnection, TLS), connectivity (C6), SHAP/LIME (C8/C9), early-warning engine (C10), symptoms (C11), weights (C12), dashboard and app feature screens | Planned |
 | **4. Evaluation and hardening** | Model, XAI (agreement, stability, latency), alerting and system evaluation; demonstration on **20 December 2026**; final optimisation and submission the following week | Planned |
+
+## 10. Phase 7/8 addendum (wearable simulator, firmware source, contextual monitoring)
+
+This addendum extends the Phase 1-6 architecture without replacing prior component status. It documents software that is implemented for local demonstration and source that is present but not hardware-verified.
+
+### 10.1 Phase 7 — wearable simulator and firmware source
+
+| Component | Phase 7 status | Notes |
+|---|---|---|
+| Wearable simulator (`wearable/simulator/`) | **IMPLEMENTED (software demo)** | Publishes real MQTT payloads to local Mosquitto (`127.0.0.1:1883` default). Scenarios A-G cover stable, elevated ECG replay, high motion/poor quality, sensor disconnection, network interruption/backfill, low battery, recovery demo. QoS 1 publishes via paho-mqtt; evidence JSONL supported. |
+| PTB-XL ECG replay in simulator | **IMPLEMENTED (public dataset replay)** | Uses `backend.services.ecg.load_ptbxl_replay_window(ecg_id)`. Demo evidence uses `ecg_id=3` (stable, below threshold) and `ecg_id=17` (elevated, above threshold). 10 s, 12-lead, 1000 samples, 100 Hz, mV, primary lead II. Synthetic vitals and public PTB-XL ECG are **not** synchronised real-patient data. |
+| Offline buffer/backfill | **IMPLEMENTED (software)** | JSONL buffer preserves original `(device_id, boot_id, stream, seq)` identities; replay publishes vitals to `.../backfill/vitals` with `delivery_mode=backfill`. Backend dedupe remains the persistence safety net. |
+| ESP32 firmware source (`wearable/firmware/`) | **SOURCE PRESENT / NOT HARDWARE-VERIFIED** | Modular source (acquisition, Wi-Fi/MQTT, SD buffer, heartbeat/status, debug). PubSubClient publishes QoS 0; retained status + LWT present. No PlatformIO/Arduino CLI in workspace; compile/upload not executed; no bench sensor/human ECG verification. See `wearable/firmware/BUILD_STATUS.md`. |
+| Raw ADC firmware ECG | **NOT INFERENCE INPUT** | Firmware publishes `adc_counts` (`RAW_ADC_NOT_INFERENCE_INPUT` boundary). Frozen model inference requires calibrated mV and explicit schema/lead checks. |
+
+### 10.2 Phase 8 — contextual monitoring and stored-ECG inference
+
+| Component | Phase 8 status | Notes |
+|---|---|---|
+| Stored-ECG inference (`POST /api/v1/ecg/<recording_id>/infer`) | **IMPLEMENTED** | Explicit clinician/admin action. Validates frozen pathway/model id, calibrated mV waveform/lead/schema, runs Phase 3 preprocessing/features and frozen Phase 4 model, persists prediction/latency, audits. MQTT subscriber/worker never runs inference. |
+| Contextual policy engine (`config/contextual_policy.json`, `backend/services/contextual/*`) | **IMPLEMENTED** | Versioned policy `cardiomon-contextual-research@1.0.0` (v1.0.0, research Demonstration policy, not clinically validated). Pure rule evaluation + persistence service. No combined clinical risk probability, no diagnosis, no emergency triage decision, no clinical recovery claim. |
+| Alert lifecycle / notifications | **IMPLEMENTED** | Reason-coded alerts with transitions, cooldown dedupe (repeat updates active alert), repeat escalation capped below critical, in-system notifications, audit events. Manual resolve explicit; auto-resolve only for eligible non-ECG categories and never implies clinical recovery. |
+| Frontend-readiness endpoints | **IMPLEMENTED** | Policy, contextual review, alert history/resolve, patient monitoring aggregate, patient explanation view. See [api-data-contracts.md](api-data-contracts.md). |
+
+### 10.3 End-to-end demo evidence (local)
+
+End-to-end demo script: `scripts/demo_phase7_phase8.py`. Evidence: `results/metrics/phase7_phase8/demo_latency.json`.
+
+- Stable PTB-XL replay `ecg_id=3`: score `0.13908850177418533` < threshold `0.15085023184503468` (class 0).
+- Elevated PTB-XL replay `ecg_id=17`: score `0.2746845245952815` > threshold (class 1).
+- SHAP completed; demo recorded `cache_hit=True`.
+- Alert lifecycle transitions: `['created', 'acknowledged', 'resolved_manually']`.
+- Demo latencies (ms, n=1 local run): preprocessing 17.57, feature extraction 13.57, model inference 21.86, ECG infer API 267.53, contextual decision 0.02, contextual persistence 1.61. Acquisition window is 10 s (PTB-XL replay); processing latencies start after full window available.
+
+Focused tests reported as already verified: 6 Phase 7 tests passed, 8 Phase 8 tests passed, 22 combined Phase 8 + Phase 6 passed. Full regression was still being rerun at time of documentation; do not treat as final coverage.

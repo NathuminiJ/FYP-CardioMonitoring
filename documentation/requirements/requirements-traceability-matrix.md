@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Document status | v1.2, end of Phase 6 (19 December 2026). v1.1 covered Phases 2–3; v1.0 covered Phase 1. Updated at the end of every phase. |
+| Document status | v1.3, end of Phases 7–8 (19 December 2026). v1.2 covered Phase 6; v1.1 covered Phases 2–3; v1.0 covered Phase 1. Updated at the end of every phase. |
 | Sources | Project brief §3 (requirements A–G), §4 (dataset requirements), §5 (Phase 1 tasks), §6 (quality standards) |
 | Objectives | RO1–RO5 as defined in [system architecture §2](../architecture/system-architecture.md#2-research-objectives-and-architectural-mapping). These are working definitions, to be replaced with the approved proposal wording. |
 
@@ -15,7 +15,7 @@
 * **BLOCKED**: waiting for a user action.
 * **POLICY**: a constraint that is enforced by documented rules and review.
 
-**Phase:** P1 foundation · P2 data, models and core API · P3 firmware, integration and UIs · P4 evaluation and submission · P5 explainability execution · P6 backend integration.
+**Phase:** P1 foundation · P2 data, models and core API · P3 firmware, integration and UIs · P4 evaluation and submission · P5 explainability execution · P6 backend integration · P7 wearable simulator and firmware source · P8 contextual research decisions and end-to-end demo.
 
 **Verification methods:**
 
@@ -38,14 +38,14 @@
 | FR-A03 | SpO₂ monitoring (MAX30102) | C4 `spo2` | P3 | SPEC | B (not clinically calibrated, see limitations) |
 | FR-A04 | Skin temperature (DS18B20) | C4 `skin_temperature` (skin, not core) | P3 | SPEC | B |
 | FR-A05 | Activity detection (MPU6050) | C4 `activity` (`class`, `movement_index`, `posture`) | P3 | SPEC | B, T (classifier unit tests) |
-| FR-A06 | Signal quality assessment | C5, `ml_engine/preprocessing/quality.py` | P2 (research), P3 (device) | PARTIAL | T: `test_preprocessing.py`, `test_feature_qa.py`. E: `results/metrics/signal_quality_summary.json`. Device/simulator gating still PLANNED. |
-| FR-A07 | Timestamped readings | Contracts §1.2 (UTC epoch ms, `time_source`) | P3 | SPEC | T |
-| FR-A08 | MQTT communication | [MQTT conventions](../architecture/mqtt-topic-conventions.md), TDR-004 | P1 broker, P3 device, P6 subscriber | PARTIAL | T: `tests/infrastructure/test_mqtt_pubsub.py` (20/20 QoS 1 in order); `test_mqtt_ingestion_via_broker` (dedicated subscriber persists one row). D: 10/10 QoS 1 loopback in P6. Device firmware/Wi-Fi still SPEC. |
-| FR-A09 | Wi-Fi reconnection | C6 | P3 | SPEC | B (forced access-point outage) |
-| FR-A10 | Offline SD-card buffering | MQTT conventions §2.3, `backfill/*` | P3 | SPEC | B |
-| FR-A11 | Automatic data recovery (backfill) | `delivery_mode = backfill` (TDR-014) | P3 | SPEC | B, T (idempotent ingestion) |
-| FR-A12 | Device connectivity monitoring | C6 (retained status, LWT, heartbeat) | P3 | SPEC | B, T |
-| FR-A13 | Sensor error handling | Contracts §1.4 `missing_reason` | P3 | SPEC | B, T |
+| FR-A06 | Signal quality assessment | C5, `ml_engine/preprocessing/quality.py` | P2 (research), P3 (device), P7 simulator, P8 engine | PARTIAL | T: `test_preprocessing.py`, `test_feature_qa.py`. E: `results/metrics/signal_quality_summary.json`; P7 evidence JSONL preserves SQI/quality metadata; P8 poor-quality demo returns `ECG_SIGNAL_INSUFFICIENT` with no inference. Device-side SQI extraction on real ADC still PLANNED. |
+| FR-A07 | Timestamped readings | Contracts §1.2 (UTC epoch ms, `time_source`) | P3, P7 simulator | PARTIAL | T: timestamp/schema validation in `tests/wearable/test_phase7.py`; simulator C3/C4 envelopes carry UTC epoch-ms and provenance. Device clock/SNTP behaviour still B only. |
+| FR-A08 | MQTT communication | [MQTT conventions](../architecture/mqtt-topic-conventions.md), TDR-004 | P1 broker, P3 device, P6 subscriber, P7 simulator | PARTIAL | T: `tests/infrastructure/test_mqtt_pubsub.py` (20/20 QoS 1 in order); `test_mqtt_ingestion_via_broker`; 10/10 QoS 1 loopback in P6; P7 scenarios A–E publish QoS 1 with paho MQTT to the local broker. Firmware Wi-Fi/MQTT path remains SPEC; PubSubClient is QoS 0. |
+| FR-A09 | Wi-Fi reconnection | C6 | P3 firmware | SPEC | B (forced access-point outage); P7 simulator does not exercise device Wi-Fi. |
+| FR-A10 | Offline SD-card buffering | MQTT conventions §2.3, `backfill/*` | P3 firmware, P7 simulator | PARTIAL | P7 backfill scenario emits `delivery_mode = backfill` with identity/dedupe evidence (`sim_a_evidence.jsonl`); on-device SD buffering still SPEC/B. |
+| FR-A11 | Automatic data recovery (backfill) | `delivery_mode = backfill` (TDR-014) | P3, P7 simulator | PARTIAL | T: P7 backfill 3 deduped rows and C4 identity/dedupe; `test_mqtt_ingestion_via_broker` idempotence. Firmware-initiated recovery remains unverified (L-45). |
+| FR-A12 | Device connectivity monitoring | C6 (retained status, LWT, heartbeat) | P3, P7 simulator, P8 engine | PARTIAL | P7 emits connectivity state; P8 missing-row scenario records `SENSOR_DISCONNECTED` in addition to `PHYSIOLOGICAL_DATA_MISSING`. Retained LWT/heartbeat on real firmware still SPEC/B. |
+| FR-A13 | Sensor error handling | Contracts §1.4 `missing_reason` | P3, P7 simulator, P8 engine | PARTIAL | T: P7 null/zero preservation; P8 records `PHYSIOLOGICAL_DATA_MISSING` as a separate finding. Device-level sensor-driver error handling remains SPEC/B. |
 | FR-A14 | Safe bench testing only, with no human-connected testing before approval | [Security, privacy and ethics §7](../architecture/security-privacy-ethics.md#7-hardware-and-electrical-safety-bench-testing) | All | POLICY | I |
 
 ### B. Machine learning engine (RO2)
@@ -88,17 +88,17 @@
 | ID | Requirement | Design reference | Phase | Status | Verification and evidence |
 |---|---|---|---|---|---|
 | FR-D01 | Experimental classification score | C7 `experimental_score` (TDR-013) | P2, P6 API | **IMPL** | T/E: frozen-model score returned by `POST /api/v1/ecg` with threshold, class and measured latency; labelled uncalibrated in explanation output and docs. |
-| FR-D02 | Signal-quality gating | C5 → C10 | P3/P6 | PARTIAL | T: raw ECG rejects unusable lead-II quality (`REJECTED_LOW_QUALITY`) and `predictions.py` records insufficient-data/low-quality statuses; C10 rule engine still planned. |
-| FR-D03 | Activity-aware context | C4 activity → C10 | P3 | SPEC | T: activity payload validated; no alert rule consumes it yet. |
-| FR-D04 | Persistent abnormality detection | [Data flow F4](../architecture/data-flow.md), C10 `trigger.parameters` | P3 | SPEC | T, E |
-| FR-D05 | Missing-data handling | Contracts §1.4, [feature engineering §8.2](../architecture/feature-engineering.md#82-missingness-and-informative-missingness) | P2–P3, P6 telemetry | PARTIAL | T: telemetry `null` preserved with `missing_reason` and `0.0` retained as real; class-wise NaN reports and train-fold imputation/indicators in Phase 4. |
-| FR-D06 | Alert prioritisation | C10 `priority` | P3, P6 API | PARTIAL | T: seeded alerts carry `priority`; `GET /api/v1/alerts` returns them. Rule-based prioritisation planned. |
-| FR-D07 | False-positive suppression | F4 (minimum SQI, activity context, persistence, suppression rules, de-duplication). C10 `resolution.outcome` measures false positives. | P3, evaluated P4 | SPEC | T, E |
-| FR-D08 | Alert history | C10 lifecycle | P3, P6 API | PARTIAL | T: `GET /api/v1/alerts` lists persisted alerts. Full lifecycle view planned. |
-| FR-D09 | Clinician acknowledgement | C10 `acknowledged` status with note | P3, P6 API | **IMPL** (backend) | T: `POST /api/v1/alerts/<id>/acknowledge` → `acknowledged`; UI action planned. |
-| FR-D10 | Alert resolution | C10 `resolved` status with outcome | P3 | SPEC | T, D |
+| FR-D02 | Signal-quality gating | C5 → C10 | P3/P6/P8 | PARTIAL | T: raw ECG rejects unusable lead-II quality (`REJECTED_LOW_QUALITY`); P8 demo returns `ECG_SIGNAL_INSUFFICIENT` with no inference. Rule-level gating is IMPLEMENTED in `cardiomon-contextual-research@1.0.0`; device-side gating still PLANNED. |
+| FR-D03 | Activity-aware context | C4 activity → C10 | P3, P8 | PARTIAL | T: activity payload validated; P8 pure policy engine consumes activity context in scripted evaluation. Clinical meaning of activity rules is unvalidated (L-46). |
+| FR-D04 | Persistent abnormality detection | [Data flow F4](../architecture/data-flow.md), C10 `trigger.parameters` | P3, P8 | PARTIAL | T/D: versioned policy evaluates contextual events and repeated events update the active alert within cooldown; no clinical persistence validation. |
+| FR-D05 | Missing-data handling | Contracts §1.4, [feature engineering §8.2](../architecture/feature-engineering.md#82-missingness-and-informative-missingness) | P2–P3, P6 telemetry, P8 engine | PARTIAL | T: telemetry `null` preserved with `missing_reason` and `0.0` retained as real; P8 demo emits `PHYSIOLOGICAL_DATA_MISSING` and `SENSOR_DISCONNECTED` as separate findings. |
+| FR-D06 | Alert prioritisation | C10 `priority` | P3, P6 API, P8 engine | PARTIAL | T/D: seeded alerts carry `priority`; P8 policy sets contextual priority in scripted scenarios. No clinical weighting validation. |
+| FR-D07 | False-positive suppression | F4 (minimum SQI, activity context, persistence, suppression rules, de-duplication). C10 `resolution.outcome` measures false positives. | P3, P7/P8 evaluated | PARTIAL | T/D: P7 identity/dedupe and backfill dedupe; P8 cooldown updates active alerts instead of creating duplicates, with manual resolution recorded. No clinical false-positive claim. |
+| FR-D08 | Alert history | C10 lifecycle | P3, P6 API, P8 persistence | PARTIAL | T/D: `GET /api/v1/alerts` lists persisted alerts; P8 persistence service stores the `['created','acknowledged','resolved_manually']` transition. Full lifecycle UI still PLANNED. |
+| FR-D09 | Clinician acknowledgement | C10 `acknowledged` status with note | P3, P6 API, P8 engine | **IMPL** (backend/policy) | T/D: `POST /api/v1/alerts/<id>/acknowledge` → `acknowledged`; P8 transition includes acknowledged state before manual resolution. UI action planned. |
+| FR-D10 | Alert resolution | C10 `resolved` status with outcome | P3, P8 | PARTIAL | T/D: P8 `resolved_manually` transition is recorded in the versioned engine and demo evidence; automatic/clinical recovery is explicitly not claimed. |
 | FR-D11 | Audit trail | C10 immutable audit events, [security §4.2](../architecture/security-privacy-ethics.md#42-planned) | P2–P3, P6 API | PARTIAL | T: login/access audit events and `AuditLog` persistence verified in `test_database_relationships_and_audit_persistence`; immutable C10 event stream planned. |
-| FR-D12 | Scores never presented as clinically validated probabilities | TDR-013, contract disclaimers | All | POLICY | I: output_space `positive_class_probability_uncalibrated`, demo/status/docs disclaimers, [Phase 6 research results](../evidence/phase6-research-results.md). |
+| FR-D12 | Scores never presented as clinically validated probabilities | TDR-013, contract disclaimers | All, P8 | POLICY | I: output_space `positive_class_probability_uncalibrated`, demo/status/docs disclaimers; P8 engine emits no combined clinical risk probability, no diagnosis and no emergency triage. |
 
 ### E. Cardio Track clinician dashboard (RO5; also RO3, RO4)
 
@@ -156,7 +156,7 @@
 | FR-G06 | Physiological data storage | Separate ECG and vitals tables | P6 | **IMPL** | T: `ECGRecording`, `TelemetryReading`, FK integrity, idempotent telemetry, data_origin/delivery_mode provenance. |
 | FR-G07 | ML inference | C7 | P6 | **IMPL** (fast profile) | T/E: raw mV replay and precomputed features via pinned `Phase4InferenceService`; exact score assertions; preprocessing/feature/inference latencies measured. |
 | FR-G08 | XAI generation | C8, C9 | P5, P6 | **IMPL** (fast profile) | T/E: SHAP/LIME endpoints from real predictions; `shap_api_ms` measured; explicit failure status. |
-| FR-G09 | Alert management | C10 | P6 | PARTIAL | T: list and acknowledge implemented; resolution/engine planned. |
+| FR-G09 | Alert management | C10 | P6, P8 | PARTIAL | T/D: list/acknowledge implemented; P8 persistence service and versioned engine record `created → acknowledged → resolved_manually`. No auto-recovery claim; full clinical lifecycle UI planned. |
 | FR-G10 | Symptom reporting API | C11 | P6 | **IMPL** | T: `GET/POST /patients/<id>/symptoms`. |
 | FR-G11 | Weight recording API | C12 | P6 | **IMPL** | T: `GET/POST /patients/<id>/weights`. |
 | FR-G12 | Audit logging | Security §4.2 | P2, P6 | PARTIAL | T: access/login audit persistence; immutable event stream planned. |
@@ -255,3 +255,20 @@
 | P6-T7 | Clinical workflows (alerts, symptoms, weights, dashboard) and health with non-critical `frozen_models` | **IMPL** | `backend/routes/{clinical,health}.py`; `test_clinical_workflows_and_dashboard`; `health_check.json` |
 | P6-T8 | Deterministic demo and full verification evidence | **IMPL** | `scripts/demo_phase6.py` (`PHASE 6 DEMO PASSED`), `documentation/evidence/phase6/`, [Phase 6 testing report](../testing/phase6-testing-report.md) (280 tests, 58%, PHPUnit 5/19, Flutter 15) |
 | P6-T9 | Async explanation jobs, Flask-Migrate, Redis/Celery, expanded admin tooling, performance work | PLANNED | Deferred; see [Phase 6 architecture](../architecture/phase6-backend-integration.md) |
+
+## 8. Phase 7–8 tasks and evidence (19 December 2026)
+
+| Task | Deliverable | Status | Verification and evidence |
+|---|---|---|---|
+| P7-T1 | Python wearable simulator with scenarios A–E, explicit `data_origin`/`delivery_mode` ; no synthetic ECG waveform (ECG topic carries only public PTB-XL mV replay) | **IMPL** | `wearable/simulator/`; 6 focused Phase 7 tests; `documentation/evidence/phase7_phase8/sim_a_evidence.jsonl` |
+| P7-T2 | QoS 1 paho MQTT publication to local broker, C4 identity/dedupe and null/zero preservation | **IMPL** | `tests/wearable/test_phase7.py`; local broker round-trip; evidence JSONL |
+| P7-T3 | Public PTB-XL `ecg_id=3` calibrated mV replay (1000x12/100 Hz/Lead II), backfill 3 deduped rows | **IMPL** | `documentation/evidence/phase7_phase8/sim_a_evidence.jsonl`; demo transcript |
+| P7-T4 | Modular ESP32 firmware source (multi-sensor + PubSubClient QoS 0) | **PARTIAL** | `wearable/firmware/src/` source inspection only; compile/upload/hardware **not executed**; no PlatformIO/Arduino CLI, no confirmed board (L-45, U4/U7) |
+| P7-T5 | Firmware bench verification, forced Wi-Fi outage, SD-card buffering and ADC mV calibration | **BLOCKED** | Toolchain/board absent; bench-only policy (L-14/L-34/L-45) |
+| P8-T1 | Versioned `cardiomon-contextual-research@1.0.0` pure, transparent policy engine | **IMPL** | `tests/backend/test_phase8.py` (8 passed); policy code inspection; no inference in MQTT callbacks/worker |
+| P8-T2 | Contextual persistence service and contextual routes | **IMPL** | `tests/backend/test_phase8.py`; `demo_transcript.txt` alert transitions `['created','acknowledged','resolved_manually']` |
+| P8-T3 | Explicit stored-ECG inference route with MQTT ECG metadata preservation | **IMPL** | `tests/backend/test_phase8.py`; demo replay scores and preserved metadata; raw ADC remains non-inference input |
+| P8-T4 | Safety boundaries: poor ECG quality insufficient/no inference, missing physiology separate finding, cooldown update and manual resolution | **IMPL** (software) | Phase 8 focused tests; demo `ECG_SIGNAL_INSUFFICIENT`, `PHYSIOLOGICAL_DATA_MISSING`, `SENSOR_DISCONNECTED`; no combined probability, diagnosis, emergency triage or recovery claim |
+| P8-T5 | Frozen-model contract preservation | **IMPL** | `B_single_lead__random_forest__v1` threshold `0.15085023184503468`; `A_multilead__xgboost__v1` unchanged; no retraining/redownload/feature re-run |
+| P8-T6 | End-to-end demonstration and regression evidence | **IMPL** | `documentation/evidence/phase7_phase8/demo_transcript.txt`, `demo_latency.json`, `sim_a_evidence.jsonl`, `run_tests_summary.txt`; `./scripts/run_tests.sh` 11/11, 295 pytest in 34.20s (59% branch), PHPUnit 5/19, Flutter 16, MQTT 10/10 |
+| P8-T7 | Robust latency/load benchmark and clinical validation | **PLANNED** | Single n=1 `demo_latency.json`; no clinical data/approved study (L-46/L-48) |

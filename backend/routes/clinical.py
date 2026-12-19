@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 from datetime import UTC, datetime
 
 from flask import request
@@ -58,6 +59,17 @@ def acknowledge_alert(alert_id: str):
         raise APIError("FORBIDDEN", "Only clinicians/admins can acknowledge alerts.", 403)
     alert.status = AlertStatus.acknowledged
     alert.acknowledged_at = datetime.now(UTC)
+    details = copy.deepcopy(alert.details or {})
+    transitions = details.get("transitions") if isinstance(details.get("transitions"), list) else []
+    transitions.append(
+        {
+            "at": alert.acknowledged_at.isoformat(),
+            "action": "acknowledged",
+            "actor_user_id": user.id,
+        }
+    )
+    details["transitions"] = transitions
+    alert.details = details
     log_audit(action="alert.acknowledge", resource_type="alert", resource_id=alert.id, actor_user_id=user.id)
     db.session.commit()
     return api_success({"id": alert.id, "status": alert.status})

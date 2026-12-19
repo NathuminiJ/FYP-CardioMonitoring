@@ -2,7 +2,7 @@
 
 Project documentation for *Explainable AI-Based Remote Cardiovascular Risk Monitoring and Early Warning Framework for Post-Discharge Acute Coronary Syndrome (ACS) Patients Using Wearable Multi-Modal Physiological Data*. Author: W.M. Nathumini Pramuditha Jayathilake (CB012526), BSc (Hons) Computer Science, University of Staffordshire / APIIT Sri Lanka.
 
-All documents distinguish what is **implemented and verified** in each phase from what is **planned** for later phases. Results quoted in them come from commands that were actually executed. Raw evidence is in [`evidence/phase1/`](evidence/phase1/), [`evidence/phase2-phase3/`](evidence/phase2-phase3/) and [`evidence/phase6/`](evidence/phase6/), and Phase 1 steps are listed in [Appendix A of the development log](evidence/development-log.md#appendix-a-command-and-outcome-log).
+All documents distinguish what is **implemented and verified** in each phase from what is **planned** for later phases. Results quoted in them come from commands that were actually executed. Raw evidence is in [`evidence/phase1/`](evidence/phase1/), [`evidence/phase2-phase3/`](evidence/phase2-phase3/), [`evidence/phase6/`](evidence/phase6/) and [`evidence/phase7_phase8/`](evidence/phase7_phase8/), and Phase 1 steps are listed in [Appendix A of the development log](evidence/development-log.md#appendix-a-command-and-outcome-log).
 
 ## Phase 1 required documents
 

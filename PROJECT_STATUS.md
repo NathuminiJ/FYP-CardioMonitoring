@@ -5,8 +5,8 @@
 | Project | Explainable AI-Based Remote Cardiovascular Risk Monitoring and Early Warning Framework for Post-Discharge ACS Patients Using Wearable Multi-Modal Physiological Data |
 | Student | W.M. Nathumini Pramuditha Jayathilake (CB012526) |
 | Status as of | **Saturday 19 December 2026** |
-| Version | **Phase 6 backend integration (local completion commit)**: Phase 1–5 complete/verified through their fast profiles; frozen Phase 4 models and Phase 5 SHAP/LIME explanations now reachable through the Flask/SQLite API. See [CHANGELOG.md](CHANGELOG.md). |
-| Next milestones | System demonstration on **Sunday 20 December 2026**. Extended optimisation, early-warning rules, wearable simulator/firmware and final submission in the following week. |
+| Version | **Phase 8 contextual research and end-to-end demo (local completion, not yet committed)**: Phases 1–6 complete/verified as previously documented; Phase 7 Python wearable simulator and modular firmware source executed locally; Phase 8 versioned contextual policy, persistence and stored-ECG inference route executed and demonstrated. Frozen models and threshold are unchanged. See [CHANGELOG.md](CHANGELOG.md). |
+| Next milestones | System demonstration on **Sunday 20 December 2026**, followed by final submission. Demonstrate only executed software/replay results; firmware hardware verification, clinical validation and automated clinical recovery remain out of scope. |
 
 > **Research prototype.** This is not a medical device. The model outputs exposed by the API are experimental MI-proxy classification scores from frozen research models, not clinically validated predictions of post-discharge deterioration. Telemetry is synthetic and ECG replays come from public PTB-XL; no NHK or physical-wearable clinical data is used.
 
@@ -15,6 +15,7 @@ Status labels follow [system-architecture.md](documentation/architecture/system-
 - **IMPLEMENTED** means the feature exists and was executed and verified.
 - **PLANNED** means the feature is designed but not built.
 - **BLOCKED** means it was attempted and stopped by an external dependency.
+- **PARTIAL** means a software path is implemented and verified but hardware, clinical or full-scope verification is not.
 
 ## 1. Phase progress
 
@@ -22,10 +23,12 @@ Status labels follow [system-architecture.md](documentation/architecture/system-
 |---|---|---|
 | 1. Foundation | Environment, structure, Python stack, skeleton apps, backend health, MQTT, dataset acquisition, contracts, automation, documentation | **Complete.** iOS simulator run is blocked (see §4). |
 | 2. Data and models | PTB-XL validation, label engineering, patient-separated partitions, preprocessing/SQI, clinical + single-lead feature tables, QA and figures | **Complete (verified)** |
-| 3. Device, XAI and alerts | ESP32 firmware, connectivity, SHAP/LIME execution, alerting, symptoms/weights, full dashboard/app screens | Partial (Phase 5 SHAP/LIME executed; Phase 6 backend APIs for alerts/symptoms/weights done, UI integration and early-warning rules still pending; firmware/simulator not implemented) |
-| 4. Evaluation and hardening | Comparative ML training/evaluation, explanation execution, alerting and system evaluation; demonstration; final submission | **Partially complete**: fast-profile training + frozen fold-10 evaluation + figures/report done; extended tuning pending |
-| 5. Explainability | SHAP/LIME execution for frozen selected models | **Complete (fast profile)**: actual SHAP/LIME for both pinned models, no retraining; stability/permutation study deferred |
-| 6. Backend integration | Auth, patient/device APIs, C4 telemetry, MQTT subscriber, frozen inference, explanations, clinical workflows, health | **Complete (essential vertical slice, verified)**: 14 focused tests, deterministic demo, full suite green; async jobs/admin/performance deferred |
+| 3. Device, XAI and alerts | ESP32 firmware, connectivity, SHAP/LIME execution, alerting, symptoms/weights, full dashboard/app screens | **Partial (software paths verified)**: Phase 5 SHAP/LIME executed; Phase 6 APIs; Phase 7 Python simulator implemented and verified; Phase 8 alerts/policy executed. Firmware source is modular but compile/upload/hardware verification blocked; full dashboard/app screens still pending. |
+| 4. Evaluation and hardening | Comparative ML training/evaluation, explanation execution, alerting and system evaluation; demonstration; final submission | **Partially complete**: fast-profile training + frozen fold-10 evaluation + figures/report; Phase 7–8 end-to-end demonstration executed locally; extended tuning and robust latency/load benchmark pending. |
+| 5. Explainability | SHAP/LIME execution for frozen selected models | **Complete (fast profile)**: actual SHAP/LIME for both pinned models, no retraining; Phase 8 demo SHAP `cache_hit=True`; extended stability/permutation study deferred. |
+| 6. Backend integration | Auth, patient/device APIs, C4 telemetry, MQTT subscriber, frozen inference, explanations, clinical workflows, health | **Complete (essential vertical slice, verified)**: 14 focused tests, deterministic demo, full suite green; Phase 7–8 combined 22 passed; async jobs/admin/performance deferred. |
+| 7. Wearable simulator and firmware source | Simulated C3/C4 and PTB-XL mV replay, QoS 1 MQTT, identity/dedupe/backfill, modular ESP32 firmware source | **Complete for simulator / PARTIAL for firmware**: scenarios A–E verified, evidence JSONL; firmware source only (no compile, upload or hardware). |
+| 8. Contextual research decisions and demo | Versioned pure policy engine, persistence, contextual routes, explicit stored-ECG inference, MQTT ECG metadata preservation, end-to-end demo | **Complete (executed locally, research/demo scope)**: 8 focused tests, demo transcript and latency observation; no clinical claims, auto recovery or combined probability. |
 
 The detailed roadmap is in [system-architecture.md §9](documentation/architecture/system-architecture.md#9-phase-roadmap).
 
@@ -40,28 +43,27 @@ The detailed roadmap is in [system-architecture.md §9](documentation/architectu
 | PTB-XL 1.0.3 acquisition | **IMPLEMENTED** | Metadata and all 21,799 100 Hz records downloaded and SHA-256 verified (43,605 files) |
 | ML engine: preprocessing, features, QA and pipeline | **IMPLEMENTED (Phases 2–4 fast profile)** | PTB-XL pipeline + leakage-safe training/evaluation/inference for A/B pathways. `phase4-fast-20261218` frozen and evaluated on sealed fold 10 (actual metrics in `results/metrics/phase4/`). |
 | XAI engine (SHAP, LIME) | **IMPLEMENTED (Phase 5 fast profile)** | Actual SHAP/LIME explanations generated for frozen selected clinical XGBoost and wearable Random Forest (validation fold, training-only background). Metrics/figures/manifests in `results/metrics/phase5/`, `results/figures/phase5/`. No model retraining. |
-| Early-warning engine | PLANNED (Phase 3) | Alert contract C10 specified |
+| Early-warning engine | **IMPLEMENTED (Phase 8 research policy)** / clinical validation **PLANNED** | `cardiomon-contextual-research@1.0.0` pure transparent engine + persistence; cooldown update, manual resolution, quality/missing-data findings; no combined clinical risk probability, diagnosis, triage or recovery claim. |
 | Cardio Track (Laravel, `127.0.0.1:8000`) | **IMPLEMENTED (skeleton)** | System-status page with live backend health and a Chart.js chart. Clinical features are planned. |
 | Heart Guard (Flutter) | **IMPLEMENTED (skeleton, web on `localhost:3000`)**; iOS **BLOCKED** | System-status screen with live backend health. iOS needs the Xcode first-launch tasks (U1). |
-| Wearable firmware (ESP32) | PLANNED (Phase 3) | ESP32 Arduino core not installed; board variant and wiring not yet confirmed (U4) |
-| Wearable simulator | PLANNED (Phase 2) | |
-| Automation and VS Code tasks | **IMPLEMENTED** | `scripts/` and `.vscode/tasks.json` |
+| Wearable firmware (ESP32) | **PARTIAL (Phase 7 source)**; verification **BLOCKED** | Modular `wearable/firmware/src/`, PubSubClient QoS 0, raw ADC ECG not an inference input. No PlatformIO/Arduino CLI, board/wiring unconfirmed, no compile/upload/hardware run (U4/U7). |
+| Wearable simulator | **IMPLEMENTED (Phase 7)** | Scenarios A–E, paho MQTT QoS 1 to local broker, C4 identity/dedupe, public PTB-XL `ecg_id=3` calibrated mV replay, null/zero preservation and backfill dedupe; evidence JSONL. |
+| Contextual routes and stored-ECG inference | **IMPLEMENTED (Phase 8)** | MQTT metadata preserved; explicit stored-ECG route; no inference in MQTT callbacks/worker. |
+| Automation and VS Code tasks | **IMPLEMENTED** | `scripts/` and `.vscode/tasks.json`; checker now accepts superseding document versions. |
 
 Versions and responsibilities for each component are in the [component catalogue](documentation/architecture/system-architecture.md#41-component-catalogue).
 
 ## 3. Latest verification
 
-The latest full run of `scripts/run_tests.sh` passed all checks (2026-12-19, final run after the health/settings/bootstrap edits):
+The latest full run of `scripts/run_tests.sh` passed all checks (2026-12-19, after Phase 7–8 integration; Phase 7/8 changes are local and uncommitted at documentation time):
 
-- ruff lint and format (all 180 files formatted)
-- **280 pytest tests**; full `backend+ml_engine` branch coverage **58%** (broader denominator including Phase 4 orchestration/report/figure scripts)
-- Pint
+- 11/11 unified checks passed (ruff lint and format, Pint, `flutter analyze`, Python/PHP/Flutter suites, live probes)
+- **295 pytest tests passed in 34.20s**; branch coverage **59%** (full `backend+ml_engine` denominator)
 - **5 PHPUnit tests, 19 assertions**: 4 feature tests and the Laravel scaffold example
-- `flutter analyze` (no issues)
-- **15 Flutter tests**
-- live probes of the backend (`healthy`, including `frozen_models`), dashboard, web app and MQTT (**10/10** QoS 1 messages, in order)
+- **16 Flutter tests** (`flutter analyze` clean)
+- MQTT **10/10** QoS 1 messages in order; live backend `healthy`, UI assets 200
 
-The focused Phase 6 suite (`tests/backend/test_phase6.py`) is **14 passed**. See the [Phase 6 testing report](documentation/testing/phase6-testing-report.md) and the committed evidence excerpt `documentation/evidence/phase6/run_tests_summary.txt`.
+Focused suites: **Phase 7 6 passed**; **Phase 8 8 passed**; combined Phase 8 + Phase 6 **22 passed in 14.82s**. The focused Phase 6 suite (`tests/backend/test_phase6.py`) remains **14 passed**. See the [Phase 6 testing report](documentation/testing/phase6-testing-report.md) and `documentation/evidence/phase6/run_tests_summary.txt`; Phase 7/8 evidence is linked in §3e–3f.
 
 Phase 4 fast-profile experiment (`phase4-fast-20261218`) was executed with authorised gate, frozen manifest/checksums, and sealed fold-10 evaluation. Actual held-out results are recorded in `results/metrics/phase4/heldout_test_results.csv` and summarised in `documentation/testing/phase4-testing-report.md`.
 
@@ -72,7 +74,7 @@ Security checks:
 - All four services listen on `127.0.0.1` only and are unreachable from the LAN address.
 - `composer audit`, `npm audit` and `pip-audit` (165 pinned packages) report no known vulnerabilities.
 - A Chrome network log of both user interfaces shows no third-party requests. Every request goes to the local services ([`ui_network_check.txt`](documentation/evidence/phase1/ui_network_check.txt)). Glyphs outside the bundled Roboto font would still fetch Google fallback fonts ([L-28](documentation/requirements/research-limitations.md#7-engineering-and-environment)).
-- Git: all 26 sensitive or generated paths checked are ignored. A scan of the staged content found no secrets, personal paths or LAN addresses. The repository is local only; there is no remote ([testing report §9](documentation/testing/phase1-testing-report.md#9-git-repository-verification)).
+- Git: all 26 sensitive or generated paths checked are ignored. A scan of the staged content found no secrets, personal paths or LAN addresses. The Phase 1 evidence records the then-local-only repository; an `origin` remote is now configured (see U6). Nothing is pushed without explicit approval. ([testing report §9](documentation/testing/phase1-testing-report.md#9-git-repository-verification))
 
 ## 3a. Phase 2–3 recovery status (18 December 2026)
 
@@ -102,6 +104,21 @@ Verified after the Copilot interruption: processed PTB-XL v1 outputs are complet
 - Evidence: 14 focused tests, demo `PHASE 6 DEMO PASSED`, live health `healthy` with `frozen_models` up, full suite 280 passed / 58% coverage, PHPUnit 5/19, Flutter 15, MQTT 10/10. See [Phase 6 architecture](documentation/architecture/phase6-backend-integration.md), [testing report](documentation/testing/phase6-testing-report.md), [development log](documentation/evidence/phase6-development-log.md) and [research results](documentation/evidence/phase6-research-results.md).
 - Deferred: optional async explanation jobs, Flask-Migrate, Redis/Celery, expanded admin tooling and performance work. No retraining and no Phase 1–5 artefact was deleted or regenerated.
 
+## 3e. Phase 7 wearable simulator and firmware source status (19 December 2026)
+
+- Python wearable simulator implemented and verified: scenarios A–E publish C3/C4 envelopes over paho MQTT QoS 1 to the local broker, with C4 identity/dedupe, explicit provenance, null/zero preservation and JSONL evidence. No raw ECG waveform bytes are sent in simulated telemetry.
+- Public PTB-XL `ecg_id=3` replay is calibrated mV (1000x12 / 100 Hz / Lead II); backfill publishes 3 rows, deduped on ingestion.
+- Firmware source is modular under `wearable/firmware/src/` with PubSubClient QoS 0. Compile, upload and hardware checks were **not** executed (no PlatformIO/Arduino CLI, no confirmed board/wiring); raw ADC ECG is not an inference input.
+- Evidence: `documentation/evidence/phase7_phase8/sim_a_evidence.jsonl`, `run_tests_summary.txt`; 6 focused Phase 7 tests passed. Limitation updates: [L-14, L-34, L-44, L-45](documentation/requirements/research-limitations.md).
+
+## 3f. Phase 8 contextual research and demo status (19 December 2026)
+
+- Implemented and executed locally: `cardiomon-contextual-research@1.0.0` (pure transparent engine), contextual persistence service and routes, explicit stored-ECG inference route, and MQTT ECG metadata preservation. No inference in MQTT callbacks or the ingestion worker.
+- Safety semantics: poor ECG quality → `ECG_SIGNAL_INSUFFICIENT` with no inference; missing physiology → `PHYSIOLOGICAL_DATA_MISSING`/`SENSOR_DISCONNECTED` as separate findings; repeated events update the active alert within cooldown; manual resolution is recorded.
+- Explicit non-claims: no combined clinical risk probability, no diagnosis, no emergency triage and no clinical/automatic recovery claim. Frozen models are unchanged: `B_single_lead__random_forest__v1` threshold `0.15085023184503468`; `A_multilead__xgboost__v1` unchanged. No retraining, redownload, feature-extraction re-run or threshold change.
+- End-to-end demo passed: `ecg_id=3` score `0.13908850177418533` (below threshold, class 0); `ecg_id=17` score `0.2746845245952815` (above threshold, class 1); SHAP `cache_hit=True`; alert transitions `['created','acknowledged','resolved_manually']`; backfill 3 deduped rows.
+- Evidence paths: `documentation/evidence/phase7_phase8/demo_transcript.txt`, `demo_latency.json` (single n=1 observation, not a benchmark), `sim_a_evidence.jsonl`, `run_tests_summary.txt`. Eight focused Phase 8 tests and 22 combined Phase 8+6 tests passed. Phase 7/8 software work was complete locally but **not committed** at documentation time; no push was performed.
+
 ## 4. Open blockers and user actions
 
 | ID | Item | Impact | Action required (owner) |
@@ -111,9 +128,10 @@ Verified after the Copilot interruption: processed PTB-XL v1 outputs are complet
 | U3 | Research objectives use working wording | Traceability must match the approved proposal | Replace the RO1–RO5 working definitions in [system-architecture.md §2](documentation/architecture/system-architecture.md) and the [RTM](documentation/requirements/requirements-traceability-matrix.md) with the proposal wording. (Student) |
 | U4 | ESP32 board variant and wiring not confirmed; ESP32 core not installed | Firmware cannot be compiled (Phase 3) | Confirm the exact ESP32 board and wiring. Then add the Espressif board-manager URL `https://espressif.github.io/arduino-esp32/package_esp32_index.json` and install the `esp32:esp32` core. Bench testing only; no human-connected testing without safety verification and ethics approval. (Student, then development) |
 | U5 | National Hospital Kandy data pending | Local clinical evaluation not possible | Await data access and ethics approval. NHK data is not assumed or simulated anywhere. (Student and supervisor) |
-| U6 | No Git remote is configured | No off-machine backup of the code | Create a **private** remote if wanted. Nothing is pushed without the student's explicit approval. (Student) |
-| U7 | No software licence chosen | Reuse terms undefined | Choose a licence or keep the code private. (Student) |
-| U8 | `/opt/homebrew/sbin` not on the login `PATH` | `mosquitto` is not found in a new terminal; the project scripts add it automatically | Optional: add it to the shell profile. (Student) |
+| U6 | `origin` remote is configured, but no push approval has been given | Off-machine backup exists only after an explicit push; at documentation time local `main` was 3 commits ahead of `origin/main`, 0 behind | Do **not** push without the student's explicit approval. If a push is approved, confirm the remote's privacy/access settings first. (Student) |
+| U7 | Firmware toolchain and confirmed hardware absent (Phase 7) | ESP32 compile, upload, ADC capture and Wi-Fi/backfill bench tests cannot be executed; PubSubClient firmware is QoS 0 and raw ADC is not inference input | Confirm the board variant and wiring; install PlatformIO/Espressif core or Arduino CLI; compile, upload and run bench-only tests. No human-connected testing without safety verification/ethics approval. (Student, then development) |
+| U8 | No software licence chosen | Reuse terms undefined | Choose a licence or keep the repository access-controlled. (Student) |
+| U9 | `/opt/homebrew/sbin` not on the login `PATH` | `mosquitto` is not found in a new terminal; the project scripts add it automatically | Optional: add it to the shell profile. (Student) |
 
 Not blockers:
 
@@ -122,14 +140,15 @@ Not blockers:
 
 ## 5. Schedule risk
 
-The demonstration is close. Phase 4 fast-profile ML training/evaluation, Phase 5 SHAP/LIME for the frozen models and the Phase 6 backend vertical slice are complete. For the demonstration, present only executed results: PTB-XL proxy metrics, frozen manifest/checksum, figures, the frozen model inference with a genuine SHAP explanation, labelled synthetic telemetry through MQTT, and measured local processing latencies. Do **not** present post-discharge ACS prediction, wearable diagnostic accuracy, NHK/clinical validation, physical-device latency, or end-to-end alert latency as completed.
+The demonstration is scheduled for **20 December 2026**, followed by final submission. Phases 1–6 and the Phase 7 software simulator are complete/verified as documented; Phase 8 contextual research and end-to-end demo were executed locally on 19 December 2026 but were not committed at documentation time. Present only executed results: PTB-XL proxy metrics, frozen manifest/checksum, labelled synthetic telemetry, PTB-XL mV replay with frozen inference and SHAP, contextual policy decisions, and the single local latency observation. Do **not** present post-discharge ACS prediction, wearable diagnostic accuracy, NHK/clinical validation, physical-device/firmware latency, robust end-to-end latency benchmarking, clinical recovery or diagnosis as completed.
 
-Demonstration path verified locally:
+Demonstration paths verified locally:
 
-1. synthetic telemetry (C4) → MQTT → dedicated subscriber → SQLite → Cardio Track/API summary;
-2. real PTB-XL mV replay → Phase 3 preprocessing/features → frozen wearable model → genuine SHAP explanation → patient/clinician access checks.
+1. synthetic telemetry (C4) → QoS 1 MQTT → dedicated subscriber → SQLite → Cardio Track/API summary;
+2. public PTB-XL mV replay → Phase 3 preprocessing/features → frozen wearable model → genuine SHAP (`cache_hit=True`) → explicit stored-ECG route and patient/clinician access checks;
+3. contextual policy findings → versioned alert persistence (`created → acknowledged → resolved_manually`), including no-inference on insufficient ECG and separate missing-physiology findings.
 
-Still planned after the demonstration: wearable simulator/firmware, early-warning rules and false-positive suppression, extended tuning/stability study, and NHK clinical validation.
+Still planned after the demonstration/final submission: firmware compile and bench verification, clinical validation and NHK data access, extended tuning/stability study and robust latency/load benchmarking.
 
 ## 6. Where to find things
 
@@ -137,4 +156,5 @@ Still planned after the demonstration: wearable simulator/firmware, early-warnin
 - [Installation guide](documentation/user-guide/installation-guide.md)
 - [Overall development log](documentation/evidence/development-log.md)
 - [Phase 6 architecture](documentation/architecture/phase6-backend-integration.md), [testing report](documentation/testing/phase6-testing-report.md), [development log](documentation/evidence/phase6-development-log.md), [research results](documentation/evidence/phase6-research-results.md) and [raw evidence](documentation/evidence/phase6/)
-- [Research limitations](documentation/requirements/research-limitations.md)
+- [Phase 7/8 demo transcript](documentation/evidence/phase7_phase8/demo_transcript.txt), [latency observation](documentation/evidence/phase7_phase8/demo_latency.json), [simulator evidence](documentation/evidence/phase7_phase8/sim_a_evidence.jsonl) and [test summary](documentation/evidence/phase7_phase8/run_tests_summary.txt)
+- [Research limitations v1.2](documentation/requirements/research-limitations.md); [RTM v1.3](documentation/requirements/requirements-traceability-matrix.md)

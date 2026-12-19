@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-12-19T15:00:13.461204+00:00",
+  "environment": {
+    "python": "3.11.18",
+    "platform": "darwin",
+    "broker": "127.0.0.1:1883",
+    "database": "backend/instance/phase7_phase8_demo.db"
+  },
+  "scenario": {
+    "stable_ecg_id": 3,
+    "elevated_ecg_id": 17,
+    "device": "cm-sim-000001",
+    "labelling": "synthetic_vitals_plus_public_ptbxl_ecg_not_synchronised_clinical_data"
+  },
+  "latency_ms": {
+    "broker_to_persistence_ms": {
+      "n": 1,
+      "median_ms": 0.0,
+      "p95_ms": 0.0,
+      "max_ms": 0.0
+    },
+    "preprocessing_ms": {
+      "n": 1,
+      "median_ms": 17.57,
+      "p95_ms": 17.57,
+      "max_ms": 17.57
+    },
+    "feature_extraction_ms": {
+      "n": 1,
+      "median_ms": 13.57,
+      "p95_ms": 13.57,
+      "max_ms": 13.57
+    },
+    "model_inference_ms": {
+      "n": 1,
+      "median_ms": 21.86,
+      "p95_ms": 21.86,
+      "max_ms": 21.86
+    },
+    "ecg_infer_api_ms": {
+      "n": 1,
+      "median_ms": 267.53,
+      "p95_ms": 267.53,
+      "max_ms": 267.53
+    },
+    "shap_api_ms": {
+      "n": 1,
+      "median_ms": 132.13,
+      "p95_ms": 132.13,
+      "max_ms": 132.13
+    },
+    "contextual_decision_ms": {
+      "n": 1,
+      "median_ms": 0.02,
+      "p95_ms": 0.02,
+      "max_ms": 0.02
+    },
+    "contextual_persistence_ms": {
+      "n": 1,
+      "median_ms": 1.61,
+      "p95_ms": 1.61,
+      "max_ms": 1.61
+    },
+    "contextual_review_api_ms": {
+      "n": 1,
+      "median_ms": 6.62,
+      "p95_ms": 6.62,
+      "max_ms": 6.62
+    },
+    "alert_api_ms": {
+      "n": 1,
+      "median_ms": 1.61,
+      "p95_ms": 1.61,
+      "max_ms": 1.61
+    }
+  },
+  "notes": "Acquisition window is 10 s for the PTB-XL ECG; reported processing latencies start after the complete window is available. broker_to_persistence_ms is a coarse demo measurement. Frontend delivery latency is not measured in this backend-only script."
+}

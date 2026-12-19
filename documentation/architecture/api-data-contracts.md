@@ -520,6 +520,56 @@ Both are generated **from the actual trained model and the actual input features
 * **Agreement** (Phase 4) is reported per prediction as `{"top_k": 5, "jaccard_top_k", "spearman_rank_correlation", "sign_agreement"}` and aggregated in `results/metrics/`.
 * Patient narratives use plain language, never state a diagnosis, and always direct the patient to their care team.
 
+## 13. Phase 6 implemented endpoint contracts (local research backend)
+
+These routes are implemented in the Flask backend (`backend/routes/*.py`) and use the standard success/error envelope (§3). Unless noted, endpoints require `Authorization: Bearer <JWT>` and enforce role/patient access.
+
+| Method | Path | Auth/role | Purpose (research/demo) |
+|---|---|---|---|
+| POST | `/api/v1/auth/login` | Public | Issues JWT for seeded local users. |
+| GET | `/api/v1/auth/me` | JWT | Returns current user identity/role. |
+| POST | `/api/v1/patients` | clinician/admin | Registers a patient profile (pseudonymous display code). |
+| GET | `/api/v1/patients` | clinician/admin (scoped) | Lists accessible patients. |
+| GET | `/api/v1/patients/<patient_id>` | patient access enforced | Patient detail. |
+| POST | `/api/v1/patients/<patient_id>/notes` | clinician/admin | Adds clinician note. |
+| POST | `/api/v1/devices` | admin | Registers device identity (`cm-esp32|sim-xxxxxx`). |
+| GET | `/api/v1/devices` | clinician/admin | Lists devices. |
+| POST | `/api/v1/devices/<device_id>/assign` | clinician/admin | Assigns device to patient; rejects conflicting active assignment. |
+| POST | `/api/v1/devices/<device_id>/unassign` | clinician/admin | Ends active assignment. |
+| POST | `/api/v1/telemetry/vitals` | clinician/admin | Deterministic HTTP mirror of C4 vitals ingestion; validates schema, preserves null/missing reasons, enforces registered+assigned device, dedupes on `(device_id,boot_id,stream,seq)`. |
+| GET | `/api/v1/patients/<patient_id>/telemetry/latest` | patient access enforced | Latest telemetry reading. |
+| GET | `/api/v1/patients/<patient_id>/telemetry/history` | patient access enforced | Telemetry history. |
+| POST | `/api/v1/predictions` | clinician/admin | Runs frozen-model inference from **precomputed features** only (explicit `pathway` + `model_id` + exact schema). Research/compatibility route. |
+| POST | `/api/v1/ecg` | clinician/admin | Runs frozen-model inference from **raw calibrated mV ECG** (or precomputed features). Genuine PTB-XL replay path; rejects wrong units/leads/schema. |
+| GET | `/api/v1/predictions/<id>` | patient access enforced | Prediction detail. |
+| GET | `/api/v1/patients/<patient_id>/predictions` | patient access enforced | Prediction history. |
+| POST | `/api/v1/predictions/<id>/explanations` | clinician/admin | Generates genuine SHAP (primary) or LIME (secondary) for a real stored prediction; explicit failure on error. |
+| GET | `/api/v1/predictions/<id>/explanations` | patient access enforced | Lists explanations for prediction. |
+| GET | `/api/v1/dashboard/summary` | clinician/admin | Aggregate counts for demo UI. |
+| GET | `/api/v1/patients/<patient_id>/summary` | patient access enforced | Patient summary including latest telemetry/prediction/explanation. |
+
+Notes: MQTT is the device-originated telemetry path; the HTTP telemetry route is a deterministic mirror for tests/demo. Model selection is never inferred. Scores are uncalibrated PTB-XL MI-proxy research outputs, not post-discharge ACS deterioration probabilities.
+
+## 14. Phase 7/8 implemented endpoint contracts (simulator + contextual monitoring)
+
+These routes extend Phase 6 without changing frozen-model or Phase 1-6 contracts. They remain research-demonstration only.
+
+| Method | Path | Auth/role | Purpose (research/demo) |
+|---|---|---|---|
+| GET | `/api/v1/ecg/<recording_id>` | JWT, patient access enforced | Returns stored ECG recording metadata (patient/device, measured_at, fs/sample count, units/leads, signal quality, data_origin/delivery_mode/source_ref, processing/prediction linkage) and waveform summary. No inference side effect. |
+| POST | `/api/v1/ecg/<recording_id>/infer` | clinician/admin; patient access enforced | **Explicit** frozen-model inference on a stored calibrated mV ECG recording. Requires `pathway` + `model_id`; validates waveform/units/leads/schema via Phase 3 pipeline; runs frozen Phase 4 model; persists prediction/latency; audits action. Rejects missing samples / invalid input. Not diagnosis. |
+| GET | `/api/v1/contextual/policy` | JWT | Returns the exact versioned contextual policy (`cardiomon-contextual-research@1.0.0`) including thresholds/priorities/reason codes and research safety note. |
+| POST | `/api/v1/contextual/review` | clinician/admin; patient access enforced | Evaluates a real stored prediction plus latest/contextual inputs against the versioned policy. Persists reason-coded Alert(s), transitions, Notification(s), and audit rows; optional `auto_resolve` applies only to eligible non-ECG categories. Returns evaluation/alerts/auto_resolved; no combined clinical risk score. |
+| GET | `/api/v1/alerts/<alert_id>/history` | JWT, patient access enforced | Returns alert state/history transitions for auditability. |
+| POST | `/api/v1/alerts/<alert_id>/resolve` | clinician/admin; patient access enforced | Manual explicit resolution with optional notes; records transition/audit. Never implies clinical recovery. |
+| GET | `/api/v1/patients/<patient_id>/monitoring` | JWT, patient access enforced | Frontend-ready aggregate: latest vitals, device status, sensor availability, latest model result, active alerts, notification count, and safety/provenance note. |
+| GET | `/api/v1/explanations/<explanation_id>/patient-view` | JWT, patient access enforced | Patient-friendly SHAP/LIME summary (top factors, output space, limitations) with explicit non-diagnosis/non-causation safety note. |
+
+Important constraints:
+- `/api/v1/ecg/<recording_id>/infer` is the only inference trigger for stored MQTT ECG recordings; the MQTT subscriber/worker never infers.
+- Raw ADC-count ECG payloads (`adc_counts`) are firmware-source telemetry and are **not** accepted as calibrated mV model input.
+- Contextual review outputs are reason-coded research monitoring events. They are not clinically validated, not emergency triage, and not clinical recovery decisions.
+
 ## 13. C10 — Alert (PLANNED, Phase 3)
 
 `GET /api/v1/alerts?status=&priority=&patient_id=`, `GET /api/v1/alerts/{alert_id}`, `POST /api/v1/alerts/{alert_id}/acknowledge`, `POST /api/v1/alerts/{alert_id}/resolve`.

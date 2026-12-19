@@ -560,3 +560,58 @@ Phase numbers follow the Phase 2–3 brief: Phases 2–3 are the dataset, prepro
 * **Context.** Frozen Phase 4 models are tree ensembles (XGBoost, Random Forest) with training-fold preprocessing and post-hoc Platt calibration. Explanations must be faithful to deployed behaviour but also auditable.
 * **Decision.** Use TreeSHAP interventional explanations in uncalibrated positive-class probability space for additivity checks; also report calibrated deployed score and thresholded class. Use training-only background samples. Use LIME Tabular on transformed features with recorded perturbation settings. Validation fold 9 used only for exploratory explanations; test fold 10 not used.
 * **Consequences.** SHAP additivity can be checked directly against estimator probabilities. LIME may diverge locally (observed for clinical model) and is treated as directional local surrogate evidence, not fidelity proof.
+
+## TDR-052: Python MQTT simulator with real PTB-XL replay and preserved message identity
+
+* **Status.** Accepted (software demonstration path). Firmware hardware path remains unverified.
+* **Context.** Phase 7 needed a reproducible wearable-like data source for the local MQTT/backend pipeline without claiming physical sensor deployment. The system also needed a safe way to exercise ECG inference using real PTB-XL data while keeping provenance explicit.
+* **Decision.**
+  * Implement `wearable/simulator/` as a Python paho-mqtt publisher to the local broker (`127.0.0.1:1883` default). The simulator never writes to the database directly.
+  * Publish contract-shaped vitals/heartbeat/status/ecg/backfill messages with explicit `device_id`, `boot_id`, per-stream `seq`, timestamps, and data-origin labels.
+  * Use QoS 1 publishes and a retained LWT/offline status for the simulator path; record JSONL publish evidence when requested.
+  * Generate **synthetic vitals** (`data_origin=simulated`) for scenarios A-G and load **real PTB-XL ECG replay** windows through `backend.services.ecg.load_ptbxl_replay_window(ecg_id)` (`data_origin=public_dataset`, replay). Demo evidence uses `ecg_id=3` (stable below-threshold) and `ecg_id=17` (elevated above-threshold).
+  * Preserve identity for interruption/backfill: local JSONL buffer keeps original payload identities; vitals replay is published to `.../backfill/vitals` with `delivery_mode=backfill`. Backend dedupe on `(device_id, boot_id, stream, seq)` is the persistence safety net.
+  * Missing-sensor scenarios emit `null` values and explicit `missing_reason`/sensor availability; no fabricated normal readings.
+* **Alternatives.** Direct DB inserts (bypasses MQTT contract). Synthetic ECG only (loses genuine PTB-XL signal path). QoS 0 only in simulator (weaker delivery evidence for demo).
+* **Consequences.** (+) Reproducible local end-to-end demo over the real MQTT contract. (+) Provenance is explicit: simulated vitals and public PTB-XL ECG are not synchronised real-patient data. (−) Software simulator does not validate radio/power/electrode/sensor behaviour. (−) QoS 1 is at-least-once, so dedupe remains mandatory.
+* **Evidence.** `wearable/simulator/*`, `scripts/demo_phase7_phase8.py`, `results/metrics/phase7_phase8/demo_latency.json`, `tests/wearable/test_phase7.py` (6 passed, reported).
+
+## TDR-053: Firmware source uses PubSubClient QoS 0 and raw ADC ECG is outside the inference boundary
+
+* **Status.** Accepted for firmware source boundary; **hardware verification pending/not executed**.
+* **Context.** ESP32 firmware source was prepared for future bench work, but no toolchain/board/sensors were available in the workspace. The firmware's natural ECG output is raw ADC counts, while the frozen ML pipeline expects calibrated mV PTB-XL-compatible input.
+* **Decision.**
+  * Keep firmware modular (`wearable/firmware/src/*`) with local-only config/pin-map templates and no committed secrets.
+  * Use PubSubClient for MQTT in the firmware source. Current code publishes status/heartbeat/vitals/ecg as QoS 0 messages; status is retained and an LWT offline status is configured.
+  * Treat firmware ECG as `adc_counts` / `RAW_ADC_NOT_INFERENCE_INPUT`. Raw ADC-count ECG is not accepted by the calibrated-mV inference path and must not be presented as PTB-XL-equivalent or model-ready.
+  * Require explicit calibration/lead validation before any firmware ECG is considered for inference. The genuine Phase 7/8 inference path remains calibrated PTB-XL mV replay persisted by MQTT and explicitly inferred via API.
+* **Alternatives.** Claim firmware readiness without toolchain/hardware evidence (rejected). Convert ADC counts heuristically for inference (unsafe/unvalidated). Run inference in MQTT ingestion path (rejected; breaks safety/audit boundary).
+* **Consequences.** (+) Clear safety boundary prevents invalid raw ADC data from entering the frozen model. (+) Honest build status avoids overclaiming. (−) Firmware QoS 0 is weaker than simulator QoS 1; backend dedupe/identity rules are still required. (−) No compile/upload/sensor evidence exists until hardware/toolchain work is performed.
+* **Evidence.** `wearable/firmware/BUILD_STATUS.md` (`NO_PLATFORMIO`, `NO_ARDUINO_CLI`, compile/upload NOT EXECUTED), `wearable/firmware/src/mqtt_client.cpp`, `backend/services/ecg.py`, `backend/mqtt_ingest.py`.
+
+## TDR-054: Stored-ECG inference is an explicit authenticated API action
+
+* **Status.** Accepted.
+* **Context.** MQTT ingestion receives ECG packets asynchronously. Running model inference inside MQTT callbacks/workers would couple network ingest to heavyweight ML, complicate failure handling, and weaken auditability. The system also needs a demonstrable "real ECG -> stored record -> frozen model" path.
+* **Decision.**
+  * MQTT subscriber persists ECG recordings (`processing_status=received`) and performs no AI inference.
+  * Expose `POST /api/v1/ecg/<recording_id>/infer` (clinician/admin, patient access enforced) as the only stored-record inference trigger.
+  * The route requires explicit `pathway` and `model_id` (no inference model guessing), validates calibrated mV waveform/units/leads/sampling/schema via the Phase 3 pipeline, runs the frozen Phase 4 model, persists prediction + preprocessing/feature/model timing metadata, and writes an audit record.
+  * `GET /api/v1/ecg/<recording_id>` exposes stored recording metadata for inspection without side effects.
+* **Alternatives.** Infer automatically in MQTT worker (rejected). Infer on every GET (unsafe side effect). Accept raw ADC firmware samples for the same path (rejected until calibration exists).
+* **Consequences.** (+) Auditable, role-controlled inference boundary. (+) Ingestion remains idempotent and lightweight. (−) Demo requires an explicit API step after ECG persistence. (−) Only calibrated mV recordings compatible with the frozen schema can be inferred.
+* **Evidence.** `backend/routes/recordings.py`, `backend/mqtt_ingest.py`, `backend/services/ecg.py`, `scripts/demo_phase7_phase8.py`, `results/metrics/phase7_phase8/demo_latency.json`.
+
+## TDR-055: Versioned contextual monitoring policy with reason-coded non-clinical events
+
+* **Status.** Accepted (research demonstration policy).
+* **Context.** Phase 8 needed patient/device/model context to be actionable in a UI without converting the frozen PTB-XL MI-proxy classifier into a fake clinical deterioration or triage system.
+* **Decision.**
+  * Use a versioned JSON policy (`config/contextual_policy.json`, `cardiomon-contextual-research@1.0.0`, v1.0.0) validated on load; invalid policy fails closed.
+  * Evaluate context with a pure engine (`evaluate`) over an already-computed frozen prediction and telemetry/device/symptom context. Findings are reason-coded (`ECG_SCORE_ABOVE_FROZEN_THRESHOLD`, `ECG_SIGNAL_INSUFFICIENT`, `PHYSIOLOGICAL_DATA_MISSING`, `SENSOR_DISCONNECTED`, `MONITORING_DATA_STALE`, `DEVICE_CONNECTIVITY_INTERRUPTION`, `BATTERY_LOW`, `SYMPTOM_REQUIRES_REVIEW`).
+  * Persist alerts/notifications/audit transitions through `evaluate_and_persist()`. Repeated events within cooldown update the active alert; repeats may escalate workflow priority up to high but never to automatic critical.
+  * Manual resolution is explicit. Auto-resolution is allowed only for eligible non-ECG contextual categories when requested and records "no clinical recovery is inferred". ECG classification alerts are not auto-resolved by recovery.
+  * Keep separation explicit: SHAP/LIME explains model behaviour; contextual reasons explain monitoring workflow events. No combined clinical risk probability, no diagnosis, no emergency triage decision.
+* **Alternatives.** Hard-coded thresholds in Python (less auditable). Single combined "risk score" (scientifically misleading). Auto-close all alerts on normal readings (unsafe clinical implication).
+* **Consequences.** (+) Transparent, auditable, demo-friendly monitoring behaviour. (+) Preserves research honesty and frozen-model boundary. (−) Rule thresholds are demonstration parameters, not clinically validated. (−) Patient-safe messaging still requires careful UI wording.
+* **Evidence.** `config/contextual_policy.json`, `backend/services/contextual/policy.py`, `backend/services/contextual/engine.py`, `backend/services/contextual/service.py`, `backend/routes/contextual.py`, `scripts/demo_phase7_phase8.py`, `tests/backend/test_phase8.py` (8 passed, reported), combined Phase 8+6 (22 passed, reported).

@@ -10,7 +10,7 @@ import json
 
 import pytest
 
-from scripts.check_phase4_readiness import DEFAULT_CONFIG, main, run_checks
+from scripts.check_phase4_readiness import DEFAULT_CONFIG, _document_status_version, main, run_checks
 
 
 @pytest.fixture(scope="module")
@@ -54,6 +54,12 @@ def test_scientific_guardrails_are_explicit(config):
     assert "patient leakage" in joined
     assert "no national hospital kandy" in joined
     assert "uncalibrated" in joined
+
+
+def test_document_status_accepts_superseding_versions():
+    assert _document_status_version("| Document status | v1.1, end of Phases 2-3 |") == (1, 1)
+    assert _document_status_version("| Document status | v1.3, end of Phase 8 |") == (1, 3)
+    assert _document_status_version("no status row") is None
 
 
 def test_missing_artifacts_are_detected_without_data(config):
