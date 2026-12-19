@@ -29,7 +29,7 @@ void begin() {
   if (hasPlaceholder(config::WIFI_SSID) || hasPlaceholder(config::WIFI_PASSWORD)) {
     error_handler::record(error_handler::Severity::Warning, "wifi_unconfigured",
                           "Placeholder Wi-Fi credentials; MQTT will stay offline");
-    serial_debug::logf("WARN", "Wi-Fi credentials are placeholders; create local config.h before hardware use");
+    serial_debug::logf("WARN", "Wi-Fi credentials are placeholders; create local cardiomon_config.h before hardware use");
     return;
   }
 

@@ -9,14 +9,14 @@
 #include "serial_debug.hpp"
 #include "signal_quality.hpp"
 
-#if __has_include("config.h")
-#include "config.h"
+#if __has_include("cardiomon_config.h")
+#include "cardiomon_config.h"
 #else
 namespace config { constexpr uint32_t MPU_POLL_INTERVAL_MS = 50; }
 #endif
 
-#if __has_include("pin_map.h")
-#include "pin_map.h"
+#if __has_include("cardiomon_pin_map.h")
+#include "cardiomon_pin_map.h"
 #else
 namespace pins { constexpr uint8_t MPU6050_I2C_ADDR = 0x68; constexpr uint32_t I2C_FREQ_HZ = 100000; }
 #endif

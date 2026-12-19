@@ -5,7 +5,7 @@
 | Project | Explainable AI-Based Remote Cardiovascular Risk Monitoring and Early Warning Framework for Post-Discharge ACS Patients Using Wearable Multi-Modal Physiological Data |
 | Student | W.M. Nathumini Pramuditha Jayathilake (CB012526) |
 | Status as of | **Saturday 19 December 2026** |
-| Version | **Phase 8 contextual research and end-to-end demo (local completion, not yet committed)**: Phases 1–6 complete/verified as previously documented; Phase 7 Python wearable simulator and modular firmware source executed locally; Phase 8 versioned contextual policy, persistence and stored-ECG inference route executed and demonstrated. Frozen models and threshold are unchanged. See [CHANGELOG.md](CHANGELOG.md). |
+| Version | **Phase 13 final demonstration preparation (local commits, not pushed)**: Phases 1–12 complete as documented below; Phase 13 fixes, firmware compile, screenshots and demo/viva references in §3g. Frozen models and threshold are unchanged. See [CHANGELOG.md](CHANGELOG.md). |
 | Next milestones | System demonstration on **Sunday 20 December 2026**, followed by final submission. Demonstrate only executed software/replay results; firmware hardware verification, clinical validation and automated clinical recovery remain out of scope. |
 
 > **Research prototype.** This is not a medical device. The model outputs exposed by the API are experimental MI-proxy classification scores from frozen research models, not clinically validated predictions of post-discharge deterioration. Telemetry is synthetic and ECG replays come from public PTB-XL; no NHK or physical-wearable clinical data is used.
@@ -23,11 +23,11 @@ Status labels follow [system-architecture.md](documentation/architecture/system-
 |---|---|---|
 | 1. Foundation | Environment, structure, Python stack, skeleton apps, backend health, MQTT, dataset acquisition, contracts, automation, documentation | **Complete.** iOS simulator run is blocked (see §4). |
 | 2. Data and models | PTB-XL validation, label engineering, patient-separated partitions, preprocessing/SQI, clinical + single-lead feature tables, QA and figures | **Complete (verified)** |
-| 3. Device, XAI and alerts | ESP32 firmware, connectivity, SHAP/LIME execution, alerting, symptoms/weights, full dashboard/app screens | **Partial (software paths verified)**: Phase 5 SHAP/LIME executed; Phase 6 APIs; Phase 7 Python simulator implemented and verified; Phase 8 alerts/policy executed. Firmware source is modular but compile/upload/hardware verification blocked; dashboard/app screens delivered in Phases 9–10. |
+| 3. Device, XAI and alerts | ESP32 firmware, connectivity, SHAP/LIME execution, alerting, symptoms/weights, full dashboard/app screens | **Partial (software paths verified)**: Phase 5 SHAP/LIME executed; Phase 6 APIs; Phase 7 Python simulator implemented and verified; Phase 8 alerts/policy executed. Firmware source compiles with PlatformIO (Phase 13) but upload/hardware verification is pending; dashboard/app screens delivered in Phases 9–10. |
 | 4. Evaluation and hardening | Comparative ML training/evaluation, explanation execution, alerting and system evaluation; demonstration; final submission | **Partially complete**: fast-profile training + frozen fold-10 evaluation + figures/report; Phase 7–8 end-to-end demonstration executed locally; extended tuning and robust latency/load benchmark pending. |
 | 5. Explainability | SHAP/LIME execution for frozen selected models | **Complete (fast profile)**: actual SHAP/LIME for both pinned models, no retraining; Phase 8 demo SHAP `cache_hit=True`; extended stability/permutation study deferred. |
 | 6. Backend integration | Auth, patient/device APIs, C4 telemetry, MQTT subscriber, frozen inference, explanations, clinical workflows, health | **Complete (essential vertical slice, verified)**: 14 focused tests, deterministic demo, full suite green; Phase 7–8 combined 22 passed; async jobs/admin/performance deferred. |
-| 7. Wearable simulator and firmware source | Simulated C3/C4 and PTB-XL mV replay, QoS 1 MQTT, identity/dedupe/backfill, modular ESP32 firmware source | **Complete for simulator / PARTIAL for firmware**: scenarios A–E verified, evidence JSONL; firmware source only (no compile, upload or hardware). |
+| 7. Wearable simulator and firmware source | Simulated C3/C4 and PTB-XL mV replay, QoS 1 MQTT, identity/dedupe/backfill, modular ESP32 firmware source | **Complete for simulator / PARTIAL for firmware**: scenarios A–E verified, evidence JSONL; firmware compiles for `esp32dev` (Phase 13); no upload or hardware test. |
 | 8. Contextual research decisions and demo | Versioned pure policy engine, persistence, contextual routes, explicit stored-ECG inference, MQTT ECG metadata preservation, end-to-end demo | **Complete (executed locally, research/demo scope)**: 8 focused tests, demo transcript and latency observation; no clinical claims, auto recovery or combined probability. |
 | 9. Cardio Track | Clinician dashboard on real backend data | **Complete (browser-verified locally)** |
 | 10. Heart Guard | Flutter Web patient app on real backend data | **Complete (browser-verified locally)**; native iOS not verified |
@@ -50,7 +50,7 @@ The detailed roadmap is in [system-architecture.md §9](documentation/architectu
 | Early-warning engine | **IMPLEMENTED (Phase 8 research policy)** / clinical validation **PLANNED** | `cardiomon-contextual-research@1.0.0` pure transparent engine + persistence; cooldown update, manual resolution, quality/missing-data findings; no combined clinical risk probability, diagnosis, triage or recovery claim. |
 | Cardio Track (Laravel, `127.0.0.1:8000`) | **IMPLEMENTED (Phase 9 clinician dashboard)** | Flask-backed login/logout and protected routes; overview, patients (search, register, edit, device assignment), patient monitoring with polled vitals, real PTB-XL ECG waveform, frozen-model classification, SHAP chart and optional LIME, alerts (acknowledge/resolve/history), devices, research results. 13 PHPUnit tests. |
 | Heart Guard (Flutter) | **IMPLEMENTED (Phase 10 patient app, web on `localhost:3000`)**; iOS **BLOCKED** | Patient login, home vitals/connectivity, trends and weight history, notifications (read/unread), symptom and weight reporting, profile/wearable, research disclaimer; unavailable readings shown as unavailable. 24 Flutter tests. iOS needs the Xcode first-launch tasks (U1). |
-| Wearable firmware (ESP32) | **PARTIAL (Phase 7 source)**; verification **BLOCKED** | Modular `wearable/firmware/src/`, PubSubClient QoS 0, raw ADC ECG not an inference input. No PlatformIO/Arduino CLI, board/wiring unconfirmed, no compile/upload/hardware run (U4/U7). |
+| Wearable firmware (ESP32) | **PARTIAL (source compiles)**; hardware verification **PENDING** | Modular `wearable/firmware/src/`, PubSubClient QoS 0, raw ADC ECG not an inference input. `pio run -e esp32dev` succeeds (RAM 15.4%, flash 64.9%; [BUILD_STATUS.md](wearable/firmware/BUILD_STATUS.md)); board/wiring unconfirmed, no upload/hardware run (U4/U7). |
 | Wearable simulator | **IMPLEMENTED (Phase 7)** | Scenarios A–E, paho MQTT QoS 1 to local broker, C4 identity/dedupe, public PTB-XL `ecg_id=3` calibrated mV replay, null/zero preservation and backfill dedupe; evidence JSONL. |
 | Contextual routes and stored-ECG inference | **IMPLEMENTED (Phase 8)** | MQTT metadata preserved; explicit stored-ECG route; no inference in MQTT callbacks/worker. |
 | Automation and VS Code tasks | **IMPLEMENTED** | `scripts/` and `.vscode/tasks.json`; checker now accepts superseding document versions. |
@@ -58,6 +58,8 @@ The detailed roadmap is in [system-architecture.md §9](documentation/architectu
 Versions and responsibilities for each component are in the [component catalogue](documentation/architecture/system-architecture.md#41-component-catalogue).
 
 ## 3. Latest verification
+
+**Phase 13 (19 December 2026, final demonstration preparation):** see §3g. Earlier records follow.
 
 **Phase 9–12 (19 December 2026, 22:33 +0530):** `scripts/run_tests.sh` passed 11/11 checks — **298 pytest tests**, branch coverage **60%**, **13 PHPUnit tests (48 assertions)**, **24 Flutter tests**, `flutter analyze` clean, Flutter Web release build, MQTT 10/10, live backend/Cardio Track/Heart Guard probes. The Phase 11 workflow (seed, both logins, simulator, ECG 3 below / ECG 17 above threshold, contextual alert, SHAP display, symptom and weight submission with clinician visibility, acknowledge/resolve, poor signal, disconnection, restore, patient isolation 401/403) was executed against the running services and inspected in the browser. Earlier record follows.
 
@@ -126,6 +128,15 @@ Verified after the Copilot interruption: processed PTB-XL v1 outputs are complet
 - End-to-end demo passed: `ecg_id=3` score `0.13908850177418533` (below threshold, class 0); `ecg_id=17` score `0.2746845245952815` (above threshold, class 1); SHAP `cache_hit=True`; alert transitions `['created','acknowledged','resolved_manually']`; backfill 3 deduped rows.
 - Evidence paths: `documentation/evidence/phase7_phase8/demo_transcript.txt`, `demo_latency.json` (single n=1 observation, not a benchmark), `sim_a_evidence.jsonl`, `run_tests_summary.txt`. Eight focused Phase 8 tests and 22 combined Phase 8+6 tests passed. Phase 7/8 software work was complete locally but **not committed** at documentation time; no push was performed.
 
+## 3g. Phase 13 final demonstration preparation (19 December 2026)
+
+- Simulator warm-up "HR 0" investigated: the 0 came from a test fixture that published to the live demo device. The test now uses an isolated device ID (regression test added, commit `5720c12`). Missing readings are stored as `null` and shown as unavailable in both apps.
+- Cardio Track LIME table showed "Unavailable mV" for feature conditions. Fixed in the Blade view, with a PHPUnit test added.
+- Heart Guard refresh logout: deferred. Tokens are held in memory only. A safe persistent session needs an httpOnly SameSite refresh cookie with CSRF protection on the Flask API, which is too large a change before the demonstration.
+- Firmware: first PlatformIO compile failed (toolchain `config.h` collision, ArduinoJson v7 and PubSubClient 2.8 API errors). After the fixes, `pio run -e esp32dev` succeeds. Compile only; not flashed or hardware-tested ([BUILD_STATUS.md](wearable/firmware/BUILD_STATUS.md)).
+- Genuine browser screenshots of both apps: [documentation/evidence/phase13/screenshots/](documentation/evidence/phase13/screenshots/README.md).
+- New references: [DEMO_REFERENCE.md](DEMO_REFERENCE.md), [VIVA_PREPARATION.md](VIVA_PREPARATION.md), and the encrypted backup script `scripts/backup_project.sh` ([DEMO_GUIDE.md §5](DEMO_GUIDE.md)).
+
 ## 4. Open blockers and user actions
 
 | ID | Item | Impact | Action required (owner) |
@@ -133,10 +144,10 @@ Verified after the Copilot interruption: processed PTB-XL v1 outputs are complet
 | U1 | Xcode first-launch tasks and the iOS platform are not installed | Native iOS build and simulator run blocked | Run `sudo xcodebuild -runFirstLaunch`, then `xcodebuild -downloadPlatform iOS` (administrator password and a large download). Then rerun `flutter build ios --simulator`. (Student) |
 | U2 | FileVault is Off | Acceptable for public PTB-XL data, not for identifiable data | Enable FileVault before any identifiable data (for example from National Hospital Kandy) is stored on this Mac. (Student) |
 | U3 | Research objectives use working wording | Traceability must match the approved proposal | Replace the RO1–RO5 working definitions in [system-architecture.md §2](documentation/architecture/system-architecture.md) and the [RTM](documentation/requirements/requirements-traceability-matrix.md) with the proposal wording. (Student) |
-| U4 | ESP32 board variant and wiring not confirmed; ESP32 core not installed | Firmware cannot be compiled (Phase 3) | Confirm the exact ESP32 board and wiring. Then add the Espressif board-manager URL `https://espressif.github.io/arduino-esp32/package_esp32_index.json` and install the `esp32:esp32` core. Bench testing only; no human-connected testing without safety verification and ethics approval. (Student, then development) |
+| U4 | ESP32 board variant and wiring not confirmed; ESP32 core not installed | Firmware cannot be uploaded or bench-tested (compiles for generic `esp32dev` since Phase 13) | Confirm the exact ESP32 board and wiring. Then add the Espressif board-manager URL `https://espressif.github.io/arduino-esp32/package_esp32_index.json` and install the `esp32:esp32` core. Bench testing only; no human-connected testing without safety verification and ethics approval. (Student, then development) |
 | U5 | National Hospital Kandy data pending | Local clinical evaluation not possible | Await data access and ethics approval. NHK data is not assumed or simulated anywhere. (Student and supervisor) |
 | U6 | `origin` remote is configured, but no push approval has been given | Off-machine backup exists only after an explicit push; at documentation time local `main` was 3 commits ahead of `origin/main`, 0 behind | Do **not** push without the student's explicit approval. If a push is approved, confirm the remote's privacy/access settings first. (Student) |
-| U7 | Firmware toolchain and confirmed hardware absent (Phase 7) | ESP32 compile, upload, ADC capture and Wi-Fi/backfill bench tests cannot be executed; PubSubClient firmware is QoS 0 and raw ADC is not inference input | Confirm the board variant and wiring; install PlatformIO/Espressif core or Arduino CLI; compile, upload and run bench-only tests. No human-connected testing without safety verification/ethics approval. (Student, then development) |
+| U7 | Confirmed hardware absent (Phase 7; workspace-local PlatformIO toolchain installed in Phase 13) | ESP32 upload, ADC capture and Wi-Fi/backfill bench tests cannot be executed; PubSubClient firmware is QoS 0 and raw ADC is not inference input | Confirm the board variant and wiring; install PlatformIO/Espressif core or Arduino CLI; compile, upload and run bench-only tests. No human-connected testing without safety verification/ethics approval. (Student, then development) |
 | U8 | No software licence chosen | Reuse terms undefined | Choose a licence or keep the repository access-controlled. (Student) |
 | U9 | `/opt/homebrew/sbin` not on the login `PATH` | `mosquitto` is not found in a new terminal; the project scripts add it automatically | Optional: add it to the shell profile. (Student) |
 
@@ -155,7 +166,7 @@ Demonstration paths verified locally:
 2. public PTB-XL mV replay → Phase 3 preprocessing/features → frozen wearable model → genuine SHAP (`cache_hit=True`) → explicit stored-ECG route and patient/clinician access checks;
 3. contextual policy findings → versioned alert persistence (`created → acknowledged → resolved_manually`), including no-inference on insufficient ECG and separate missing-physiology findings.
 
-Still planned after the demonstration/final submission: firmware compile and bench verification, clinical validation and NHK data access, extended tuning/stability study and robust latency/load benchmarking.
+Still planned after the demonstration/final submission: firmware upload and bench verification (compile done in Phase 13), Heart Guard secure session persistence, clinical validation and NHK data access, extended tuning/stability study and robust latency/load benchmarking.
 
 ## 6. Where to find things
 

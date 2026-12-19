@@ -1,7 +1,7 @@
 #pragma once
 
-// Copy this file to `include/pin_map.h` and adjust for the PHYSICAL board.
-// `pin_map.h` is gitignored because pin wiring may vary by prototype build.
+// Copy this file to `include/cardiomon_pin_map.h` and adjust for the PHYSICAL board.
+// `cardiomon_pin_map.h` is gitignored because pin wiring may vary by prototype build.
 //
 // IMPORTANT:
 // - All values below are PROPOSED for an ESP32 DevKit-class board and are

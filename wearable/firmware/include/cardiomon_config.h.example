@@ -1,7 +1,7 @@
 #pragma once
 
-// Copy this file to `include/config.h` and fill in local values.
-// `config.h` is gitignored and MUST NEVER be committed.
+// Copy this file to `include/cardiomon_config.h` and fill in local values.
+// `cardiomon_config.h` is gitignored and MUST NEVER be committed.
 //
 // SECURITY / SAFETY NOTES (prototype):
 // - Do NOT commit real Wi-Fi or MQTT credentials.

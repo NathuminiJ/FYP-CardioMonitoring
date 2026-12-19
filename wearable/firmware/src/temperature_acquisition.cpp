@@ -6,14 +6,14 @@
 #include "error_handler.hpp"
 #include "serial_debug.hpp"
 
-#if __has_include("config.h")
-#include "config.h"
+#if __has_include("cardiomon_config.h")
+#include "cardiomon_config.h"
 #else
 namespace config { constexpr uint32_t TEMP_READ_INTERVAL_MS = 5000; }
 #endif
 
-#if __has_include("pin_map.h")
-#include "pin_map.h"
+#if __has_include("cardiomon_pin_map.h")
+#include "cardiomon_pin_map.h"
 #else
 namespace pins { constexpr int DS18B20_PIN = 4; }
 #endif

@@ -33,7 +33,7 @@ Run each command in a terminal. Both applications poll the API every few seconds
 
 | Step | Command / action | Expected (verified 19 Dec 2026) |
 |---|---|---|
-| 1 | `stable` | Vitals appear in both apps; ECG 3 score **0.1391** < threshold **0.1509** → below threshold; SHAP completed |
+| 1 | `stable` | Vitals appear in both apps; ECG 3 score **0.1391** < threshold **0.1509** → below threshold; SHAP completed. A medium `SYMPTOM_REQUIRES_REVIEW` alert also appears, triggered by the seeded synthetic fatigue report |
 | 2 | `elevated` | ECG 17 score **0.2747** → above threshold; high-priority `ECG_SCORE_ABOVE_FROZEN_THRESHOLD` alert |
 | 3 | Cardio Track → Patients → Saman Silva | Live vitals, real ECG waveform (Lead II mV), classification card, SHAP contribution chart, optional LIME |
 | 4 | Cardio Track → Alerts → open alert | Contextual reason, policy `cardiomon-contextual-research@1.0.0`, prediction and SHAP IDs |
@@ -56,17 +56,37 @@ other patients' symptoms, weights and telemetry return 403; requests without a t
 
 - `./scripts/demo_control.sh status` shows each service; restart one with `./scripts/stop_all.sh <name>` then
   `./scripts/start_<name>.sh --background`.
-- Cardio Track redirects to login when the backend token expires; Heart Guard holds the token in memory, so a browser
-  refresh requires signing in again.
+- Cardio Track redirects to login when the backend token expires. Heart Guard holds the token in memory only (by
+  design, nothing is written to browser storage), so a browser refresh requires signing in again. Use in-app
+  navigation instead of refreshing during the demonstration.
 - Full regression: `./scripts/run_tests.sh` (may change demo data; run `reset` and `stable` afterwards).
 
-## 5. Limitations to state during the demonstration
+## 5. Secure backup (run after the demonstration, with services stopped or running)
+
+```bash
+./scripts/backup_project.sh /Volumes/<BackupDrive> --dry-run   # shows file count and size (~1.4 GB)
+./scripts/backup_project.sh /Volumes/<BackupDrive>             # prompts for an image passphrase
+```
+
+This creates `FYP-CardioMonitoring-backup-<timestamp>.dmg` (AES-256 encrypted) and a `.sha256` file on the external
+drive. The image contains the source code, local `.env` files, PTB-XL datasets, `results/` (model binaries, frozen
+manifests, SHAP/LIME artifacts, metrics and figures), SQLite databases (copied with `sqlite3 .backup`), screenshots,
+documentation, scripts and a `git bundle` holding the full history. It leaves out `.venv`, `vendor`,
+`node_modules`, Flutter `build`/`.dart_tool`, the firmware toolchain/`.pio` and `tmp/`. Recreate these with
+`requirements-lock.txt`, `composer install`, `npm ci` and `flutter pub get`. Nothing is uploaded. Store the passphrase
+separately, and do not copy the image, `.env` or datasets to GitHub or any shared drive.
+
+Restore: `hdiutil attach FYP-CardioMonitoring-backup-<timestamp>.dmg`. Then copy the folder, or run
+`git clone FYP-CardioMonitoring-history.gitbundle`.
+
+## 6. Limitations to state during the demonstration
 
 - Models classify PTB-XL MI-associated ECG patterns; they do not predict future cardiac events and are not
   clinically validated. A below-threshold result is not evidence of safety.
 - SHAP attributes the uncalibrated model output; the displayed classification score is calibrated. LIME fidelity is
   limited (directional only).
-- Physiological telemetry is simulated; the simulator warm-up can store an initial 0 heart-rate reading, which is
-  shown as stored.
-- ESP32 firmware has not been compiled, uploaded or tested on hardware; no human-connected testing.
+- Physiological telemetry is simulated. Readings the simulator does not provide are stored as `null` and shown as
+  "Unavailable" (never as 0 or an invented normal value).
+- ESP32 firmware compiles with PlatformIO for `esp32dev` (`wearable/firmware/BUILD_STATUS.md`) but has not been
+  flashed or tested on hardware; no human-connected testing.
 - Native iOS build was not verified; Flutter Web is the demonstration target.

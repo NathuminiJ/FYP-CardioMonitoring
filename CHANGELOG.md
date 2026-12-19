@@ -4,6 +4,13 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+Phase 13 (final demonstration preparation):
+- Fixed: the simulator test fixture no longer publishes to the live demo device, so no spurious HR 0 appears.
+- Fixed: the Cardio Track LIME condition display.
+- Fixed: the ESP32 firmware now compiles with PlatformIO. Local headers were renamed to `cardiomon_config.h` / `cardiomon_pin_map.h` to avoid a toolchain `config.h` collision, and the ArduinoJson v7 and PubSubClient connect-with-will APIs were corrected. Not flashed or hardware-tested.
+- Added: genuine screenshots, `DEMO_REFERENCE.md`, `VIVA_PREPARATION.md`, `scripts/capture_screenshots.py` and the encrypted `scripts/backup_project.sh`.
+- Deferred: Heart Guard session persistence across browser refresh.
+
 Phases 9–12: Cardio Track clinician dashboard and Heart Guard Flutter Web patient app built on the real Flask API (authentication, monitoring, real PTB-XL ECG waveform, frozen-model classification, SHAP/LIME, alert acknowledgement/resolution, symptoms, weights, devices, notifications); `scripts/demo_control.sh` demonstration commands; regression suite 11/11 passing. See `DEMO_GUIDE.md`.
 
 Phase 4 fast-profile comparative ML run executed (`phase4-fast-20261218`) after explicit training authorisation. See `documentation/testing/phase4-testing-report.md` and `documentation/evidence/phase4-research-results.md`.

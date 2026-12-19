@@ -2,10 +2,10 @@
 
 #include <Arduino.h>
 
-// Centralised fallback values allow compile-only checks without local config.h.
-// A real build MUST copy config.h.example -> include/config.h and set local values.
-#if __has_include("config.h")
-#include "config.h"
+// Centralised fallback values allow compile-only checks without local cardiomon_config.h.
+// A real build MUST copy cardiomon_config.h.example -> include/cardiomon_config.h and set local values.
+#if __has_include("cardiomon_config.h")
+#include "cardiomon_config.h"
 #else
 namespace config {
 constexpr const char* WIFI_SSID = "YOUR_WIFI_SSID";

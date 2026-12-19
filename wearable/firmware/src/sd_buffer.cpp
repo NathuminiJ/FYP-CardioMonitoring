@@ -82,7 +82,7 @@ bool store(const String& topic, const String& payload, const char* reason) {
     error_handler::record(error_handler::Severity::Warning, "sd_error", "Could not open buffer file for append");
     return false;
   }
-  JsonDocument doc(512 + payload.length());
+  JsonDocument doc;
   doc["topic"] = topic;
   doc["payload"] = payload;
   doc["queued_at_ms"] = static_cast<uint64_t>(time(nullptr)) * 1000ULL + millis() % 1000ULL;
@@ -128,7 +128,7 @@ uint32_t replayBatch(PublishFn publish, uint8_t maxMessages) {
     while (file.available() && acked < maxMessages) {
       String line = file.readStringUntil('\n');
       if (line.length() == 0) continue;
-      JsonDocument doc(1024);
+      JsonDocument doc;
       const DeserializationError error = deserializeJson(doc, line);
       if (error) {
         // Keep malformed records rather than silently discarding evidence.

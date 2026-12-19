@@ -62,7 +62,15 @@
                 <td class="text-xs text-slate-400">{{ $f['rank'] ?? $loop->iteration }}</td>
                 <td><p class="font-medium text-navy-900">{{ $f['description'] ?? $f['feature_name'] }}</p><p class="font-mono text-[11px] text-slate-400">{{ $f['feature_name'] }}</p></td>
                 <td class="text-xs" title="{{ $f['lead'] ?? '' }}">{{ ! empty($f['lead']) ? trim(strtok($f['lead'], '(')) : '—' }}</td>
-                <td class="font-mono text-xs tabular-nums">{{ is_numeric($f['value'] ?? null) ? number_format($f['value'], 3) : Display::UNAVAILABLE }} {{ $f['unit'] ?? '' }}</td>
+                <td class="font-mono text-xs tabular-nums">
+                    @if (is_numeric($f['value'] ?? null))
+                        {{ number_format($f['value'], 3) }} {{ $f['unit'] ?? '' }}
+                    @elseif (! empty($f['feature_condition']))
+                        <span title="LIME discretised feature condition (raw value not reported by LIME)">{{ $f['feature_condition'] }}</span>
+                    @else
+                        {{ Display::UNAVAILABLE }}
+                    @endif
+                </td>
                 <td class="font-mono text-xs tabular-nums {{ ($f['contribution'] ?? 0) >= 0 ? 'text-red-600' : 'text-teal-700' }}">{{ sprintf('%+.4f', $f['contribution'] ?? 0) }}</td>
                 <td class="text-xs">{{ Display::label($f['direction'] ?? null) }}</td>
             </tr>

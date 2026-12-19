@@ -81,7 +81,7 @@ void maintain(uint32_t nowMs) {
   const String willTopic = device_config::topicStatus();
   String willPayload;
   {
-    JsonDocument doc(512);
+    JsonDocument doc;
     doc["schema"] = "cardiomon.status.v1";
     doc["device_id"] = config::DEVICE_ID;
     doc["boot_id"] = device_config::bootId();
@@ -91,11 +91,11 @@ void maintain(uint32_t nowMs) {
     doc["firmware_version"] = config::FIRMWARE_VERSION;
     serializeJson(doc, willPayload);
   }
-  g_client.will(willTopic.c_str(), 0, true, willPayload.c_str());
-
+  // PubSubClient 2.8 registers the last will through connect(); QoS 0, retained.
   const bool ok = config::MQTT_USERNAME[0] != '\0'
-      ? g_client.connect(clientId.c_str(), config::MQTT_USERNAME, config::MQTT_PASSWORD)
-      : g_client.connect(clientId.c_str());
+      ? g_client.connect(clientId.c_str(), config::MQTT_USERNAME, config::MQTT_PASSWORD,
+                         willTopic.c_str(), 0, true, willPayload.c_str())
+      : g_client.connect(clientId.c_str(), willTopic.c_str(), 0, true, willPayload.c_str());
   if (ok) {
     serial_debug::logf("INFO", "MQTT connected; retained LWT registered");
   } else {
@@ -115,7 +115,7 @@ bool publishRaw(const String& topic, const String& payload, bool retained) {
 }
 
 bool publishVitals(const VitalsInput& input) {
-  JsonDocument doc(1536);
+  JsonDocument doc;
   doc["schema"] = "cardiomon.vitals.v1";
   doc["device_id"] = config::DEVICE_ID;
   doc["boot_id"] = device_config::bootId();
@@ -125,13 +125,13 @@ bool publishVitals(const VitalsInput& input) {
   doc["time_source"] = "device_clock_unix_ms";
   doc["uptime_ms"] = input.uptimeMs;
 
-  addMeasurement(doc, "heart_rate", input.heartRateValid, input.heartRateBpm, "bpm",
+  addMeasurement(doc.as<JsonObject>(), "heart_rate", input.heartRateValid, input.heartRateBpm, "bpm",
                  "MAX30102_experimental", "no_contact_or_invalid");
-  addMeasurement(doc, "pulse_rate", input.heartRateValid, input.heartRateBpm, "bpm",
+  addMeasurement(doc.as<JsonObject>(), "pulse_rate", input.heartRateValid, input.heartRateBpm, "bpm",
                  "MAX30102_experimental", "no_contact_or_invalid");
-  addMeasurement(doc, "spo2", input.spo2Valid, input.spo2Percent, "percent",
+  addMeasurement(doc.as<JsonObject>(), "spo2", input.spo2Valid, input.spo2Percent, "percent",
                  "MAX30102_experimental", "no_contact_or_invalid");
-  addMeasurement(doc, "skin_temperature", input.temperatureValid, input.temperatureC, "degC",
+  addMeasurement(doc.as<JsonObject>(), "skin_temperature", input.temperatureValid, input.temperatureC, "degC",
                  "DS18B20_skin", "sensor_disconnected_or_out_of_range");
 
   JsonObject activity = doc["activity"].to<JsonObject>();
@@ -143,7 +143,11 @@ bool publishVitals(const VitalsInput& input) {
 
   JsonObject quality = doc["signal_quality"].to<JsonObject>();
   quality["class"] = input.signalQualityClass;
-  quality["battery_percent"] = isnan(input.batteryPercent) ? nullptr : input.batteryPercent;
+  if (isnan(input.batteryPercent)) {
+    quality["battery_percent"] = nullptr;
+  } else {
+    quality["battery_percent"] = input.batteryPercent;
+  }
   JsonObject availability = quality["sensor_availability"].to<JsonObject>();
   availability["heart_rate"] = input.heartRateSensorOk;
   availability["spo2"] = input.spo2SensorOk;
@@ -159,7 +163,7 @@ bool publishVitals(const VitalsInput& input) {
 
 bool publishEcg(const EcgInput& input) {
   if (input.samples == nullptr || input.nSamples == 0) return false;
-  JsonDocument doc(2048 + static_cast<size_t>(input.nSamples) * 8);
+  JsonDocument doc;
   doc["schema"] = "cardiomon.ecg.v1";
   doc["device_id"] = config::DEVICE_ID;
   doc["boot_id"] = device_config::bootId();
@@ -187,7 +191,7 @@ bool publishEcg(const EcgInput& input) {
 }
 
 bool publishHeartbeat(uint32_t uptimeMs) {
-  JsonDocument doc(512);
+  JsonDocument doc;
   doc["schema"] = "cardiomon.heartbeat.v1";
   doc["device_id"] = config::DEVICE_ID;
   doc["boot_id"] = device_config::bootId();
@@ -199,14 +203,18 @@ bool publishHeartbeat(uint32_t uptimeMs) {
 }
 
 bool publishStatus(const char* state, const char* reason, float batteryPercent, bool retained) {
-  JsonDocument doc(512);
+  JsonDocument doc;
   doc["schema"] = "cardiomon.status.v1";
   doc["device_id"] = config::DEVICE_ID;
   doc["boot_id"] = device_config::bootId();
   doc["seq"] = ++g_statusSeq;
   doc["state"] = state;
   doc["reason"] = reason;
-  doc["battery_percent"] = isnan(batteryPercent) ? nullptr : batteryPercent;
+  if (isnan(batteryPercent)) {
+    doc["battery_percent"] = nullptr;
+  } else {
+    doc["battery_percent"] = batteryPercent;
+  }
   doc["firmware_version"] = config::FIRMWARE_VERSION;
   doc["data_origin"] = "physical_sensor";
   return publishDocument(device_config::topicStatus(), doc, retained);

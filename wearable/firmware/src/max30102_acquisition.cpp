@@ -8,14 +8,14 @@
 #include "serial_debug.hpp"
 #include "signal_quality.hpp"
 
-#if __has_include("config.h")
-#include "config.h"
+#if __has_include("cardiomon_config.h")
+#include "cardiomon_config.h"
 #else
 namespace config { constexpr uint32_t MAX30102_POLL_INTERVAL_MS = 20; }
 #endif
 
-#if __has_include("pin_map.h")
-#include "pin_map.h"
+#if __has_include("cardiomon_pin_map.h")
+#include "cardiomon_pin_map.h"
 #else
 namespace pins { constexpr int I2C_SDA_PIN = 21; constexpr int I2C_SCL_PIN = 22; constexpr uint32_t I2C_FREQ_HZ = 100000; }
 #endif

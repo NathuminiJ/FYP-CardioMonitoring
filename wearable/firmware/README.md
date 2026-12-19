@@ -5,7 +5,7 @@ Research-prototype ESP32 firmware for the CardioMon FYP wearable. This directory
 ## Status / honesty statement
 
 - **Physical board variant:** unknown / not confirmed in this repo.
-- **Pin map:** proposed defaults only (`include/pin_map.h.example`) — **unverified**.
+- **Pin map:** proposed defaults only (`include/cardiomon_pin_map.h.example`) — **unverified**.
 - **Sensor bench tests:** **PENDING** (no MAX30102 / DS18B20 / MPU6050 / AD8232 physical verification recorded here).
 - **ESP32 compile/upload:** see `BUILD_STATUS.md` for actual execution status.
 - **Human-connected testing:** **NOT PERMITTED** without electrical isolation review, ethics approval, supervision, and a documented safety procedure.
@@ -98,7 +98,7 @@ flowchart TD
 
 ## Proposed wiring table (UNVERIFIED)
 
-Confirm every row before physical assembly. Pin defaults come from `include/pin_map.h.example`.
+Confirm every row before physical assembly. Pin defaults come from `include/cardiomon_pin_map.h.example`.
 
 | Signal | ESP32 pin (proposed) | Module pin | Status | Notes |
 |---|---:|---|---|---|
@@ -164,7 +164,7 @@ flowchart LR
 ## Assembly guide (bench only)
 
 1. Confirm the exact ESP32 board and sensor breakout voltage ratings.
-2. Copy `include/config.h.example` to `include/config.h` and `include/pin_map.h.example` to `include/pin_map.h`.
+2. Copy `include/cardiomon_config.h.example` to `include/cardiomon_config.h` and `include/cardiomon_pin_map.h.example` to `include/cardiomon_pin_map.h`.
 3. Set `DEVICE_ID` to a provisioned value matching `^cm-(esp32|sim)-[0-9a-f]{6}$`.
 4. Wire power and ground first with power disconnected; verify no shorts.
 5. Wire I2C devices (MAX30102, MPU6050), DS18B20 pull-up, SD SPI, then AD8232 analog/lead-off pins.
@@ -198,9 +198,9 @@ flowchart LR
 
 ```bash
 cd wearable/firmware
-cp include/config.h.example include/config.h
-cp include/pin_map.h.example include/pin_map.h
-# Edit config.h with local Wi-Fi/MQTT values (do not commit config.h)
+cp include/cardiomon_config.h.example include/cardiomon_config.h
+cp include/cardiomon_pin_map.h.example include/cardiomon_pin_map.h
+# Edit cardiomon_config.h with local Wi-Fi/MQTT values (do not commit cardiomon_config.h)
 ```
 
 ### Build (compile only)
@@ -225,7 +225,7 @@ pio device monitor -b 115200
 
 ## Wi-Fi / MQTT configuration
 
-- Wi-Fi and MQTT settings are local-only in `include/config.h` (gitignored).
+- Wi-Fi and MQTT settings are local-only in `include/cardiomon_config.h` (gitignored).
 - MQTT topic shape follows `documentation/architecture/mqtt-topic-conventions.md`.
 - Backend subscriber expects device IDs matching `^cm-(esp32|sim)-[0-9a-f]{6}$` and payload `device_id` matching the topic.
 - This firmware uses `PubSubClient`, which publishes at QoS 0. Retained status and an LWT are used; identity/dedupe safety is enforced by the backend's `(device_id, boot_id, stream, seq)` key. The Python simulator uses QoS 1.

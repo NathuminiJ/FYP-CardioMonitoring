@@ -8,11 +8,11 @@
 #include "error_handler.hpp"
 #include "serial_debug.hpp"
 
-#if __has_include("config.h")
-#include "config.h"
+#if __has_include("cardiomon_config.h")
+#include "cardiomon_config.h"
 #else
-// Fallback defaults allow static analysis/compile checks when local config.h is absent.
-// Real deployments MUST copy config.h.example to config.h.
+// Fallback defaults allow static analysis/compile checks when local cardiomon_config.h is absent.
+// Real deployments MUST copy cardiomon_config.h.example to cardiomon_config.h.
 namespace config {
 constexpr const char* WIFI_SSID = "YOUR_WIFI_SSID";
 constexpr const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";

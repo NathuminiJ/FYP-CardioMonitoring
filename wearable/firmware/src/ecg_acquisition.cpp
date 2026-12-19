@@ -5,8 +5,8 @@
 #include "error_handler.hpp"
 #include "serial_debug.hpp"
 
-#if __has_include("config.h")
-#include "config.h"
+#if __has_include("cardiomon_config.h")
+#include "cardiomon_config.h"
 #else
 namespace config {
 constexpr uint16_t ECG_SAMPLE_RATE_HZ = 100;
@@ -17,8 +17,8 @@ constexpr uint16_t ECG_LEAD_OFF_DEBOUNCE_MS = 100;
 }
 #endif
 
-#if __has_include("pin_map.h")
-#include "pin_map.h"
+#if __has_include("cardiomon_pin_map.h")
+#include "cardiomon_pin_map.h"
 #else
 namespace pins {
 constexpr int ECG_ANALOG_PIN = 34;

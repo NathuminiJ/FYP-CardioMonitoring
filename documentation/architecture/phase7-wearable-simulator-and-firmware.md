@@ -92,7 +92,7 @@ Scenario E demonstrates backfill/replay identity preservation: buffered messages
 
 - `src/main.cpp` — orchestration/scheduler.
 - Modules: `ecg_acquisition`, `max30102_acquisition`, `temperature_acquisition`, `activity_acquisition`, `signal_quality`, `battery_monitor`, `wifi_connect`, `mqtt_client`, `sd_buffer`, `heartbeat_status`, `error_handler`, `serial_debug`.
-- `include/config.h.example` and `include/pin_map.h.example` are templates; real `config.h` / `pin_map.h` are local-only (gitignored). Example defaults show device id `cm-esp32-000001`, MQTT port 1883, ECG 100 Hz / 10 s window.
+- `include/cardiomon_config.h.example` and `include/cardiomon_pin_map.h.example` are templates; real `cardiomon_config.h` / `cardiomon_pin_map.h` are local-only (gitignored). Example defaults show device id `cm-esp32-000001`, MQTT port 1883, ECG 100 Hz / 10 s window.
 
 ### 4.2 Firmware MQTT behaviour
 

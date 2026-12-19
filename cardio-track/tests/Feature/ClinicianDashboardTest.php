@@ -153,4 +153,23 @@ class ClinicianDashboardTest extends TestCase
             && $r['notes'] === 'Reviewed during demonstration.'
             && $r->header('Authorization')[0] === 'Bearer access-1');
     }
+
+    public function test_lime_rows_show_discretised_condition_instead_of_unavailable_value(): void
+    {
+        $html = view('patients._explanation', ['explanation' => [
+            'method' => 'LIME',
+            'status' => 'completed',
+            'payload' => ['top_features' => [[
+                'feature_name' => 'sl__q_dur_ms',
+                'unit' => 'ms',
+                'feature_condition' => 'sl__q_dur_ms <= 0.00',
+                'contribution' => 0.13,
+                'direction' => 'increased_mi_score',
+                'rank' => 1,
+            ]]],
+        ]])->render();
+
+        $this->assertStringContainsString('sl__q_dur_ms &lt;= 0.00', $html);
+        $this->assertStringNotContainsString('Unavailable ms', $html);
+    }
 }

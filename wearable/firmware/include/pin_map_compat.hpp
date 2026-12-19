@@ -2,9 +2,9 @@
 
 #include <Arduino.h>
 
-// Compile-only fallbacks. A real build MUST copy pin_map.h.example -> pin_map.h.
-#if __has_include("pin_map.h")
-#include "pin_map.h"
+// Compile-only fallbacks. A real build MUST copy cardiomon_pin_map.h.example -> cardiomon_pin_map.h.
+#if __has_include("cardiomon_pin_map.h")
+#include "cardiomon_pin_map.h"
 #else
 namespace pins {
 constexpr int ECG_ANALOG_PIN = 34;

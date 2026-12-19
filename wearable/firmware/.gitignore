@@ -1,8 +1,13 @@
 # Local secrets / machine-specific config - NEVER commit real credentials.
 include/config.h
 include/pin_map.h
+include/cardiomon_config.h
+include/cardiomon_pin_map.h
 
 # PlatformIO build artifacts
 .pio/
 .vscode/
 .DS_Store
+
+# Workspace-local compile toolchain (PlatformIO venv + core); regenerable
+.toolchain/
