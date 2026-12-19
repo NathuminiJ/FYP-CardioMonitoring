@@ -23,12 +23,16 @@ Status labels follow [system-architecture.md](documentation/architecture/system-
 |---|---|---|
 | 1. Foundation | Environment, structure, Python stack, skeleton apps, backend health, MQTT, dataset acquisition, contracts, automation, documentation | **Complete.** iOS simulator run is blocked (see §4). |
 | 2. Data and models | PTB-XL validation, label engineering, patient-separated partitions, preprocessing/SQI, clinical + single-lead feature tables, QA and figures | **Complete (verified)** |
-| 3. Device, XAI and alerts | ESP32 firmware, connectivity, SHAP/LIME execution, alerting, symptoms/weights, full dashboard/app screens | **Partial (software paths verified)**: Phase 5 SHAP/LIME executed; Phase 6 APIs; Phase 7 Python simulator implemented and verified; Phase 8 alerts/policy executed. Firmware source is modular but compile/upload/hardware verification blocked; full dashboard/app screens still pending. |
+| 3. Device, XAI and alerts | ESP32 firmware, connectivity, SHAP/LIME execution, alerting, symptoms/weights, full dashboard/app screens | **Partial (software paths verified)**: Phase 5 SHAP/LIME executed; Phase 6 APIs; Phase 7 Python simulator implemented and verified; Phase 8 alerts/policy executed. Firmware source is modular but compile/upload/hardware verification blocked; dashboard/app screens delivered in Phases 9–10. |
 | 4. Evaluation and hardening | Comparative ML training/evaluation, explanation execution, alerting and system evaluation; demonstration; final submission | **Partially complete**: fast-profile training + frozen fold-10 evaluation + figures/report; Phase 7–8 end-to-end demonstration executed locally; extended tuning and robust latency/load benchmark pending. |
 | 5. Explainability | SHAP/LIME execution for frozen selected models | **Complete (fast profile)**: actual SHAP/LIME for both pinned models, no retraining; Phase 8 demo SHAP `cache_hit=True`; extended stability/permutation study deferred. |
 | 6. Backend integration | Auth, patient/device APIs, C4 telemetry, MQTT subscriber, frozen inference, explanations, clinical workflows, health | **Complete (essential vertical slice, verified)**: 14 focused tests, deterministic demo, full suite green; Phase 7–8 combined 22 passed; async jobs/admin/performance deferred. |
 | 7. Wearable simulator and firmware source | Simulated C3/C4 and PTB-XL mV replay, QoS 1 MQTT, identity/dedupe/backfill, modular ESP32 firmware source | **Complete for simulator / PARTIAL for firmware**: scenarios A–E verified, evidence JSONL; firmware source only (no compile, upload or hardware). |
 | 8. Contextual research decisions and demo | Versioned pure policy engine, persistence, contextual routes, explicit stored-ECG inference, MQTT ECG metadata preservation, end-to-end demo | **Complete (executed locally, research/demo scope)**: 8 focused tests, demo transcript and latency observation; no clinical claims, auto recovery or combined probability. |
+| 9. Cardio Track | Clinician dashboard on real backend data | **Complete (browser-verified locally)** |
+| 10. Heart Guard | Flutter Web patient app on real backend data | **Complete (browser-verified locally)**; native iOS not verified |
+| 11. Integration | Demo commands and 22-step workflow | **Complete (executed locally)**: see [DEMO_GUIDE.md](DEMO_GUIDE.md) |
+| 12. Testing | Full regression and workflow checks | **Complete**: 11/11 checks, 298 pytest, 13 PHPUnit, 24 Flutter |
 
 The detailed roadmap is in [system-architecture.md §9](documentation/architecture/system-architecture.md#9-phase-roadmap).
 
@@ -44,8 +48,8 @@ The detailed roadmap is in [system-architecture.md §9](documentation/architectu
 | ML engine: preprocessing, features, QA and pipeline | **IMPLEMENTED (Phases 2–4 fast profile)** | PTB-XL pipeline + leakage-safe training/evaluation/inference for A/B pathways. `phase4-fast-20261218` frozen and evaluated on sealed fold 10 (actual metrics in `results/metrics/phase4/`). |
 | XAI engine (SHAP, LIME) | **IMPLEMENTED (Phase 5 fast profile)** | Actual SHAP/LIME explanations generated for frozen selected clinical XGBoost and wearable Random Forest (validation fold, training-only background). Metrics/figures/manifests in `results/metrics/phase5/`, `results/figures/phase5/`. No model retraining. |
 | Early-warning engine | **IMPLEMENTED (Phase 8 research policy)** / clinical validation **PLANNED** | `cardiomon-contextual-research@1.0.0` pure transparent engine + persistence; cooldown update, manual resolution, quality/missing-data findings; no combined clinical risk probability, diagnosis, triage or recovery claim. |
-| Cardio Track (Laravel, `127.0.0.1:8000`) | **IMPLEMENTED (skeleton)** | System-status page with live backend health and a Chart.js chart. Clinical features are planned. |
-| Heart Guard (Flutter) | **IMPLEMENTED (skeleton, web on `localhost:3000`)**; iOS **BLOCKED** | System-status screen with live backend health. iOS needs the Xcode first-launch tasks (U1). |
+| Cardio Track (Laravel, `127.0.0.1:8000`) | **IMPLEMENTED (Phase 9 clinician dashboard)** | Flask-backed login/logout and protected routes; overview, patients (search, register, edit, device assignment), patient monitoring with polled vitals, real PTB-XL ECG waveform, frozen-model classification, SHAP chart and optional LIME, alerts (acknowledge/resolve/history), devices, research results. 13 PHPUnit tests. |
+| Heart Guard (Flutter) | **IMPLEMENTED (Phase 10 patient app, web on `localhost:3000`)**; iOS **BLOCKED** | Patient login, home vitals/connectivity, trends and weight history, notifications (read/unread), symptom and weight reporting, profile/wearable, research disclaimer; unavailable readings shown as unavailable. 24 Flutter tests. iOS needs the Xcode first-launch tasks (U1). |
 | Wearable firmware (ESP32) | **PARTIAL (Phase 7 source)**; verification **BLOCKED** | Modular `wearable/firmware/src/`, PubSubClient QoS 0, raw ADC ECG not an inference input. No PlatformIO/Arduino CLI, board/wiring unconfirmed, no compile/upload/hardware run (U4/U7). |
 | Wearable simulator | **IMPLEMENTED (Phase 7)** | Scenarios A–E, paho MQTT QoS 1 to local broker, C4 identity/dedupe, public PTB-XL `ecg_id=3` calibrated mV replay, null/zero preservation and backfill dedupe; evidence JSONL. |
 | Contextual routes and stored-ECG inference | **IMPLEMENTED (Phase 8)** | MQTT metadata preserved; explicit stored-ECG route; no inference in MQTT callbacks/worker. |
@@ -54,6 +58,9 @@ The detailed roadmap is in [system-architecture.md §9](documentation/architectu
 Versions and responsibilities for each component are in the [component catalogue](documentation/architecture/system-architecture.md#41-component-catalogue).
 
 ## 3. Latest verification
+
+**Phase 9–12 (19 December 2026, 22:33 +0530):** `scripts/run_tests.sh` passed 11/11 checks — **298 pytest tests**, branch coverage **60%**, **13 PHPUnit tests (48 assertions)**, **24 Flutter tests**, `flutter analyze` clean, Flutter Web release build, MQTT 10/10, live backend/Cardio Track/Heart Guard probes. The Phase 11 workflow (seed, both logins, simulator, ECG 3 below / ECG 17 above threshold, contextual alert, SHAP display, symptom and weight submission with clinician visibility, acknowledge/resolve, poor signal, disconnection, restore, patient isolation 401/403) was executed against the running services and inspected in the browser. Earlier record follows.
+
 
 The latest full run of `scripts/run_tests.sh` passed all checks (2026-12-19, after Phase 7–8 integration; Phase 7/8 changes are local and uncommitted at documentation time):
 

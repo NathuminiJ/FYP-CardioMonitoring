@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+Phases 9–12: Cardio Track clinician dashboard and Heart Guard Flutter Web patient app built on the real Flask API (authentication, monitoring, real PTB-XL ECG waveform, frozen-model classification, SHAP/LIME, alert acknowledgement/resolution, symptoms, weights, devices, notifications); `scripts/demo_control.sh` demonstration commands; regression suite 11/11 passing. See `DEMO_GUIDE.md`.
+
 Phase 4 fast-profile comparative ML run executed (`phase4-fast-20261218`) after explicit training authorisation. See `documentation/testing/phase4-testing-report.md` and `documentation/evidence/phase4-research-results.md`.
 
 Phase 5 fast-profile SHAP/LIME explainability executed for frozen selected models only (no retraining). See `documentation/testing/phase5-testing-report.md` and `documentation/evidence/phase5-research-results.md`.

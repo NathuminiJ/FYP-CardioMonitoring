@@ -1,0 +1,72 @@
+# Demonstration guide (20 December 2026)
+
+Research prototype. Scores are **experimental PTB-XL MI-pattern classification scores**, not diagnoses and not
+probabilities of future ACS deterioration. Telemetry comes from the **wearable simulator**; ECG comes from **real
+PTB-XL recordings replayed** through the backend. No physical sensor data, firmware run or clinical validation is
+involved.
+
+## 1. Start
+
+```bash
+cd FYP-CardioMonitoring
+source .venv/bin/activate
+./scripts/demo_control.sh start     # Mosquitto, Flask API, MQTT subscriber, Cardio Track, Heart Guard web
+./scripts/demo_control.sh status
+./scripts/demo_control.sh reset     # fresh fictional demo data (use "seed" to keep existing data)
+./scripts/demo_control.sh stable    # baseline telemetry + ECG 3 classification
+```
+
+If Heart Guard was changed, rebuild first: `cd heart_guard && flutter build web --release --no-web-resources-cdn`.
+
+| Application | URL | Account |
+|---|---|---|
+| Cardio Track (clinician) | http://localhost:8000 | `clinician@cardiomonitoring.local` |
+| Heart Guard (patient) | http://localhost:3000 | `patient@cardiomonitoring.local` (linked to Saman Silva, CMP-2026-0001) |
+| Flask API | http://127.0.0.1:5001/api/v1/health | — |
+
+The password is the value of `CARDIOMON_DEMO_PASSWORD` in the local `.env` (not committed). After `reset`, sign in
+again in both applications because earlier sessions refer to deleted data.
+
+## 2. Scenario order
+
+Run each command in a terminal. Both applications poll the API every few seconds.
+
+| Step | Command / action | Expected (verified 19 Dec 2026) |
+|---|---|---|
+| 1 | `stable` | Vitals appear in both apps; ECG 3 score **0.1391** < threshold **0.1509** → below threshold; SHAP completed |
+| 2 | `elevated` | ECG 17 score **0.2747** → above threshold; high-priority `ECG_SCORE_ABOVE_FROZEN_THRESHOLD` alert |
+| 3 | Cardio Track → Patients → Saman Silva | Live vitals, real ECG waveform (Lead II mV), classification card, SHAP contribution chart, optional LIME |
+| 4 | Cardio Track → Alerts → open alert | Contextual reason, policy `cardiomon-contextual-research@1.0.0`, prediction and SHAP IDs |
+| 5 | Acknowledge, then Resolve with notes | Audit history shows Created → Acknowledged → Resolved manually |
+| 6 | Heart Guard → Report | Submit a symptom and a weight; confirmation shown; clinician sees them on the patient page |
+| 7 | `poor-signal` | `ECG_SIGNAL_INSUFFICIENT` (no inference on poor-quality ECG); Heart Guard shows reduced-signal guidance |
+| 8 | `disconnect` | `DEVICE_CONNECTIVITY_INTERRUPTION`; Heart Guard shows "Wearable not connected" with last-known values and time |
+| 9 | `restore` | Stable telemetry resumes; device active |
+
+Patient isolation: the patient token can only read its own patient record. Other patients, `/devices` and
+other patients' symptoms, weights and telemetry return 403; requests without a token return 401.
+
+## 3. Stop
+
+```bash
+./scripts/demo_control.sh stop
+```
+
+## 4. Troubleshooting
+
+- `./scripts/demo_control.sh status` shows each service; restart one with `./scripts/stop_all.sh <name>` then
+  `./scripts/start_<name>.sh --background`.
+- Cardio Track redirects to login when the backend token expires; Heart Guard holds the token in memory, so a browser
+  refresh requires signing in again.
+- Full regression: `./scripts/run_tests.sh` (may change demo data; run `reset` and `stable` afterwards).
+
+## 5. Limitations to state during the demonstration
+
+- Models classify PTB-XL MI-associated ECG patterns; they do not predict future cardiac events and are not
+  clinically validated. A below-threshold result is not evidence of safety.
+- SHAP attributes the uncalibrated model output; the displayed classification score is calibrated. LIME fidelity is
+  limited (directional only).
+- Physiological telemetry is simulated; the simulator warm-up can store an initial 0 heart-rate reading, which is
+  shown as stored.
+- ESP32 firmware has not been compiled, uploaded or tested on hardware; no human-connected testing.
+- Native iOS build was not verified; Flutter Web is the demonstration target.
