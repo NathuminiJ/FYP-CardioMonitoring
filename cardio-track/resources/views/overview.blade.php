@@ -3,7 +3,7 @@
 
 @section('title', 'Overview')
 @section('heading', 'Monitoring overview')
-@section('subheading', 'Live summary from the CardioMonitoring backend · refreshed '.now()->format('H:i:s'))
+@section('subheading', 'Live summary from the CardioMonitoring backend · refreshed '.now(config('cardiomon.display_timezone'))->format('H:i:s'))
 @section('actions')
     <a href="{{ route('overview') }}" class="btn btn-secondary py-1.5 text-xs">Refresh</a>
 @endsection
