@@ -243,3 +243,15 @@ The items below record findings from the actual Phase 2–3 PTB-XL processing ru
 * **Impact.** Pathway B performance on PTB-XL is an upper bound, not an estimate, for wearable performance; applying the mV features to raw device counts would be invalid.
 * **Mitigation.** IMPLEMENTED: 22 of the 45 single-lead features are gain-insensitive (intervals, ratios, counts) and are identified in the feature dictionary; TDR-012 is partly superseded by TDR-024 and the lead choice is a single configuration value. PLANNED before any wearable inference: bench-calibrate the analogue chain in mV, or train and report an amplitude-invariant sub-schema.
 * **Residual.** No paired wearable dataset exists, so device-domain performance is unvalidated.
+
+### L-42 Fast-profile model selection is bounded
+
+* **Observation.** The executed `phase4-fast-20261218` run used 3 randomised-search iterations, 3 grouped CV splits and 200 patient-clustered bootstrap repetitions. The extended profile exists but was not executed in this run.
+* **Impact.** Reported metrics are real held-out measurements for the frozen fast-profile models, not evidence that the hyperparameters are globally optimal.
+* **Mitigation / next step.** Run `config/phase4_extended.json` after the demonstration week and compare only through a new frozen manifest; do not retune on fold 10.
+
+### L-43 Wearable single-lead target shortfall is reported, not hidden
+
+* **Observation.** On the sealed fold-10 evaluation, Pathway B primary models achieved ROC-AUC 0.811–0.831 (below the 0.85 research target) with recall 0.771–0.821. Clinical Pathway A models achieved ROC-AUC 0.906–0.959; recall met 0.85 for random forest and XGBoost only.
+* **Impact.** The single-lead PTB-XL proxy does not support a wearable diagnostic-performance claim, and the clinical proxy does not support post-discharge ACS prediction.
+* **Mitigation / next step.** Keep Pathway B labelled as technical feasibility only; use calibration/thresholds for research comparison; require real wearable-signal and clinical validation before any deployment claim.

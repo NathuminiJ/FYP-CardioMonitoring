@@ -5,8 +5,8 @@
 | Project | Explainable AI-Based Remote Cardiovascular Risk Monitoring and Early Warning Framework for Post-Discharge ACS Patients Using Wearable Multi-Modal Physiological Data |
 | Student | W.M. Nathumini Pramuditha Jayathilake (CB012526) |
 | Status as of | **Friday 18 December 2026** |
-| Version | **0.2.0**: Phase 1 complete; Phase 2–3 PTB-XL data/preprocessing/feature pipeline recovered, verified and documented. See [CHANGELOG.md](CHANGELOG.md). |
-| Next milestones | System demonstration on **Sunday 20 December 2026**. Optimisation, advanced evaluation and final submission in the following week. |
+| Version | **0.2.0 + Phase 4 ML execution (fast profile)**: Phase 1–3 complete/verified; Phase 4 comparative training/evaluation executed for `phase4-fast-20261218`. See [CHANGELOG.md](CHANGELOG.md). |
+| Next milestones | System demonstration on **Sunday 20 December 2026**. Extended optimisation, SHAP/LIME execution, alerting integration and final submission in the following week. |
 
 > **Research prototype.** This is not a medical device. No clinical, machine-learning or explanation functionality exists yet. Future model outputs will be experimental classification scores, not clinically validated predictions of post-discharge deterioration.
 
@@ -21,9 +21,9 @@ Status labels follow [system-architecture.md](documentation/architecture/system-
 | Phase | Scope | State |
 |---|---|---|
 | 1. Foundation | Environment, structure, Python stack, skeleton apps, backend health, MQTT, dataset acquisition, contracts, automation, documentation | **Complete.** iOS simulator run is blocked (see §4). |
-| 2. Data and models | PTB-XL validation, label engineering, patient-separated partitions, preprocessing/SQI, clinical + single-lead feature tables, QA and figures | **Complete (verified)**; model training, backend domain APIs and simulator remain Phase 4/planned |
-| 3. Device, XAI and alerts | ESP32 firmware, connectivity, SHAP/LIME, alerting, symptoms/weights, full dashboard/app screens | Planned (firmware/simulator not implemented) |
-| 4. Evaluation and hardening | Model, explanation, alerting and system evaluation; demonstration; final submission | Planned |
+| 2. Data and models | PTB-XL validation, label engineering, patient-separated partitions, preprocessing/SQI, clinical + single-lead feature tables, QA and figures | **Complete (verified)** |
+| 3. Device, XAI and alerts | ESP32 firmware, connectivity, SHAP/LIME execution, alerting, symptoms/weights, full dashboard/app screens | Planned / partial (SHAP/LIME readiness only; firmware/simulator not implemented) |
+| 4. Evaluation and hardening | Comparative ML training/evaluation, explanation execution, alerting and system evaluation; demonstration; final submission | **Partially complete**: fast-profile training + frozen fold-10 evaluation + figures/report done; extended tuning, SHAP/LIME execution, system integration pending |
 
 The detailed roadmap is in [system-architecture.md §9](documentation/architecture/system-architecture.md#9-phase-roadmap).
 
@@ -35,8 +35,8 @@ The detailed roadmap is in [system-architecture.md §9](documentation/architectu
 | Database (SQLite) | **IMPLEMENTED (connectivity only)** | No domain tables yet |
 | MQTT broker (Mosquitto 2.1.4, `127.0.0.1:1883`) | **IMPLEMENTED (local development)** | Loopback only; QoS 1 publish-subscribe verified. Authenticated TLS template validated but not in use. |
 | PTB-XL 1.0.3 acquisition | **IMPLEMENTED** | Metadata and all 21,799 100 Hz records downloaded and SHA-256 verified (43,605 files) |
-| ML engine: preprocessing, features, QA and pipeline | **IMPLEMENTED (Phases 2–3; verified)** | PTB-XL validation, labels/splits, filtering/SQI/R-peaks, 397-feature multi-lead and 45-feature single-lead tables, QA/figures; model training/evaluation deferred to Phase 4 |
-| XAI engine (SHAP, LIME) | PLANNED (Phase 3–4) | Libraries installed and import-verified |
+| ML engine: preprocessing, features, QA and pipeline | **IMPLEMENTED (Phases 2–4 fast profile)** | PTB-XL pipeline + leakage-safe training/evaluation/inference for A/B pathways. `phase4-fast-20261218` frozen and evaluated on sealed fold 10 (actual metrics in `results/metrics/phase4/`). |
+| XAI engine (SHAP, LIME) | PARTIAL (readiness implemented) | Training-only background/LIME prediction-function readiness generated for selected models; SHAP/LIME explanation results not yet executed/reported |
 | Early-warning engine | PLANNED (Phase 3) | Alert contract C10 specified |
 | Cardio Track (Laravel, `127.0.0.1:8000`) | **IMPLEMENTED (skeleton)** | System-status page with live backend health and a Chart.js chart. Clinical features are planned. |
 | Heart Guard (Flutter) | **IMPLEMENTED (skeleton, web on `localhost:3000`)**; iOS **BLOCKED** | System-status screen with live backend health. iOS needs the Xcode first-launch tasks (U1). |
@@ -48,16 +48,17 @@ Versions and responsibilities for each component are in the [component catalogue
 
 ## 3. Latest verification
 
-The latest full run of `scripts/run_tests.sh` passed all checks:
+The latest full run of `scripts/run_tests.sh` passed all checks (2026-12-19):
 
 - ruff lint and format
-- **244 pytest tests**; full `backend+ml_engine` branch coverage 57%, targeted critical-module coverage 89%
+- **262 pytest tests**; full `backend+ml_engine` branch coverage **55%** (broader denominator including Phase 4 orchestration/report/figure scripts)
 - Pint
 - **5 PHPUnit tests**: 4 feature tests and the Laravel scaffold example
 - `flutter analyze`
 - **15 Flutter tests**
 - live probes of the backend, dashboard, web app and MQTT
-- read-only **Phase 4 readiness gate**: all checks pass with `run_training=false`; no model was trained
+
+Phase 4 fast-profile experiment (`phase4-fast-20261218`) was executed with authorised gate, frozen manifest/checksums, and sealed fold-10 evaluation. Actual held-out results are recorded in `results/metrics/phase4/heldout_test_results.csv` and summarised in `documentation/testing/phase4-testing-report.md`.
 
 The results, commands and timings are in the [Phase 2–3 testing report](documentation/testing/phase2-phase3-testing-report.md#2-results-summary). The earlier [Phase 1 testing report](documentation/testing/phase1-testing-report.md#3-summary-of-the-final-run) remains the historical record; its Phase 1 acceptance criteria were all met except the native iOS run, which is blocked, with Flutter Web as the verified fallback.
 
@@ -70,7 +71,15 @@ Security checks:
 
 ## 3a. Phase 2–3 recovery status (18 December 2026)
 
-Verified after the Copilot interruption: processed PTB-XL v1 outputs are complete (baseline + morphology 88/88 chunks, 21,799/21,799 records, 0 failures). Primary cohort: 19,920 records / 17,531 patients (MI 4,132; non-MI 15,788); train 15,901 / validation 2,009 / test 2,010; 0 patient overlap. Pathway A has 397 features and Pathway B 45 features; both ML-ready tables have 19,920 rows. Full regression suite passes: 244 pytest + 5 PHPUnit + 15 Flutter + integration checks. Full `backend+ml_engine` branch coverage is 57% (broader denominator after Phase 2/3 code expansion); targeted critical-module coverage is 89% (see phase2-phase3 testing report). Research limitations updated to v1.1; Phase 2–3 testing report, targeted coverage log, OpenCode handover audit and [Phase 4 readiness gate](config/phase4_readiness.json) added. No raw data redownload or full reprocessing was performed. Model training and firmware were not started.
+Verified after the Copilot interruption: processed PTB-XL v1 outputs are complete (baseline + morphology 88/88 chunks, 21,799/21,799 records, 0 failures). Primary cohort: 19,920 records / 17,531 patients (MI 4,132; non-MI 15,788); train 15,901 / validation 2,009 / test 2,010; 0 patient overlap. Pathway A has 397 features and Pathway B 45 features; both ML-ready tables have 19,920 rows. No raw data redownload or full reprocessing was performed.
+
+## 3b. Phase 4 fast-profile execution status (18–19 December 2026)
+
+- Training authorised and gate passed (`config/phase4_readiness.json`, evidence `documentation/evidence/phase2-phase3/training_authorisation_gate.txt`).
+- Executed `phase4-fast-20261218` (bounded fast profile): 8 primary models + 2 dummy baselines per pathway, grouped CV on folds 1–8, threshold/calibration selection on fold 9, frozen manifest/checksum, then one sealed fold-10 evaluation.
+- Actual held-out results (research proxy only): clinical Pathway A best XGBoost ROC-AUC 0.9588 / recall 0.8502 / specificity 0.9160; wearable Pathway B best-by-validation Random Forest ROC-AUC 0.8260 / recall 0.8116 / specificity 0.6685 (XGBoost slightly higher test ROC-AUC 0.8314 but was not selected because selection was frozen before test). No wearable primary model met ROC-AUC>=0.85.
+- Artifacts: `results/metrics/phase4/`, `results/figures/phase4/`, `documentation/evidence/phase4-research-results.md`, explainability readiness under `results/experiments/phase4-fast-20261218/explainability/`. Model binaries are gitignored.
+- Not done: extended-profile tuning, SHAP/LIME executed explanations, wearable simulator/firmware, NHK clinical validation, end-to-end latency claim.
 
 ## 4. Open blockers and user actions
 
@@ -92,7 +101,7 @@ Not blockers:
 
 ## 5. Schedule risk
 
-The demonstration is two days away; Phases 2–3 are now complete and the Phase 4 model/XAI/device work has not started. Advisory recommendation: prioritise one honest end-to-end slice for the demonstration. Every source in it must be labelled with its real `data_origin`; nothing should be presented as a real patient reading or a validated prediction.
+The demonstration is close; Phase 4 fast-profile ML training/evaluation is complete for PTB-XL research proxy models, but SHAP/LIME execution, simulator/device integration and clinical validation are not. For the demonstration, present only executed results: PTB-XL proxy metrics, frozen manifest/checksum, figures, and model-only inference benchmark. Do not present post-discharge ACS prediction, wearable diagnostic accuracy, NHK/clinical validation, or end-to-end alert latency as completed.
 
 1. Simulator (C3–C5) → MQTT → backend ingestion and storage → Cardio Track live chart.
 2. One baseline model on PTB-XL with the recommended patient-level folds (train 1–8, validation 9, test 10), with real metrics and a genuine SHAP explanation of a test-set prediction.

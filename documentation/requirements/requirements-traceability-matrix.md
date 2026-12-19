@@ -61,11 +61,11 @@
 | FR-B07 | Class-imbalance handling within training folds only | R2 control 2 (`imblearn` pipeline); [Phase 4 readiness config](../../config/phase4_readiness.json) | P4 | SPEC | I: `protocol.fit_scope.class_imbalance_handling` is training-folds only; T (leakage tests), E (planned) |
 | FR-B08 | Cross-validation | R2 (grouped CV over official folds 1–8) | P2 design, P4 execution | SPEC | I: Phase 4 readiness config declares grouped CV and patient grouping; E (planned) |
 | FR-B09 | Hyperparameter optimisation | R2 (search inside the training-fold CV, seeded, logged search space) | P2 design, P4 execution | SPEC | I: Phase 4 readiness config declares seed and per-family search spaces; E (planned) |
-| FR-B10 | Four model families: LR, RF, XGBoost, MLP | `ml_engine/models/`; Phase 4 readiness config | P4 | PARTIAL | I: libraries import and fit on synthetic smoke data (`python_env_verification.json`); config declares all four families. This is not a research result. |
-| FR-B11 | Model comparison and selection | R2 (threshold and calibration on fold 9, fold 10 evaluated once per frozen model) | P2 design, P4 execution | SPEC | I: Phase 4 readiness config freezes selection/evaluation rules; T: `tests/test_phase4_readiness.py`; E (planned) |
+| FR-B10 | Four model families: LR, RF, XGBoost, MLP | `ml_engine/models/`; Phase 4 readiness config | P4 | **IMPL (fast profile)** | I/T/E: real PTB-XL training/evaluation executed (`phase4-fast-20261218`); metrics are research-proxy results only. |
+| FR-B11 | Model comparison and selection | R2 (threshold and calibration on fold 9, fold 10 evaluated once per frozen model) | P2 design, P4 execution | **IMPL (fast profile)** | I/T/E: frozen manifest/checksum, validation-selected thresholds, one sealed fold-10 evaluation (`results/metrics/phase4/selected_thresholds.json`, `experiment_manifest.json`). |
 | FR-B12 | Model persistence | R2 (artefact plus SHA-256, experiment config and lock-file hash). F3 verifies the hash on load. | P2 | SPEC | T |
 | FR-B13 | Reproducible experiments | [Reproducibility](../architecture/reproducibility.md), TDR-033–TDR-035 | P1–P2 | PARTIAL | I: lock files, checksums, hashed and versioned pipeline configuration, seeds. Model-experiment manifests are Phase 4. |
-| FR-B14 | Metrics: accuracy, precision, recall, specificity, F1, ROC-AUC, PR-AUC, confusion matrix, inference latency | R2 (with confidence intervals), `ml_engine/evaluation/` | P4 | PLANNED | I: metric list in Phase 4 readiness config; E (planned) |
+| FR-B14 | Metrics: accuracy, precision, recall, specificity, F1, ROC-AUC, PR-AUC, confusion matrix, inference latency | R2 (with confidence intervals), `ml_engine/evaluation/` | P4 | **IMPL (fast profile)** | I/T/E: `results/metrics/phase4/*.csv/json`, `documentation/testing/phase4-testing-report.md`, `phase4-fast-20261218` frozen fold-10 evaluation. |
 
 ### C. Explainable AI engine (RO3)
 
@@ -231,4 +231,4 @@
 | P3-T2 | Feature QA, leakage and missingness reports | **IMPL** | `reports/feature_validation_report.json`, `reports/missingness_train_pathway_*.csv` |
 | P3-T3 | Figures, research summary and documentation v1.1 | **IMPL** | `results/figures/phase3/`, `results/phase2_phase3_research_summary.md`, [limitations v1.1](research-limitations.md) |
 | P3-T4 | Regression tests and coverage accounting | **IMPL** | [Phase 2–3 testing report](../testing/phase2-phase3-testing-report.md), [handover audit](../evidence/opencode-handover-audit.md) |
-| P4-T1 | Model training, evaluation, XAI and alerts | PLANNED | No model performance is claimed yet |
+| P4-T1 | Model training, evaluation, XAI and alerts | PARTIAL | Fast-profile training/evaluation complete; SHAP/LIME execution and alert integration pending. |

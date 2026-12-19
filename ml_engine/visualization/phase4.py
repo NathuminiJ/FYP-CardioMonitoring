@@ -280,7 +280,7 @@ def reliability_figure(experiment_id: str, output: Path) -> list[Path]:
 def benchmark_figure(output: Path, kind: str, number: str, title: str, ylabel: str) -> list[Path]:
     if kind == "latency":
         data = read_json(metrics_dir() / "inference_benchmark.json")["models"]
-        values = {mid: item["per_record_ms_median"] for mid, item in data.items()}
+        values = {mid: item["single_record_median_ms"] for mid, item in data.items()}
     else:
         data = read_json(metrics_dir() / "training_performance.json")["models"]
         values = dict(data)

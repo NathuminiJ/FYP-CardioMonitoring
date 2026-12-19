@@ -1079,7 +1079,7 @@ def evaluate_experiment(experiment_id: str, force: bool = False) -> dict:
     start = time.perf_counter()
     test_data = {pathway: load_test_cache(pathway) for pathway in PATHWAYS}
     prediction_frames = {}
-    test_rows, ci_rows, calibration_rows, confusion = [], [], {}, {}
+    test_rows, ci_rows, calibration_rows, confusion = [], [], [], {}
     registry = []
     subgroup_data, error_data = [], []
     for mid, spec in manifest["models"].items():
@@ -1243,7 +1243,7 @@ def paired_comparisons(manifest: dict, frames: dict[str, pd.DataFrame], n_boot: 
         preferred_id = manifest["model_selection"]["preferred"][pathway]["model_id"]
         preferred = frames[preferred_id]
         for mid, frame in frames.items():
-            if mid == preferred_id or not mid.startswith(pathway) or "primary" not in mid:
+            if mid == preferred_id or manifest["models"][mid]["pathway"] != pathway:
                 continue
             model = manifest["models"][mid]
             if model["model_family"] not in PRIMARY_FAMILIES:

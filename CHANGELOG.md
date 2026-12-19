@@ -4,7 +4,18 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
-Next is Phase 4: model training and evaluation, explainability, alerting and final reporting. A read-only readiness gate (`config/phase4_readiness.json` and `scripts/check_phase4_readiness.py`) passes with `run_training=false`; no model performance, clinical or usability result is claimed until it is measured and recorded.
+Phase 4 fast-profile comparative ML run executed (`phase4-fast-20261218`) after explicit training authorisation. See `documentation/testing/phase4-testing-report.md` and `documentation/evidence/phase4-research-results.md`.
+
+### Added (Phase 4, uncommitted follow-up work in progress)
+- Leakage-safe Phase 4 modules: `ml_engine/models/{data,pipelines,artifact}.py`, `ml_engine/evaluation/{metrics,thresholds,bootstrap,calibration}.py`, `ml_engine/inference/phase4.py`, `ml_engine/explainability/readiness.py`.
+- Orchestration/reporting: `scripts/run_phase4.py`, `scripts/generate_phase4_figures.py`, `scripts/generate_phase4_report.py`, `ml_engine/visualization/phase4.py`, `ml_engine/reporting/phase4_report.py`.
+- Configs/logs/tests/docs: `config/phase4_fast.json`, `config/phase4_extended.json`, `tests/ml_engine/test_phase4_models.py`, Phase 4 evidence/report docs.
+
+### Results (actual, PTB-XL proxy only)
+- Frozen manifest/checksum and sealed fold-10 evaluation completed for 8 primary + 2 dummy models per pathway.
+- Clinical Pathway A (best XGBoost): ROC-AUC 0.9588, recall 0.8502, specificity 0.9160, F1 0.7822.
+- Wearable-feasibility Pathway B (selected RF): ROC-AUC 0.8260, recall 0.8116, specificity 0.6685, F1 0.5254; no B primary model met ROC-AUC>=0.85.
+- SHAP/LIME readiness generated; SHAP/LIME explanations not executed. No post-discharge ACS, clinical, NHK, or wearable diagnostic claims.
 
 ## [0.2.0] - 2026-12-18
 
