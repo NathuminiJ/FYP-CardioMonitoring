@@ -31,17 +31,20 @@ again in both applications because earlier sessions refer to deleted data.
 
 Run each command in a terminal. Both applications poll the API every few seconds.
 
-| Step | Command / action | Expected (verified 19 Dec 2026) |
+| Step | Command / action | Expected (verified 19 Dec 2026; UI wording re-verified after the Phase 14 redesign, 20 Dec 2026) |
 |---|---|---|
 | 1 | `stable` | Vitals appear in both apps; ECG 3 score **0.1391** < threshold **0.1509** → below threshold; SHAP completed. A medium `SYMPTOM_REQUIRES_REVIEW` alert also appears, triggered by the seeded synthetic fatigue report |
-| 2 | `elevated` | ECG 17 score **0.2747** → above threshold; high-priority `ECG_SCORE_ABOVE_FROZEN_THRESHOLD` alert |
-| 3 | Cardio Track → Patients → Saman Silva | Live vitals, real ECG waveform (Lead II mV), classification card, SHAP contribution chart, optional LIME |
+| 2 | `elevated` | ECG 17 score **0.2747** → above threshold; high-priority `ECG_SCORE_ABOVE_FROZEN_THRESHOLD` alert. Cardio Track overview: Saman Silva moves to the top of the review queue with the reasons listed |
+| 3 | Cardio Track → Patients → Saman Silva | Status strip (backend API · wearable connection · signal · freshness), live vitals, real ECG waveform (Lead II mV), plain-language experimental classification with top factors. Expand *Score, threshold and model details*, *SHAP explanation* and *LIME comparison* for research detail |
 | 4 | Cardio Track → Alerts → open alert | Contextual reason, policy `cardiomon-contextual-research@1.0.0`, prediction and SHAP IDs |
 | 5 | Acknowledge, then Resolve with notes | Audit history shows Created → Acknowledged → Resolved manually |
-| 6 | Heart Guard → Report | Submit a symptom and a weight; confirmation shown; clinician sees them on the patient page |
+| 6 | Heart Guard → Home shortcuts *Report a symptom* / *Record my weight* (or the Report tab) | Separate forms; the confirmation says the information may not have been reviewed yet; the clinician sees it on the patient page. The patient app shows no scores, thresholds or model names; the Updates tab shows plain-language messages and the Me tab shows the wearable and research information |
 | 7 | `poor-signal` | `ECG_SIGNAL_INSUFFICIENT` (no inference on poor-quality ECG); Heart Guard shows reduced-signal guidance |
 | 8 | `disconnect` | `DEVICE_CONNECTIVITY_INTERRUPTION`; Heart Guard shows "Wearable not connected" with last-known values and time |
 | 9 | `restore` | Stable telemetry resumes; device active |
+
+Phase 14 note: Cardio Track shows API connectivity, wearable connectivity, signal quality and reading freshness as
+separate indicators. In Heart Guard, the bottom navigation is Home · Trends · Updates · Report · Me.
 
 Patient isolation: the patient token can only read its own patient record. Other patients, `/devices` and
 other patients' symptoms, weights and telemetry return 403; requests without a token return 401.

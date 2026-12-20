@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Document status | v1.3, end of Phases 7–8 (19 December 2026). v1.2 covered Phase 6; v1.1 covered Phases 2–3; v1.0 covered Phase 1. Updated at the end of every phase. |
+| Document status | v1.4, end of Phase 14 (20 December 2026). §9 supersedes the E and F status cells in §1 for Phases 9–14. v1.3 covered Phases 7–8; v1.2 covered Phase 6; v1.1 covered Phases 2–3; v1.0 covered Phase 1. Updated at the end of every phase. |
 | Sources | Project brief §3 (requirements A–G), §4 (dataset requirements), §5 (Phase 1 tasks), §6 (quality standards) |
 | Objectives | RO1–RO5 as defined in [system architecture §2](../architecture/system-architecture.md#2-research-objectives-and-architectural-mapping). These are working definitions, to be replaced with the approved proposal wording. |
 
@@ -272,3 +272,64 @@
 | P8-T5 | Frozen-model contract preservation | **IMPL** | `B_single_lead__random_forest__v1` threshold `0.15085023184503468`; `A_multilead__xgboost__v1` unchanged; no retraining/redownload/feature re-run |
 | P8-T6 | End-to-end demonstration and regression evidence | **IMPL** | `documentation/evidence/phase7_phase8/demo_transcript.txt`, `demo_latency.json`, `sim_a_evidence.jsonl`, `run_tests_summary.txt`; `./scripts/run_tests.sh` 11/11, 295 pytest in 34.20s (59% branch), PHPUnit 5/19, Flutter 16, MQTT 10/10 |
 | P8-T7 | Robust latency/load benchmark and clinical validation | **PLANNED** | Single n=1 `demo_latency.json`; no clinical data/approved study (L-46/L-48) |
+
+## 9. Phases 9–14: client applications and UI/UX redesign (19–20 December 2026)
+
+This section **supersedes the Status column of §1 E (FR-E01–E24) and F (FR-F01–F13)**. Those rows still show the
+Phase 8 state. Evidence types: T = automated test, D = demonstration or screenshot, I = inspection.
+
+### 9.1 Cardio Track (FR-E)
+
+| ID | Status | Verification and evidence |
+|---|---|---|
+| FR-E01 Clinician authentication | **IMPL** | T: `ClinicianDashboardTest` (protected-route redirect, server-side token storage, invalid credentials, patient accounts rejected, single token refresh). D: keyboard-only login (Phase 14 accessibility check) |
+| FR-E02 Professional dashboard | **IMPL** | D: Phase 14 review queue and KPI tiles; [design rationale](../design/phase14-ui-ux-design-rationale.md). T: `test_overview_review_queue_lists_high_priority_patients_first` |
+| FR-E03 / E04 Registration and management | **IMPL** | Create, edit and update routes against `/api/v1/patients`. D: Phase 13 and 14 screenshots |
+| FR-E05 Search and filtering | **IMPL** | Search by name or patient code; Needs-review filter. T: `test_patient_list_review_filter_hides_patients_without_review_items` |
+| FR-E06 Patient profiles | **IMPL** | D: `after/cardio-track/*/04-patient-detail*.png`. T: missing-readings / no-model-result test |
+| FR-E07 ECG waveform | **IMPL** | Real PTB-XL replay samples from the recording endpoint (no synthetic waveform). D: patient page and scenarios |
+| FR-E08 – E11 Vital-sign monitoring | **IMPL** | Authenticated polling; missing values shown as Unavailable, not 0. D: scenario screenshots |
+| FR-E12 Historical charts | **IMPL** | Chart.js history charts with `aria-label` (Phase 14 check) |
+| FR-E13 Experimental classification | **IMPL** | Frozen model, score, threshold 0.15085023184503468, result, provenance; labelled experimental, not a diagnosis. D: `stable` 0.1391 below, `elevated` 0.2747 above |
+| FR-E14 Alert management | **IMPL** | Acknowledge, manual ECG resolution with required note, audit trail. T: resolution-notes tests. D: `05-alerts.png` |
+| FR-E15 / E16 SHAP and LIME views | **IMPL** | Plain-language top factors plus disclosures for SHAP chart, LIME and metadata. T: LIME condition test |
+| FR-E17 Device management | **IMPL** | Device list, assignment, connectivity, battery, heartbeat, provenance |
+| FR-E18 / E19 Symptoms and weights | **IMPL** | Patient page records tabs; Heart Guard submissions visible to clinicians (Phase 11 workflow) |
+| FR-E20 Reports and exports | **PLANNED** | No export feature implemented |
+| FR-E21 User management | **PLANNED** | Accounts are seeded; no user-management UI |
+| FR-E22 Audit log view | **PARTIAL** | Per-alert audit trail with actor and time; no system-wide audit-log page |
+| FR-E23 Responsive layouts | **IMPL** | D: 1440 px and 834 px captures (Phase 14) |
+| FR-E24 Real backend data only | **IMPL** | No mock APIs; all values from Flask |
+
+### 9.2 Heart Guard (FR-F)
+
+| ID | Status | Verification and evidence |
+|---|---|---|
+| FR-F01 Patient authentication | **IMPL** | T: invalid credentials and clinician accounts rejected; one refresh on concurrent 401s; expiry clears session. Limitation: sign-out on browser refresh (token held in memory only) |
+| FR-F02 Patient profile | **IMPL** | "Me" tab. D: `after/heart-guard/*/07-me*.png` |
+| FR-F03 / F04 Wearable association and connectivity | **IMPL** | Wearable card; inactive device shown as not connected. T: disconnected-device test. D: disconnect scenario |
+| FR-F05 Physiological monitoring | **IMPL** | Large reading cards with time; stale and unavailable states. T: readings, missing and stale tests |
+| FR-F06 Historical readings | **IMPL** | Trends tab charts with gaps for missing values; weight chart. T: axis-scale tests |
+| FR-F07 Notifications | **IMPL** | Updates tab, plain-language headlines, read/unread. T: mark-read test; headline mapping test |
+| FR-F08 Symptom reporting | **IMPL** | Separate form, severity, notes, confirmation, history. T: submission test |
+| FR-F09 Weight recording | **IMPL** | Separate form with backend-range validation. T: submission and validation tests |
+| FR-F10 Patient-friendly explanations | **IMPL** (by design: no scores) | Phase 14 removed model names, scores, thresholds and SHAP values from patient views. T: assertions that none appear on Home |
+| FR-F11 Privacy and consent information | **PARTIAL** | Research and data notice on the Me tab; no in-app consent capture |
+| FR-F12 Settings | **PLANNED** | Not implemented |
+| FR-F13a Flutter Web | **IMPL** | 30 Flutter tests; release web build served on :3000 |
+| FR-F13b Native iOS | **NOT VERIFIED** | Not built or tested |
+
+### 9.3 Phase 14 tasks
+
+| Task | Deliverable | Status | Evidence |
+|---|---|---|---|
+| P14-T1 | Checkpoint before redesign | **IMPL** | Tag `phase13-pre-phase14-checkpoint` |
+| P14-T2 | Problem analysis and design rationale | **IMPL** | [Design rationale](../design/phase14-ui-ux-design-rationale.md) |
+| P14-T3 | Cardio Track redesign | **IMPL** | Commit `f0ee8be`; 16 PHPUnit tests |
+| P14-T4 | Heart Guard redesign for non-technical and older patients | **IMPL** | 30 Flutter tests; web build |
+| P14-T5 | Scenario verification (stable, elevated, poor-signal, disconnect, restore) | **IMPL** | [Testing report](../testing/phase14-testing-report.md) §3; scenario screenshots |
+| P14-T6 | Before/after screenshots | **IMPL** | `documentation/evidence/phase14/screenshots/`; [comparison](../design/phase14-before-after-comparison.md) |
+| P14-T7 | Personas and journey maps (design assumptions) | **IMPL** | [Personas and journeys](../design/phase14-personas-and-journeys.md) |
+| P14-T8 | Usability checklist | **IMPL** (developer self-check only) | [Checklist](../design/phase14-usability-evaluation-checklist.md); no participants |
+| P14-T9 | Accessibility assessment | **IMPL** (self-assessment, not an audit) | [Assessment](../design/phase14-accessibility-assessment.md) |
+| P14-T10 | Usability study with real users | **PLANNED** | Requires ethics approval |

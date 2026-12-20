@@ -4,6 +4,13 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+Phase 14 (healthcare UI/UX redesign):
+- Changed: Cardio Track now has a prioritised review queue, separate connectivity/signal/freshness indicators, a plain-language classification summary with research detail in disclosures, an alert workflow and tabbed research analytics.
+- Changed: Heart Guard was redesigned for non-technical and older patients. It has plain language, large reading cards, separate symptom and weight forms, and stale and disconnected states. Scores, thresholds, model names and hardware part names are no longer shown to patients.
+- Fixed: Heart Guard null-id crash, 200% text overflow, a disconnected device shown as connected, and a tablet vitals-grid wrap.
+- Fixed: Cardio Track contrast. Primary buttons moved from teal-600 to teal-700, and secondary text from slate-400 to slate-500.
+- Added: Phase 14 design rationale, personas and journeys (design assumptions), usability checklist (self-check), before/after comparison, accessibility assessment, testing report, `scripts/capture_phase14.py` and before/after screenshots. Tests: 16 PHPUnit, 30 Flutter.
+
 Phase 13 (final demonstration preparation):
 - Fixed: the simulator test fixture no longer publishes to the live demo device, so no spurious HR 0 appears.
 - Fixed: the Cardio Track LIME condition display.

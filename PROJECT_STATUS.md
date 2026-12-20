@@ -4,8 +4,8 @@
 |---|---|
 | Project | Explainable AI-Based Remote Cardiovascular Risk Monitoring and Early Warning Framework for Post-Discharge ACS Patients Using Wearable Multi-Modal Physiological Data |
 | Student | W.M. Nathumini Pramuditha Jayathilake (CB012526) |
-| Status as of | **Saturday 19 December 2026** |
-| Version | **Phase 13 final demonstration preparation (local commits, not pushed)**: Phases 1–12 complete as documented below; Phase 13 fixes, firmware compile, screenshots and demo/viva references in §3g. Frozen models and threshold are unchanged. See [CHANGELOG.md](CHANGELOG.md). |
+| Status as of | **Sunday 20 December 2026** |
+| Version | **Phase 14 healthcare UI/UX redesign (local commits, not pushed)**: Phases 1–13 complete as documented below; Phase 14 redesign of both client applications in §3h. Frozen models and threshold are unchanged. See [CHANGELOG.md](CHANGELOG.md). |
 | Next milestones | System demonstration on **Sunday 20 December 2026**, followed by final submission. Demonstrate only executed software/replay results; firmware hardware verification, clinical validation and automated clinical recovery remain out of scope. |
 
 > **Research prototype.** This is not a medical device. The model outputs exposed by the API are experimental MI-proxy classification scores from frozen research models, not clinically validated predictions of post-discharge deterioration. Telemetry is synthetic and ECG replays come from public PTB-XL; no NHK or physical-wearable clinical data is used.
@@ -33,6 +33,8 @@ Status labels follow [system-architecture.md](documentation/architecture/system-
 | 10. Heart Guard | Flutter Web patient app on real backend data | **Complete (browser-verified locally)**; native iOS not verified |
 | 11. Integration | Demo commands and 22-step workflow | **Complete (executed locally)**: see [DEMO_GUIDE.md](DEMO_GUIDE.md) |
 | 12. Testing | Full regression and workflow checks | **Complete**: 11/11 checks, 298 pytest, 13 PHPUnit, 24 Flutter |
+| 13. Demo preparation | Fixes, firmware compile, screenshots, demo/viva references | **Complete**: see §3g |
+| 14. Healthcare UI/UX redesign | Clinician triage and plain-language patient app; accessibility; evidence | **Complete (verified locally)**: 11/11 checks, 298 pytest, 16 PHPUnit, 30 Flutter; see §3h. No usability participants |
 
 The detailed roadmap is in [system-architecture.md §9](documentation/architecture/system-architecture.md#9-phase-roadmap).
 
@@ -48,8 +50,8 @@ The detailed roadmap is in [system-architecture.md §9](documentation/architectu
 | ML engine: preprocessing, features, QA and pipeline | **IMPLEMENTED (Phases 2–4 fast profile)** | PTB-XL pipeline + leakage-safe training/evaluation/inference for A/B pathways. `phase4-fast-20261218` frozen and evaluated on sealed fold 10 (actual metrics in `results/metrics/phase4/`). |
 | XAI engine (SHAP, LIME) | **IMPLEMENTED (Phase 5 fast profile)** | Actual SHAP/LIME explanations generated for frozen selected clinical XGBoost and wearable Random Forest (validation fold, training-only background). Metrics/figures/manifests in `results/metrics/phase5/`, `results/figures/phase5/`. No model retraining. |
 | Early-warning engine | **IMPLEMENTED (Phase 8 research policy)** / clinical validation **PLANNED** | `cardiomon-contextual-research@1.0.0` pure transparent engine + persistence; cooldown update, manual resolution, quality/missing-data findings; no combined clinical risk probability, diagnosis, triage or recovery claim. |
-| Cardio Track (Laravel, `127.0.0.1:8000`) | **IMPLEMENTED (Phase 9 clinician dashboard)** | Flask-backed login/logout and protected routes; overview, patients (search, register, edit, device assignment), patient monitoring with polled vitals, real PTB-XL ECG waveform, frozen-model classification, SHAP chart and optional LIME, alerts (acknowledge/resolve/history), devices, research results. 13 PHPUnit tests. |
-| Heart Guard (Flutter) | **IMPLEMENTED (Phase 10 patient app, web on `localhost:3000`)**; iOS **BLOCKED** | Patient login, home vitals/connectivity, trends and weight history, notifications (read/unread), symptom and weight reporting, profile/wearable, research disclaimer; unavailable readings shown as unavailable. 24 Flutter tests. iOS needs the Xcode first-launch tasks (U1). |
+| Cardio Track (Laravel, `127.0.0.1:8000`) | **IMPLEMENTED (Phase 9 clinician dashboard)** | Flask-backed login/logout and protected routes; overview, patients (search, register, edit, device assignment), patient monitoring with polled vitals, real PTB-XL ECG waveform, frozen-model classification, SHAP chart and optional LIME, alerts (acknowledge/resolve/history), devices, research results. Phase 14: review queue, separate API/wearable/signal/freshness indicators, plain-language classification with research detail in disclosures, tabbed research analytics, keyboard and contrast fixes. 16 PHPUnit tests. |
+| Heart Guard (Flutter) | **IMPLEMENTED (Phase 10 patient app, web on `localhost:3000`)**; iOS **BLOCKED** | Patient login, home vitals/connectivity, trends and weight history, notifications (read/unread), symptom and weight reporting, profile/wearable, research disclaimer; unavailable readings shown as unavailable. Phase 14: plain-language, large-text redesign for older patients; separate symptom and weight forms; stale/disconnected states; no scores, thresholds or hardware names in patient views. 30 Flutter tests. iOS needs the Xcode first-launch tasks (U1). |
 | Wearable firmware (ESP32) | **PARTIAL (source compiles)**; hardware verification **PENDING** | Modular `wearable/firmware/src/`, PubSubClient QoS 0, raw ADC ECG not an inference input. `pio run -e esp32dev` succeeds (RAM 15.4%, flash 64.9%; [BUILD_STATUS.md](wearable/firmware/BUILD_STATUS.md)); board/wiring unconfirmed, no upload/hardware run (U4/U7). |
 | Wearable simulator | **IMPLEMENTED (Phase 7)** | Scenarios A–E, paho MQTT QoS 1 to local broker, C4 identity/dedupe, public PTB-XL `ecg_id=3` calibrated mV replay, null/zero preservation and backfill dedupe; evidence JSONL. |
 | Contextual routes and stored-ECG inference | **IMPLEMENTED (Phase 8)** | MQTT metadata preserved; explicit stored-ECG route; no inference in MQTT callbacks/worker. |
@@ -58,6 +60,8 @@ The detailed roadmap is in [system-architecture.md §9](documentation/architectu
 Versions and responsibilities for each component are in the [component catalogue](documentation/architecture/system-architecture.md#41-component-catalogue).
 
 ## 3. Latest verification
+
+**Phase 14 (20 December 2026, 11:43 +0530):** `scripts/run_tests.sh` passed **11/11** checks: **298 pytest** (60% branch coverage), **16 PHPUnit (58 assertions)**, **30 Flutter tests**, `flutter analyze` clean, MQTT 10/10. Flutter Web release build served on :3000. See §3h and the [Phase 14 testing report](documentation/testing/phase14-testing-report.md).
 
 **Phase 13 (19 December 2026, final demonstration preparation):** see §3g. Earlier records follow.
 
@@ -136,6 +140,27 @@ Verified after the Copilot interruption: processed PTB-XL v1 outputs are complet
 - Firmware: first PlatformIO compile failed (toolchain `config.h` collision, ArduinoJson v7 and PubSubClient 2.8 API errors). After the fixes, `pio run -e esp32dev` succeeds. Compile only; not flashed or hardware-tested ([BUILD_STATUS.md](wearable/firmware/BUILD_STATUS.md)).
 - Genuine browser screenshots of both apps: [documentation/evidence/phase13/screenshots/](documentation/evidence/phase13/screenshots/README.md).
 - New references: [DEMO_REFERENCE.md](DEMO_REFERENCE.md), [VIVA_PREPARATION.md](VIVA_PREPARATION.md), and the encrypted backup script `scripts/backup_project.sh` ([DEMO_GUIDE.md §5](DEMO_GUIDE.md)).
+
+## 3h. Phase 14 healthcare UI/UX redesign (20 December 2026)
+
+- Rollback point: tag `phase13-pre-phase14-checkpoint`. Cardio Track redesign is commit `f0ee8be`; Heart Guard, accessibility fixes and documentation are in the following Phase 14 commits.
+- Presentation only. Flask API, database, MQTT, RBAC, frozen models and threshold `0.15085023184503468` are unchanged; the 298 backend tests still pass.
+- Cardio Track:
+  - Prioritised review queue and KPI tiles.
+  - Separate API, wearable, signal-quality and freshness indicators.
+  - Plain-language experimental classification with top SHAP factors; SHAP, LIME and metadata in keyboard-operable disclosures.
+  - Alert workflow steps with required notes for manual ECG resolution, and an audit trail.
+  - Tabbed research analytics.
+  - Skip link, focus outlines, ARIA tabs; contrast fixes (teal-700 buttons, slate-500 secondary text).
+- Heart Guard:
+  - Plain-language home for older and non-technical patients, with large reading cards.
+  - Wearable and battery card; stale, disconnected, unavailable and error states.
+  - Separate symptom and weight forms whose confirmations say the information "may not have been reviewed yet".
+  - Larger trend charts.
+  - No model names, scores, thresholds, SHAP values or hardware part names by default (tested); no "healthy" or "safe" wording (tested).
+- Defects found and fixed: null-id crash, 200% text overflow, disconnected device shown as connected, tablet grid wrap, two contrast failures, capture-script lint.
+- Evidence: [design rationale](documentation/design/phase14-ui-ux-design-rationale.md), [personas and journeys](documentation/design/phase14-personas-and-journeys.md) (design assumptions), [usability checklist](documentation/design/phase14-usability-evaluation-checklist.md) (developer self-check), [before/after comparison](documentation/design/phase14-before-after-comparison.md), [accessibility assessment](documentation/design/phase14-accessibility-assessment.md) (not a formal audit), screenshots in `documentation/evidence/phase14/screenshots/`.
+- Not done: usability testing with real users, screen-reader testing, native iOS, Heart Guard session persistence across refresh, data exports, user-management UI.
 
 ## 4. Open blockers and user actions
 
