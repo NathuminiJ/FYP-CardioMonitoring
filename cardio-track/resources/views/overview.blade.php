@@ -64,14 +64,14 @@
                         <span class="font-mono text-xs text-slate-500">{{ $p['display_code'] }}</span>
                     </div>
                     <ul class="mt-1.5 space-y-0.5 text-sm text-slate-600">
-                        @foreach (array_slice($t['reasons'], 0, 3) as $reason)<li class="flex gap-1.5"><span aria-hidden="true" class="text-slate-400">•</span>{{ $reason }}</li>@endforeach
+                        @foreach (array_slice($t['reasons'], 0, 3) as $reason)<li class="flex gap-1.5"><span aria-hidden="true" class="text-slate-500">•</span>{{ $reason }}</li>@endforeach
                         @if (count($t['reasons']) > 3)<li class="text-xs text-slate-500">+ {{ count($t['reasons']) - 3 }} more</li>@endif
                     </ul>
                 </div>
                 <dl class="grid grid-cols-3 gap-2 text-sm md:col-span-4">
-                    <div><dt class="text-xs text-slate-500">Heart rate</dt><dd class="font-semibold tabular-nums {{ isset($r['heart_rate_bpm']) ? 'text-navy-900' : 'text-slate-400' }}">{{ Display::value($r['heart_rate_bpm'] ?? null, 'bpm') }}</dd></div>
-                    <div><dt class="text-xs text-slate-500">SpO₂</dt><dd class="font-semibold tabular-nums {{ isset($r['spo2_percent']) ? 'text-navy-900' : 'text-slate-400' }}">{{ Display::value($r['spo2_percent'] ?? null, '%') }}</dd></div>
-                    <div><dt class="text-xs text-slate-500">Skin temp.</dt><dd class="font-semibold tabular-nums {{ isset($r['temperature_c']) ? 'text-navy-900' : 'text-slate-400' }}">{{ Display::value($r['temperature_c'] ?? null, '°C', 1) }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">Heart rate</dt><dd class="font-semibold tabular-nums {{ isset($r['heart_rate_bpm']) ? 'text-navy-900' : 'text-slate-500' }}">{{ Display::value($r['heart_rate_bpm'] ?? null, 'bpm') }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">SpO₂</dt><dd class="font-semibold tabular-nums {{ isset($r['spo2_percent']) ? 'text-navy-900' : 'text-slate-500' }}">{{ Display::value($r['spo2_percent'] ?? null, '%') }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">Skin temp.</dt><dd class="font-semibold tabular-nums {{ isset($r['temperature_c']) ? 'text-navy-900' : 'text-slate-500' }}">{{ Display::value($r['temperature_c'] ?? null, '°C', 1) }}</dd></div>
                     <div class="col-span-3"><dd><x-badge :tone="$f['tone']"><x-icon name="clock" class="h-3 w-3" /> {{ $f['label'] }}</x-badge> @if (! empty($r['data_origin']))<x-origin-badge :origin="$r['data_origin']" />@endif</dd></div>
                 </dl>
                 <div class="space-y-1.5 text-sm md:col-span-3">

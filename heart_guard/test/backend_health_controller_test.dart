@@ -18,9 +18,7 @@ void main() {
       }
       throw http.ClientException('Connection refused');
     });
-    final controller = BackendHealthController(
-      HealthApi(client: client, baseUrl: 'http://127.0.0.1:5001/api/v1'),
-    );
+    final controller = BackendHealthController(HealthApi(client: client, baseUrl: 'http://127.0.0.1:5001/api/v1'));
     addTearDown(controller.dispose);
 
     await controller.refresh();

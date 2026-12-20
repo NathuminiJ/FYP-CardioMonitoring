@@ -62,20 +62,13 @@ class BackendHealth {
 
   /// Builds the model from the health report object (the envelope's `data`,
   /// or `error.details` when the backend answers 503 SERVICE_UNHEALTHY).
-  factory BackendHealth.fromReport(
-    Map<String, dynamic> report, {
-    String? requestId,
-    int? httpStatus,
-  }) {
+  factory BackendHealth.fromReport(Map<String, dynamic> report, {String? requestId, int? httpStatus}) {
     final checksJson = report['checks'];
     final checks = <DependencyCheck>[
       if (checksJson is Map<String, dynamic>)
         for (final entry in checksJson.entries)
           if (entry.value is Map<String, dynamic>)
-            DependencyCheck.fromJson(
-              entry.key,
-              entry.value as Map<String, dynamic>,
-            ),
+            DependencyCheck.fromJson(entry.key, entry.value as Map<String, dynamic>),
     ];
     final timestamp = _string(report['timestamp']);
     return BackendHealth(

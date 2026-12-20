@@ -113,7 +113,7 @@
         <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
             @foreach ($cards as [$key, $label, $icon, $unit, $sensor])
                 <div class="panel px-4 py-3.5" data-card="{{ $key }}">
-                    <div class="flex items-center justify-between text-sm font-medium text-slate-600">{{ $label }} <x-icon :name="$icon" class="h-4 w-4 text-slate-400" /></div>
+                    <div class="flex items-center justify-between text-sm font-medium text-slate-600">{{ $label }} <x-icon :name="$icon" class="h-4 w-4 text-slate-500" /></div>
                     <p class="metric-value mt-1.5"><span data-field="{{ $key }}" data-unit="{{ $unit }}" class="text-slate-300">—</span></p>
                     <p class="mt-0.5 text-xs text-slate-500" data-sensor="{{ $sensor }}">Sensor status unknown</p>
                 </div>

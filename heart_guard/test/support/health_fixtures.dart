@@ -13,13 +13,7 @@ Map<String, dynamic> healthyEnvelope() => {
     'timestamp': '2026-12-18T03:19:30.239268Z',
     'uptime_seconds': 294.899,
     'checks': {
-      'database': {
-        'status': 'up',
-        'critical': true,
-        'check': 'sql_select_1',
-        'latency_ms': 0.207,
-        'detail': null,
-      },
+      'database': {'status': 'up', 'critical': true, 'check': 'sql_select_1', 'latency_ms': 0.207, 'detail': null},
       'mqtt_broker': {
         'status': 'up',
         'critical': false,

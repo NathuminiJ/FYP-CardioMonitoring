@@ -288,7 +288,7 @@ function initPatientLive(root) {
         const d = m.device ?? null;
         const avail = r.sensor_availability ?? {};
         const missing = r.missing_reasons ?? {};
-        const valueCls = (v) => `${v === null || v === undefined ? 'text-base font-medium text-slate-400' : ''}`;
+        const valueCls = (v) => `${v === null || v === undefined ? 'text-base font-medium text-slate-500' : ''}`;
         const fmt = (v, unit, dp = 0) => (v === null || v === undefined ? 'Unavailable' : `${Number(v).toFixed(dp)}${unit ? ` ${unit}` : ''}`);
 
         setField('heart_rate_bpm', fmt(r.heart_rate_bpm, 'bpm'), valueCls(r.heart_rate_bpm));
@@ -299,13 +299,13 @@ function initPatientLive(root) {
         setField('battery_percent', fmt(battery, '%'), `${valueCls(battery)} ${battery !== null && battery < 20 ? 'text-amber-600' : ''}`);
         const sq = r.signal_quality ?? null;
         const sqTone = { good: 'text-teal-700', fair: 'text-amber-600', poor: 'text-red-600', unusable: 'text-red-600' }[sq] ?? '';
-        setField('signal_quality', sq ? titleCase(sq) : 'Unavailable', `font-semibold ${sq ? sqTone : 'text-slate-400'}`);
+        setField('signal_quality', sq ? titleCase(sq) : 'Unavailable', `font-semibold ${sq ? sqTone : 'text-slate-500'}`);
 
         root.querySelectorAll('[data-sensor]').forEach((el) => {
             const key = el.dataset.sensor;
             if (!(key in avail)) {
                 el.textContent = key === 'activity' && r.movement_index !== null && r.movement_index !== undefined ? `Movement index ${Number(r.movement_index).toFixed(2)}` : 'Sensor status not reported';
-                el.className = 'mt-0.5 text-[11px] text-slate-400';
+                el.className = 'mt-0.5 text-[11px] text-slate-500';
                 return;
             }
             el.textContent = avail[key] ? 'Sensor available' : `Sensor unavailable${missing[key] ? ` · ${String(missing[key]).replaceAll('_', ' ')}` : ''}`;

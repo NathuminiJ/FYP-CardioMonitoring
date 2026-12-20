@@ -56,7 +56,7 @@
             <ol class="flex items-center gap-2 border-b border-slate-100 px-5 py-3 text-xs" aria-label="Alert workflow progress" data-testid="alert-workflow">
                 @foreach (array_values($steps) as $i => $step)
                     <li class="flex items-center gap-2" @if ($i === $reached) aria-current="step" @endif>
-                        <span @class(['inline-flex h-6 w-6 items-center justify-center rounded-full font-semibold', 'bg-teal-600 text-white' => $i <= $reached, 'bg-slate-100 text-slate-500' => $i > $reached])>{{ $i < $reached ? '✓' : $i + 1 }}</span>
+                        <span @class(['inline-flex h-6 w-6 items-center justify-center rounded-full font-semibold', 'bg-teal-700 text-white' => $i <= $reached, 'bg-slate-100 text-slate-500' => $i > $reached])>{{ $i < $reached ? '✓' : $i + 1 }}</span>
                         <span @class(['font-medium', 'text-navy-900' => $i <= $reached, 'text-slate-500' => $i > $reached])>{{ $step }}</span>
                         @if ($i < 2)<span class="h-px w-6 bg-slate-300" aria-hidden="true"></span>@endif
                     </li>
@@ -136,7 +136,7 @@
                         </ol>
                         @if (! empty($history['resolution_notes']))<p class="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-600"><span class="font-medium">Resolution notes:</span> {{ $history['resolution_notes'] }}</p>@endif
                     @else
-                        <p class="text-xs text-slate-400">No recorded transitions.</p>
+                        <p class="text-xs text-slate-500">No recorded transitions.</p>
                     @endif
                 </div>
             </div>

@@ -14,7 +14,7 @@
     <div class="min-w-56 flex-1">
         <label for="search" class="label">Search</label>
         <div class="relative">
-            <x-icon name="search" class="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+            <x-icon name="search" class="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-500" />
             <input id="search" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Name or patient code" class="input pl-9">
         </div>
     </div>
@@ -63,7 +63,7 @@
                         @if ($dev)
                             <span class="font-mono text-xs">{{ $dev['device_id'] }}</span>
                             @php $c = Display::connectivity($dev); @endphp<x-badge :tone="$c['tone']" class="ml-1">{{ $c['label'] }}</x-badge>
-                        @else <span class="text-xs text-slate-400">Unassigned</span> @endif
+                        @else <span class="text-xs text-slate-500">Unassigned</span> @endif
                     </td>
                     <td><x-badge :tone="$p['monitoring_status'] === 'active' ? 'teal' : 'slate'">{{ Display::label($p['monitoring_status']) }}</x-badge><p class="mt-0.5 text-xs text-slate-500">{{ Display::label($p['data_source']) }}</p></td>
                     <td class="text-right"><a aria-label="Review {{ Display::patientName($p) }}" href="{{ route('patients.show', $p['patient_id']) }}" class="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline">Review <x-icon name="arrow-right" class="h-3.5 w-3.5" /></a></td>

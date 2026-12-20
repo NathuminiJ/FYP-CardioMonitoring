@@ -23,9 +23,7 @@ class LatencyChart extends StatelessWidget {
     }
     final theme = Theme.of(context);
     final labelStyle = theme.textTheme.bodySmall;
-    final scale = AxisScale.forMaximum(
-      measured.map((c) => c.latencyMs!).reduce(math.max),
-    );
+    final scale = AxisScale.forMaximum(measured.map((c) => c.latencyMs!).reduce(math.max));
 
     return Semantics(
       label: 'Dependency check latency in milliseconds',
@@ -82,10 +80,7 @@ class LatencyChart extends StatelessWidget {
               ),
             ),
             borderData: FlBorderData(show: false),
-            gridData: FlGridData(
-              drawVerticalLine: false,
-              horizontalInterval: scale.interval,
-            ),
+            gridData: FlGridData(drawVerticalLine: false, horizontalInterval: scale.interval),
           ),
         ),
       ),

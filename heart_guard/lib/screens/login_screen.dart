@@ -52,14 +52,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           Container(
                             width: 44,
                             height: 44,
-                            decoration: BoxDecoration(
-                              color: HG.tealSoft,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Icon(
-                              Icons.monitor_heart_outlined,
-                              color: HG.teal,
-                            ),
+                            decoration: BoxDecoration(color: HG.tealSoft, borderRadius: BorderRadius.circular(12)),
+                            child: const Icon(Icons.monitor_heart_outlined, color: HG.teal),
                           ),
                           const SizedBox(width: 12),
                           const Expanded(
@@ -68,18 +62,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               children: [
                                 Text(
                                   'Heart Guard',
-                                  style: TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
-                                    color: HG.navy,
-                                  ),
+                                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: HG.navy),
                                 ),
                                 Text(
                                   'Post-discharge monitoring companion',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: HG.navyMuted,
-                                  ),
+                                  style: TextStyle(fontSize: 13, color: HG.navyMuted),
                                 ),
                               ],
                             ),
@@ -89,11 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 32),
                       const Text(
                         'Sign in',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: HG.navy,
-                        ),
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: HG.navy),
                       ),
                       const SizedBox(height: 4),
                       const Text(
@@ -108,13 +91,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         autofillHints: const [AutofillHints.email],
                         textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Email',
-                          prefixIcon: Icon(Icons.mail_outline),
-                        ),
-                        validator: (v) => (v == null || !v.contains('@'))
-                            ? 'Enter the email address for your account.'
-                            : null,
+                        decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
+                        validator: (v) =>
+                            (v == null || !v.contains('@')) ? 'Enter the email address for your account.' : null,
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
@@ -128,35 +107,20 @@ class _LoginScreenState extends State<LoginScreen> {
                           labelText: 'Password',
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
-                            tooltip: _obscure
-                                ? 'Show password'
-                                : 'Hide password',
-                            icon: Icon(
-                              _obscure
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                            ),
-                            onPressed: () =>
-                                setState(() => _obscure = !_obscure),
+                            tooltip: _obscure ? 'Show password' : 'Hide password',
+                            icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                            onPressed: () => setState(() => _obscure = !_obscure),
                           ),
                         ),
-                        validator: (v) => (v == null || v.isEmpty)
-                            ? 'Enter your password.'
-                            : null,
+                        validator: (v) => (v == null || v.isEmpty) ? 'Enter your password.' : null,
                       ),
                       if (session.error != null) ...[
                         const SizedBox(height: 14),
                         Container(
                           key: const Key('login-error'),
                           padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: HG.redSoft,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            session.error!,
-                            style: const TextStyle(color: HG.red),
-                          ),
+                          decoration: BoxDecoration(color: HG.redSoft, borderRadius: BorderRadius.circular(10)),
+                          child: Text(session.error!, style: const TextStyle(color: HG.red)),
                         ),
                       ],
                       const SizedBox(height: 20),
@@ -167,10 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ? const SizedBox(
                                 width: 20,
                                 height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                               )
                             : const Text('Sign in'),
                       ),

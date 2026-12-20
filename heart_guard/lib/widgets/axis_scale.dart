@@ -27,11 +27,7 @@ class AxisScale {
       (nice, decimals) = (10, -exponent - 1);
     }
     final interval = nice * magnitude;
-    return AxisScale._(
-      interval,
-      interval * ((value / interval).floor() + 1),
-      math.max(0, decimals),
-    );
+    return AxisScale._(interval, interval * ((value / interval).floor() + 1), math.max(0, decimals));
   }
 
   final double interval;

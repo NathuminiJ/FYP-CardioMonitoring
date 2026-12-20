@@ -78,7 +78,7 @@
         @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50;
     }
     .btn-primary {
-        @apply bg-teal-600 text-white hover:bg-teal-700;
+        @apply bg-teal-700 text-white hover:bg-teal-800;
     }
     .btn-secondary {
         @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;

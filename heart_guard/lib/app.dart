@@ -53,6 +53,10 @@ class _AuthGate extends StatelessWidget {
     final session = context.watch<SessionController>();
     final profile = session.profile;
     if (session.state != SessionState.signedIn || profile == null) {
+      // Close any form pages left open above the shell when the session ends.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+      });
       return const LoginScreen();
     }
     return ChangeNotifierProvider(
@@ -73,7 +77,7 @@ class PatientShell extends StatefulWidget {
 class _PatientShellState extends State<PatientShell> {
   int _index = 0;
 
-  static const _titles = ['Home', 'Trends', 'Notifications', 'Report symptoms & weight', 'Profile & wearable'];
+  static const _titles = ['Heart Guard', 'My trends', 'Updates', 'Tell my care team', 'Me & my wearable'];
 
   @override
   Widget build(BuildContext context) {
@@ -81,10 +85,11 @@ class _PatientShellState extends State<PatientShell> {
     final pages = const [HomeScreen(), TrendsScreen(), NotificationsScreen(), ReportScreen(), ProfileScreen()];
     return Scaffold(
       appBar: AppBar(
-        title: Text(_index == 0 ? 'Heart Guard' : _titles[_index]),
+        title: Text(_titles[_index]),
         actions: [
           IconButton(
             tooltip: 'Refresh',
+            iconSize: 26,
             icon: const Icon(Icons.refresh),
             onPressed: () => context.read<PatientDataController>().refreshAll(),
           ),
@@ -102,20 +107,25 @@ class _PatientShellState extends State<PatientShell> {
         destinations: [
           const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
           const NavigationDestination(
-              icon: Icon(Icons.show_chart_outlined), selectedIcon: Icon(Icons.show_chart), label: 'Trends'),
+            icon: Icon(Icons.show_chart_outlined),
+            selectedIcon: Icon(Icons.show_chart),
+            label: 'Trends',
+          ),
           NavigationDestination(
             icon: Badge(
               isLabelVisible: unread > 0,
-              label: Text('$unread'),
+              label: Text('$unread', semanticsLabel: '$unread new'),
               child: const Icon(Icons.notifications_outlined),
             ),
             selectedIcon: const Icon(Icons.notifications),
             label: 'Updates',
           ),
           const NavigationDestination(
-              icon: Icon(Icons.edit_note_outlined), selectedIcon: Icon(Icons.edit_note), label: 'Report'),
-          const NavigationDestination(
-              icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
+            icon: Icon(Icons.edit_note_outlined),
+            selectedIcon: Icon(Icons.edit_note),
+            label: 'Report',
+          ),
+          const NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Me'),
         ],
       ),
     );

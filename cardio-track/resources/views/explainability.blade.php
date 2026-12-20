@@ -29,7 +29,7 @@
                     <td class="text-xs">{{ Display::label($m['status']) }}</td>
                     <td>@if ($m['shap_explanation_id'])<x-badge tone="teal">Available</x-badge>@else <x-badge>None</x-badge> @endif</td>
                 @else
-                    <td colspan="6" class="text-xs text-slate-400">No classification recorded for this patient.</td>
+                    <td colspan="6" class="text-xs text-slate-500">No classification recorded for this patient.</td>
                 @endif
                 <td class="text-right"><a class="text-xs font-medium text-teal-700 hover:underline" href="{{ route('patients.show', $row['patient']['patient_id']) }}#ai">Open</a></td>
             </tr>

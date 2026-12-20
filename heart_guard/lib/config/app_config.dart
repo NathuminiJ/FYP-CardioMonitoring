@@ -7,10 +7,7 @@ class AppConfig {
   /// Example: `flutter run --dart-define=API_BASE_URL=http://127.0.0.1:5001/api/v1`
   factory AppConfig.fromEnvironment() {
     return const AppConfig(
-      apiBaseUrl: String.fromEnvironment(
-        'API_BASE_URL',
-        defaultValue: 'http://127.0.0.1:5001/api/v1',
-      ),
+      apiBaseUrl: String.fromEnvironment('API_BASE_URL', defaultValue: 'http://127.0.0.1:5001/api/v1'),
     );
   }
 

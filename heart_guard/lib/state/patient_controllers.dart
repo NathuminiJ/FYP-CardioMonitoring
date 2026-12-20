@@ -55,8 +55,8 @@ class SessionController extends ChangeNotifier {
       _error = e.statusCode == 401 && e.code == 'UNAUTHORIZED'
           ? 'Incorrect email or password.'
           : e.statusCode == 422
-              ? 'Please enter a valid email address and password.'
-              : e.message;
+          ? 'Please enter a valid email address and password.'
+          : e.message;
     }
     notifyListeners();
   }
@@ -116,12 +116,7 @@ class PatientDataController extends ChangeNotifier {
     _timer = Timer.periodic(pollInterval, (_) => refreshLive());
   }
 
-  Future<void> refreshAll() => Future.wait([
-        refreshLive(),
-        loadTelemetry(),
-        loadSymptoms(),
-        loadWeights(),
-      ]);
+  Future<void> refreshAll() => Future.wait([refreshLive(), loadTelemetry(), loadSymptoms(), loadWeights()]);
 
   Future<void> refreshLive() => Future.wait([loadMonitoring(), loadNotifications()]);
 

@@ -4,6 +4,8 @@ Drives the real running applications against the live Flask backend; nothing is 
 The demo password is read from .env and never printed.
 
 Usage: tmp/shotvenv/bin/python scripts/capture_phase14.py <before|after> [clinician|patient|all]
+       tmp/shotvenv/bin/python scripts/capture_phase14.py scenario <name>
+         (captures both apps in whatever demo_control.sh scenario is currently active)
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ from playwright.sync_api import Page, sync_playwright
 
 CT = "http://localhost:8000"
 CLINICIAN_VIEWPORTS = {"desktop-1440": (1440, 900), "tablet-834": (834, 1112)}
-PATIENT_VIEWPORTS = {"mobile-390": (390, 844), "mobile-360": (360, 740)}
+PATIENT_VIEWPORTS = {"mobile-390": (390, 844), "mobile-360": (360, 740), "tablet-834": (834, 1112)}
 # Heart Guard bottom-navigation labels differ between the original and redesigned app.
 PATIENT_TABS = {
     "before": ["Trends", "Updates", "Report", "Profile"],
@@ -61,7 +63,9 @@ def clinician(page: Page, stage: str, vp: str) -> None:
         for tab in ("tab-reports", "tab-device", "tab-classifications"):
             page.click(f"#{tab}")
             time.sleep(1)
-            page.locator("[role=tabpanel]:not([hidden])").last.screenshot(path=out(stage, "cardio-track", vp, f"04c-{tab}.png"))
+            page.locator("[role=tabpanel]:not([hidden])").last.screenshot(
+                path=out(stage, "cardio-track", vp, f"04c-{tab}.png")
+            )
     alerts = [a for a in api("GET", "/alerts", token)["items"] if a["patient_id"] == pid]
     page.goto(f"{CT}/alerts" + (f"?alert={alerts[0]['id']}" if alerts else ""))
     save(page, out(stage, "cardio-track", vp, "05-alerts.png"))
@@ -103,7 +107,49 @@ def patient(page: Page, stage: str, vp: str) -> None:
         scroll(page, -3000)
 
 
+def scenario(browser, name: str) -> None:
+    token, pid = demo_patient()
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1.25)
+    page = ctx.new_page()
+    page.set_default_timeout(30000)
+    page.goto(f"{CT}/login")
+    page.fill("#email", "clinician@cardiomonitoring.local")
+    page.fill("#password", password())
+    page.click("button[type=submit]")
+    page.wait_for_url(f"{CT}/")
+    time.sleep(1.5)
+    save(page, out("after", "scenarios", name, "cardio-track-overview.png"), full=False)
+    page.goto(f"{CT}/patients/{pid}")
+    time.sleep(6)
+    save(page, out("after", "scenarios", name, "cardio-track-patient.png"), full=False)
+    ctx.close()
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+    page = ctx.new_page()
+    page.set_default_timeout(30000)
+    page.goto(HG)
+    page.wait_for_selector("flt-semantics-placeholder, flt-glass-pane", state="attached", timeout=60000)
+    time.sleep(4)
+    enable_semantics(page)
+    tap(page, "Email", 0.6)
+    page.keyboard.type("patient@cardiomonitoring.local")
+    tap(page, "Password", 0.6)
+    page.keyboard.type(password())
+    page.keyboard.press("Enter")
+    time.sleep(6)
+    enable_semantics(page)
+    save(page, out("after", "scenarios", name, "heart-guard-home.png"), full=False)
+    scroll(page, 600)
+    save(page, out("after", "scenarios", name, "heart-guard-home-scrolled.png"), full=False)
+    ctx.close()
+
+
 def main() -> None:
+    if len(sys.argv) == 3 and sys.argv[1] == "scenario":
+        with sync_playwright() as p:
+            browser = p.chromium.launch(channel="chrome", headless=True)
+            scenario(browser, sys.argv[2])
+            browser.close()
+        return
     stage = sys.argv[1] if len(sys.argv) > 1 else ""
     which = sys.argv[2] if len(sys.argv) > 2 else "all"
     if stage not in PATIENT_TABS or which not in {"clinician", "patient", "all"}:

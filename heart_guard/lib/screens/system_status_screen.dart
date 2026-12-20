@@ -55,10 +55,7 @@ class _PrototypeNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFEF3C7),
-        borderRadius: BorderRadius.circular(8),
-      ),
+      decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(8)),
       child: const Row(
         children: [
           Icon(Icons.science_outlined, size: 18, color: Color(0xFF92400E)),
@@ -66,10 +63,7 @@ class _PrototypeNotice extends StatelessWidget {
           Expanded(
             child: Text(
               'Research prototype · not for clinical use',
-              style: TextStyle(
-                color: Color(0xFF92400E),
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(color: Color(0xFF92400E), fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -100,20 +94,13 @@ class _BackendStatusCard extends StatelessWidget {
           const SizedBox(height: 4),
           _DetailRow(label: 'Endpoint', value: controller.endpoint.toString()),
           const SizedBox(height: 12),
-          FilledButton.icon(
-            onPressed: controller.refresh,
-            icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
-          ),
+          FilledButton.icon(onPressed: controller.refresh, icon: const Icon(Icons.refresh), label: const Text('Retry')),
         ],
       );
     } else {
       content = const Row(
         children: [
-          SizedBox.square(
-            dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
+          SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
           SizedBox(width: 12),
           Text('Contacting backend…'),
         ],
@@ -158,44 +145,29 @@ class _HealthDetails extends StatelessWidget {
         _StatusBadge(label: label, color: color),
         const SizedBox(height: 12),
         _DetailRow(label: 'Endpoint', value: endpoint.toString()),
-        _DetailRow(
-          label: 'Service version',
-          value: '${health.version ?? '—'} (API ${health.apiVersion ?? '—'})',
-        ),
+        _DetailRow(label: 'Service version', value: '${health.version ?? '—'} (API ${health.apiVersion ?? '—'})'),
         _DetailRow(label: 'Environment', value: health.environment ?? '—'),
         _DetailRow(
           label: 'Reported at',
-          value: reportedAt == null
-              ? '—'
-              : DateFormat('d MMM yyyy, HH:mm:ss').format(reportedAt.toLocal()),
+          value: reportedAt == null ? '—' : DateFormat('d MMM yyyy, HH:mm:ss').format(reportedAt.toLocal()),
         ),
-        if (health.requestId != null)
-          _DetailRow(label: 'Request ID', value: health.requestId!),
+        if (health.requestId != null) _DetailRow(label: 'Request ID', value: health.requestId!),
         const Divider(height: 32),
-        Text(
-          'Dependency checks',
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
+        Text('Dependency checks', style: Theme.of(context).textTheme.titleSmall),
         for (final check in health.checks)
           ListTile(
             contentPadding: EdgeInsets.zero,
             dense: true,
             leading: Icon(
               check.isUp ? Icons.check_circle : Icons.error,
-              color: check.isUp
-                  ? const Color(0xFF047857)
-                  : const Color(0xFFB91C1C),
+              color: check.isUp ? const Color(0xFF047857) : const Color(0xFFB91C1C),
             ),
             title: Text(check.name),
             subtitle: Text(
               '${check.status} · ${check.critical ? 'critical' : 'non-critical'}'
               '${check.check == null ? '' : ' · ${check.check}'}',
             ),
-            trailing: Text(
-              check.latencyMs == null
-                  ? '—'
-                  : '${check.latencyMs!.toStringAsFixed(3)} ms',
-            ),
+            trailing: Text(check.latencyMs == null ? '—' : '${check.latencyMs!.toStringAsFixed(3)} ms'),
           ),
         const SizedBox(height: 8),
         LatencyChart(checks: health.checks),
@@ -214,10 +186,7 @@ class _StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
-      ),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999)),
       child: Text(
         label,
         key: const Key('overall-status'),
@@ -243,12 +212,7 @@ class _DetailRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 120,
-            child: Text(
-              label,
-              style: textTheme.bodyMedium?.copyWith(
-                color: const Color(0xFF64748B),
-              ),
-            ),
+            child: Text(label, style: textTheme.bodyMedium?.copyWith(color: const Color(0xFF64748B))),
           ),
           Expanded(child: SelectableText(value, style: textTheme.bodyMedium)),
         ],

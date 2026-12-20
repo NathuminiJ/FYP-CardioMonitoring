@@ -9,8 +9,7 @@ class PatientApi {
   final ApiClient api;
 
   Future<SessionUser> login(String email, String password) async {
-    final data = await api.postPublic('/auth/login', {'email': email, 'password': password})
-        as Map<String, dynamic>;
+    final data = await api.postPublic('/auth/login', {'email': email, 'password': password}) as Map<String, dynamic>;
     api.setTokens(access: data['access_token'] as String, refresh: data['refresh_token'] as String);
     return SessionUser.fromJson(data['user'] as Map<String, dynamic>);
   }
@@ -37,18 +36,15 @@ class PatientApi {
   }
 
   Future<List<Reading>> telemetry(String patientId, {int perPage = 100}) async {
-    final data = await api.get('/patients/$patientId/telemetry', query: {'per_page': '$perPage'})
-        as Map<String, dynamic>;
-    return [
-      for (final r in (data['items'] as List? ?? const [])) Reading.fromJson(r as Map<String, dynamic>),
-    ];
+    final data =
+        await api.get('/patients/$patientId/telemetry', query: {'per_page': '$perPage'}) as Map<String, dynamic>;
+    return [for (final r in (data['items'] as List? ?? const [])) Reading.fromJson(r as Map<String, dynamic>)];
   }
 
   Future<List<PatientNotification>> notifications() async {
     final data = await api.get('/notifications', query: {'per_page': '50'}) as Map<String, dynamic>;
     return [
-      for (final n in (data['items'] as List? ?? const []))
-        PatientNotification.fromJson(n as Map<String, dynamic>),
+      for (final n in (data['items'] as List? ?? const [])) PatientNotification.fromJson(n as Map<String, dynamic>),
     ];
   }
 
@@ -56,9 +52,7 @@ class PatientApi {
 
   Future<List<SymptomReport>> symptoms(String patientId) async {
     final data = await api.get('/patients/$patientId/symptoms') as Map<String, dynamic>;
-    return [
-      for (final s in (data['items'] as List? ?? const [])) SymptomReport.fromJson(s as Map<String, dynamic>),
-    ];
+    return [for (final s in (data['items'] as List? ?? const [])) SymptomReport.fromJson(s as Map<String, dynamic>)];
   }
 
   Future<void> reportSymptom(String patientId, String code, SymptomSeverity severity, String? notes) =>
@@ -70,13 +64,10 @@ class PatientApi {
 
   Future<List<WeightRecord>> weights(String patientId) async {
     final data = await api.get('/patients/$patientId/weights') as Map<String, dynamic>;
-    return [
-      for (final w in (data['items'] as List? ?? const [])) WeightRecord.fromJson(w as Map<String, dynamic>),
-    ];
+    return [for (final w in (data['items'] as List? ?? const [])) WeightRecord.fromJson(w as Map<String, dynamic>)];
   }
 
-  Future<void> recordWeight(String patientId, double kg) =>
-      api.post('/patients/$patientId/weights', {'weight_kg': kg});
+  Future<void> recordWeight(String patientId, double kg) => api.post('/patients/$patientId/weights', {'weight_kg': kg});
 
   Future<PatientExplanation> explanation(String explanationId) async {
     final data = await api.get('/explanations/$explanationId/patient-view') as Map<String, dynamic>;

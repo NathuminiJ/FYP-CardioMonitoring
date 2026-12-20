@@ -12,13 +12,8 @@ export 'health_api.dart' show ApiException;
 /// Tokens are held in memory only (never written to browser storage). The backend
 /// rotates refresh tokens, so concurrent 401s share a single in-flight refresh.
 class ApiClient {
-  ApiClient({
-    required this.client,
-    required String baseUrl,
-    this.timeout = const Duration(seconds: 8),
-  }) : baseUrl = baseUrl.endsWith('/')
-           ? baseUrl.substring(0, baseUrl.length - 1)
-           : baseUrl;
+  ApiClient({required this.client, required String baseUrl, this.timeout = const Duration(seconds: 8)})
+    : baseUrl = baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
 
   final http.Client client;
   final String baseUrl;
@@ -43,11 +38,9 @@ class ApiClient {
     _refreshToken = null;
   }
 
-  Future<dynamic> get(String path, {Map<String, String>? query}) =>
-      _authed('GET', path, query: query);
+  Future<dynamic> get(String path, {Map<String, String>? query}) => _authed('GET', path, query: query);
 
-  Future<dynamic> post(String path, [Map<String, dynamic>? body]) =>
-      _authed('POST', path, body: body ?? const {});
+  Future<dynamic> post(String path, [Map<String, dynamic>? body]) => _authed('POST', path, body: body ?? const {});
 
   /// Unauthenticated call (login).
   Future<dynamic> postPublic(String path, Map<String, dynamic> body) async {
@@ -55,19 +48,10 @@ class ApiClient {
     return _unwrap(res);
   }
 
-  Future<dynamic> _authed(
-    String method,
-    String path, {
-    Map<String, String>? query,
-    Map<String, dynamic>? body,
-  }) async {
+  Future<dynamic> _authed(String method, String path, {Map<String, String>? query, Map<String, dynamic>? body}) async {
     final sentWith = _accessToken;
     if (sentWith == null) {
-      throw const ApiException(
-        code: 'UNAUTHORIZED',
-        message: 'Please sign in.',
-        statusCode: 401,
-      );
+      throw const ApiException(code: 'UNAUTHORIZED', message: 'Please sign in.', statusCode: 401);
     }
     var res = await _send(method, path, query: query, body: body, token: sentWith);
     if (res.statusCode == 401) {
@@ -98,10 +82,7 @@ class ApiClient {
         final res = await _send('POST', '/auth/refresh', body: const {}, token: token);
         if (res.statusCode != 200) return false;
         final data = _unwrap(res) as Map<String, dynamic>;
-        setTokens(
-          access: data['access_token'] as String,
-          refresh: data['refresh_token'] as String,
-        );
+        setTokens(access: data['access_token'] as String, refresh: data['refresh_token'] as String);
         return true;
       } on ApiException {
         return false;
@@ -135,10 +116,7 @@ class ApiClient {
         message: 'The monitoring service did not respond within ${timeout.inSeconds} s.',
       );
     } on Exception {
-      throw ApiException(
-        code: 'NETWORK_ERROR',
-        message: 'Could not reach the monitoring service at ${uri.origin}.',
-      );
+      throw ApiException(code: 'NETWORK_ERROR', message: 'Could not reach the monitoring service at ${uri.origin}.');
     }
   }
 

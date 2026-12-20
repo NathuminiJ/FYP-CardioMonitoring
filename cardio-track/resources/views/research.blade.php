@@ -25,7 +25,7 @@
 <div id="performance" role="tabpanel" aria-labelledby="tab-performance" tabindex="-1">
 @foreach ($groups as $pathway => $rows)
 <section class="panel mb-6 overflow-hidden">
-    <div class="panel-head"><h2 class="panel-title">{{ $pathway === 'A_multilead' ? 'Pathway A · 12-lead clinical features' : 'Pathway B · single-lead wearable features' }}</h2><span class="font-mono text-xs text-slate-400">{{ $pathway }}</span></div>
+    <div class="panel-head"><h2 class="panel-title">{{ $pathway === 'A_multilead' ? 'Pathway A · 12-lead clinical features' : 'Pathway B · single-lead wearable features' }}</h2><span class="font-mono text-xs text-slate-500">{{ $pathway }}</span></div>
     <div class="overflow-x-auto"><table class="table-base">
         <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>Specificity</th><th>F1</th><th>ROC-AUC</th><th>Avg. precision</th><th>PR-AUC (file)</th><th>Threshold</th><th>TP/FP/TN/FN</th></tr></thead>
         <tbody class="divide-y divide-slate-100">
@@ -50,7 +50,7 @@
 
 @if (! empty($benchmark['models']))
 <section class="panel mb-6 overflow-hidden">
-    <div class="panel-head"><h2 class="panel-title">Explanation latency (Phase 5)</h2><span class="text-xs text-slate-400">results/metrics/phase5/explanation_benchmark.json</span></div>
+    <div class="panel-head"><h2 class="panel-title">Explanation latency (Phase 5)</h2><span class="text-xs text-slate-500">results/metrics/phase5/explanation_benchmark.json</span></div>
     <div class="overflow-x-auto"><table class="table-base">
         <thead><tr><th>Model</th><th>Role</th><th>SHAP single (median ms)</th><th>SHAP p95 (ms)</th><th>LIME single (median ms)</th><th>LIME p95 (ms)</th><th>LIME samples</th></tr></thead>
         <tbody class="divide-y divide-slate-100">
@@ -95,7 +95,7 @@
 
 @foreach ($figures as $phase => $files)
 <section class="panel mb-6">
-    <div class="panel-head"><h2 class="panel-title">{{ strtoupper($phase) }} figures</h2><span class="text-xs text-slate-400">results/figures/{{ $phase }}</span></div>
+    <div class="panel-head"><h2 class="panel-title">{{ strtoupper($phase) }} figures</h2><span class="text-xs text-slate-500">results/figures/{{ $phase }}</span></div>
     <div class="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">
         @foreach ($files as $f)
             <figure class="overflow-hidden rounded-lg border border-slate-200">

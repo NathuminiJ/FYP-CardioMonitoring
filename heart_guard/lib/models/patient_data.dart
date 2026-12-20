@@ -18,11 +18,11 @@ class SessionUser {
   const SessionUser({required this.id, required this.name, required this.email, required this.role});
 
   factory SessionUser.fromJson(Map<String, dynamic> json) => SessionUser(
-        id: json['id'] as String,
-        name: (json['name'] as String?) ?? '',
-        email: (json['email'] as String?) ?? '',
-        role: (json['role'] as String?) ?? '',
-      );
+    id: json['id'] as String,
+    name: (json['name'] as String?) ?? '',
+    email: (json['email'] as String?) ?? '',
+    role: (json['role'] as String?) ?? '',
+  );
 
   final String id;
   final String name;
@@ -42,12 +42,12 @@ class PatientProfile {
   });
 
   factory PatientProfile.fromJson(Map<String, dynamic> json) => PatientProfile(
-        patientId: json['patient_id'] as String,
-        displayCode: (json['display_code'] as String?) ?? '',
-        monitoringStatus: _str(json['monitoring_status']),
-        dischargeDate: _str(json['discharge_date']),
-        dataSource: _str(json['data_source']),
-      );
+    patientId: json['patient_id'] as String,
+    displayCode: (json['display_code'] as String?) ?? '',
+    monitoringStatus: _str(json['monitoring_status']),
+    dischargeDate: _str(json['discharge_date']),
+    dataSource: _str(json['data_source']),
+  );
 
   final String patientId;
   final String displayCode;
@@ -116,11 +116,11 @@ class DeviceInfo {
   const DeviceInfo({required this.deviceId, this.status, this.battery, this.lastSeenAt});
 
   factory DeviceInfo.fromJson(Map<String, dynamic> json) => DeviceInfo(
-        deviceId: json['device_id'] as String,
-        status: _str(json['status']),
-        battery: _num(json['battery_percent']),
-        lastSeenAt: parseApiTime(json['last_seen_at']),
-      );
+    deviceId: json['device_id'] as String,
+    status: _str(json['status']),
+    battery: _num(json['battery_percent']),
+    lastSeenAt: parseApiTime(json['last_seen_at']),
+  );
 
   final String deviceId;
   final String? status;
@@ -138,18 +138,20 @@ class ModelResult {
     this.status,
     this.labelNote,
     this.shapExplanationId,
+    this.createdAt,
   });
 
   factory ModelResult.fromJson(Map<String, dynamic> json) => ModelResult(
-        predictionId: json['prediction_id'] as String,
-        modelId: _str(json['model_id']),
-        score: _num(json['score']),
-        threshold: _num(json['threshold']),
-        predictedClass: json['predicted_class'] is int ? json['predicted_class'] as int : null,
-        status: _str(json['status']),
-        labelNote: _str(json['label_note']),
-        shapExplanationId: _str(json['shap_explanation_id']),
-      );
+    predictionId: json['prediction_id'] as String,
+    modelId: _str(json['model_id']),
+    score: _num(json['score']),
+    threshold: _num(json['threshold']),
+    predictedClass: json['predicted_class'] is int ? json['predicted_class'] as int : null,
+    status: _str(json['status']),
+    labelNote: _str(json['label_note']),
+    shapExplanationId: _str(json['shap_explanation_id']),
+    createdAt: parseApiTime(json['created_at']),
+  );
 
   final String predictionId;
   final String? modelId;
@@ -159,6 +161,7 @@ class ModelResult {
   final String? status;
   final String? labelNote;
   final String? shapExplanationId;
+  final DateTime? createdAt;
 
   bool? get aboveThreshold => predictedClass == null ? null : predictedClass == 1;
 }
@@ -167,12 +170,12 @@ class MonitoringAlert {
   const MonitoringAlert({required this.id, this.title, this.priority, this.status, this.createdAt});
 
   factory MonitoringAlert.fromJson(Map<String, dynamic> json) => MonitoringAlert(
-        id: (json['alert_id'] ?? json['id']) as String,
-        title: _str(json['title']),
-        priority: _str(json['priority']),
-        status: _str(json['status']),
-        createdAt: parseApiTime(json['created_at']),
-      );
+    id: (json['alert_id'] ?? json['id']) as String,
+    title: _str(json['title']),
+    priority: _str(json['priority']),
+    status: _str(json['status']),
+    createdAt: parseApiTime(json['created_at']),
+  );
 
   final String id;
   final String? title;
@@ -192,15 +195,17 @@ class MonitoringSnapshot {
 
   factory MonitoringSnapshot.fromJson(Map<String, dynamic> json, DateTime fetchedAt) {
     final alerts = json['active_alerts'];
+    final device = json['device'];
+    final model = json['latest_model_result'];
+    // The backend always sends these objects but uses a null id when the patient has
+    // no assigned wearable / no classification yet; treat those as absent.
     return MonitoringSnapshot(
-      device: json['device'] is Map<String, dynamic>
-          ? DeviceInfo.fromJson(json['device'] as Map<String, dynamic>)
-          : null,
+      device: device is Map<String, dynamic> && device['device_id'] is String ? DeviceInfo.fromJson(device) : null,
       latestReading: json['latest_reading'] is Map<String, dynamic>
           ? Reading.fromJson(json['latest_reading'] as Map<String, dynamic>)
           : null,
-      latestModelResult: json['latest_model_result'] is Map<String, dynamic>
-          ? ModelResult.fromJson(json['latest_model_result'] as Map<String, dynamic>)
+      latestModelResult: model is Map<String, dynamic> && model['prediction_id'] is String
+          ? ModelResult.fromJson(model)
           : null,
       activeAlerts: [
         if (alerts is List)
@@ -228,12 +233,12 @@ class PatientNotification {
   });
 
   factory PatientNotification.fromJson(Map<String, dynamic> json) => PatientNotification(
-        id: json['id'] as String,
-        message: (json['message'] as String?) ?? '',
-        isRead: json['is_read'] == true,
-        alertId: _str(json['alert_id']),
-        createdAt: parseApiTime(json['created_at']),
-      );
+    id: json['id'] as String,
+    message: (json['message'] as String?) ?? '',
+    isRead: json['is_read'] == true,
+    alertId: _str(json['alert_id']),
+    createdAt: parseApiTime(json['created_at']),
+  );
 
   final String id;
   final String message;
@@ -275,19 +280,18 @@ const symptomOptions = <String, String>{
 };
 
 String symptomLabel(String code) =>
-    symptomOptions[code] ??
-    code.replaceAll('_', ' ').replaceFirstMapped(RegExp(r'^\w'), (m) => m[0]!.toUpperCase());
+    symptomOptions[code] ?? code.replaceAll('_', ' ').replaceFirstMapped(RegExp(r'^\w'), (m) => m[0]!.toUpperCase());
 
 class SymptomReport {
   const SymptomReport({required this.id, required this.code, this.severity, this.notes, this.reportedAt});
 
   factory SymptomReport.fromJson(Map<String, dynamic> json) => SymptomReport(
-        id: json['id'] as String,
-        code: (json['symptom_code'] as String?) ?? '',
-        severity: SymptomSeverity.fromValue(json['severity']),
-        notes: _str(json['notes']),
-        reportedAt: parseApiTime(json['reported_at']),
-      );
+    id: json['id'] as String,
+    code: (json['symptom_code'] as String?) ?? '',
+    severity: SymptomSeverity.fromValue(json['severity']),
+    notes: _str(json['notes']),
+    reportedAt: parseApiTime(json['reported_at']),
+  );
 
   final String id;
   final String code;
@@ -300,11 +304,11 @@ class WeightRecord {
   const WeightRecord({required this.id, required this.weightKg, this.measuredAt, this.notes});
 
   factory WeightRecord.fromJson(Map<String, dynamic> json) => WeightRecord(
-        id: json['id'] as String,
-        weightKg: _num(json['weight_kg']) ?? 0,
-        measuredAt: parseApiTime(json['measured_at']),
-        notes: _str(json['notes']),
-      );
+    id: json['id'] as String,
+    weightKg: _num(json['weight_kg']) ?? 0,
+    measuredAt: parseApiTime(json['measured_at']),
+    notes: _str(json['notes']),
+  );
 
   final String id;
   final double weightKg;

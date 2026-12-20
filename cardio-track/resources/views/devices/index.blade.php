@@ -19,17 +19,17 @@
                 @php $pid = $d['assigned_patient_id']; $lt = $pid ? ($latest[$pid] ?? null) : null; $sa = $lt['sensor_availability'] ?? null; @endphp
                 <tr>
                     <td><p class="font-mono text-sm text-navy-900">{{ $d['device_id'] }}</p><p class="text-xs text-slate-500">{{ $d['name'] ?? Display::label($d['device_type']) }}</p></td>
-                    <td class="text-xs">@if ($pid && isset($patients[$pid]))<a class="font-medium hover:underline" href="{{ route('patients.show', $pid) }}">{{ Display::patientName($patients[$pid]) }}</a>@else <span class="text-slate-400">Unassigned</span> @endif</td>
+                    <td class="text-xs">@if ($pid && isset($patients[$pid]))<a class="font-medium hover:underline" href="{{ route('patients.show', $pid) }}">{{ Display::patientName($patients[$pid]) }}</a>@else <span class="text-slate-500">Unassigned</span> @endif</td>
                     @php $c = Display::connectivity($d); @endphp
                     <td><x-badge :tone="$c['tone']"><x-icon :name="$c['online'] ? 'wifi' : 'wifi-off'" class="h-3 w-3" /> {{ $c['label'] }}</x-badge></td>
                     <td class="tabular-nums">{{ Display::value($d['battery_percent'], '%') }}</td>
-                    <td class="text-xs">{{ Display::time($d['last_seen_at']) }}<p class="text-slate-400">{{ Display::time($d['last_seen_at'], true) }}</p></td>
+                    <td class="text-xs">{{ Display::time($d['last_seen_at']) }}<p class="text-slate-500">{{ Display::time($d['last_seen_at'], true) }}</p></td>
                     <td class="text-xs">
                         @if (is_array($sa) && $sa)
                             <div class="flex flex-wrap gap-1">@foreach ($sa as $sensor => $ok)<x-badge :tone="$ok ? 'teal' : 'red'">{{ Display::label($sensor) }}</x-badge>@endforeach</div>
-                        @else <span class="text-slate-400">Unavailable</span> @endif
+                        @else <span class="text-slate-500">Unavailable</span> @endif
                     </td>
-                    <td><x-badge :tone="$d['is_simulated'] ? 'violet' : 'teal'">{{ $d['is_simulated'] ? 'Simulated' : 'Physical prototype' }}</x-badge><p class="mt-0.5 text-[11px] text-slate-400">{{ Display::origin($d['data_source']) }}</p></td>
+                    <td><x-badge :tone="$d['is_simulated'] ? 'violet' : 'teal'">{{ $d['is_simulated'] ? 'Simulated' : 'Physical prototype' }}</x-badge><p class="mt-0.5 text-[11px] text-slate-500">{{ Display::origin($d['data_source']) }}</p></td>
                 </tr>
             @endforeach
             </tbody>

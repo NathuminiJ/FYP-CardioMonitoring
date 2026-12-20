@@ -59,8 +59,8 @@
         <tbody class="divide-y divide-slate-100">
         @foreach ($features as $f)
             <tr>
-                <td class="text-xs text-slate-400">{{ $f['rank'] ?? $loop->iteration }}</td>
-                <td><p class="font-medium text-navy-900">{{ $f['description'] ?? $f['feature_name'] }}</p><p class="font-mono text-[11px] text-slate-400">{{ $f['feature_name'] }}</p></td>
+                <td class="text-xs text-slate-500">{{ $f['rank'] ?? $loop->iteration }}</td>
+                <td><p class="font-medium text-navy-900">{{ $f['description'] ?? $f['feature_name'] }}</p><p class="font-mono text-[11px] text-slate-500">{{ $f['feature_name'] }}</p></td>
                 <td class="text-xs" title="{{ $f['lead'] ?? '' }}">{{ ! empty($f['lead']) ? trim(strtok($f['lead'], '(')) : '—' }}</td>
                 <td class="font-mono text-xs tabular-nums">
                     @if (is_numeric($f['value'] ?? null))
