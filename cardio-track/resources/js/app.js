@@ -84,6 +84,15 @@ function connectivity(d) {
         ? { label: `No recent heartbeat · last seen ${relativeLabel(d.last_seen_at)}`, cls: 'text-amber-700 font-medium' }
         : { label: `Connected · heartbeat ${relativeLabel(d.last_seen_at)}`, cls: 'text-teal-700 font-medium' };
 }
+// Mirrors App\Support\Display::freshness(): readings older than 5 minutes are not current.
+const READING_STALE_SECONDS = 300;
+function freshness(iso) {
+    if (!iso) return { label: 'No readings received', cls: 'font-semibold text-slate-500' };
+    const age = (Date.now() - parseTs(iso).getTime()) / 1000;
+    return age > READING_STALE_SECONDS
+        ? { label: `Not current · ${relativeLabel(iso)}`, cls: 'font-semibold text-amber-700' }
+        : { label: `Current · ${relativeLabel(iso)}`, cls: 'font-semibold text-teal-700' };
+}
 const titleCase = (v) => (v ? String(v).charAt(0).toUpperCase() + String(v).slice(1).replaceAll('_', ' ') : 'Unavailable');
 
 /* ---------- System status latency chart (existing) ---------- */
@@ -290,7 +299,7 @@ function initPatientLive(root) {
         setField('battery_percent', fmt(battery, '%'), `${valueCls(battery)} ${battery !== null && battery < 20 ? 'text-amber-600' : ''}`);
         const sq = r.signal_quality ?? null;
         const sqTone = { good: 'text-teal-700', fair: 'text-amber-600', poor: 'text-red-600', unusable: 'text-red-600' }[sq] ?? '';
-        setField('signal_quality', sq ? titleCase(sq) : 'Unavailable', sq ? sqTone : valueCls(null));
+        setField('signal_quality', sq ? titleCase(sq) : 'Unavailable', `font-semibold ${sq ? sqTone : 'text-slate-400'}`);
 
         root.querySelectorAll('[data-sensor]').forEach((el) => {
             const key = el.dataset.sensor;
@@ -307,6 +316,8 @@ function initPatientLive(root) {
         const c = connectivity(d);
         setField('connectivity', c.label, c.cls);
         setField('measured_at', r.measured_at ? `${dateTimeLabel(r.measured_at)} (${relativeLabel(r.measured_at)})` : 'No readings yet');
+        const f = freshness(r.measured_at);
+        setField('freshness', f.label, f.cls);
         setField('data_origin', r.data_origin ? originLabel(r.data_origin) : 'Unavailable');
         setField('fetched_at', `updated ${timeLabel(payload.fetched_at)}`);
 
@@ -331,7 +342,7 @@ function initPatientLive(root) {
             const data = await res.json();
             if (!data.ok) throw new Error(data.error ?? 'Backend error');
             failures = 0;
-            setLiveState(true, 'Live · backend connected');
+            setLiveState(true, 'Connected · polling every ' + pollMs / 1000 + ' s');
             renderMonitoring(data);
         } catch (e) {
             failures += 1;
@@ -359,5 +370,58 @@ document.querySelectorAll('[data-toggle-sidebar]').forEach((btn) => {
         const sidebar = document.getElementById('sidebar');
         sidebar?.classList.toggle('hidden');
         sidebar?.classList.toggle('flex');
+        btn.setAttribute('aria-expanded', sidebar?.classList.contains('flex') ? 'true' : 'false');
     });
 });
+
+/* ---------- Accessible tabs (WAI-ARIA tabs pattern: click, arrow keys, Home/End) ---------- */
+document.querySelectorAll('[data-tabs]').forEach((group) => {
+    const tabs = [...group.querySelectorAll('[role="tab"]')];
+    const select = (tab, focus = false) => {
+        tabs.forEach((t) => {
+            const on = t === tab;
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.tabIndex = on ? 0 : -1;
+            const panel = document.getElementById(t.getAttribute('aria-controls'));
+            if (panel) panel.hidden = !on;
+        });
+        if (focus) tab.focus();
+        if (group.dataset.tabsHash !== undefined) history.replaceState(null, '', `#${tab.id}`);
+    };
+    tabs.forEach((tab, i) => {
+        tab.addEventListener('click', (e) => {
+            e.preventDefault();
+            select(tab);
+        });
+        tab.addEventListener('keydown', (e) => {
+            const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+            if (next === undefined) return;
+            e.preventDefault();
+            select(tabs[(next + tabs.length) % tabs.length], true);
+        });
+    });
+    const fromHash = tabs.find((t) => `#${t.id}` === window.location.hash);
+    select(fromHash ?? tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0]);
+});
+
+/* Links such as "#tab-alerts" elsewhere on the page activate the matching tab. */
+document.querySelectorAll('a[data-open-tab]').forEach((link) => {
+    link.addEventListener('click', () => {
+        const tab = document.getElementById(link.dataset.openTab);
+        if (tab) {
+            tab.click();
+            tab.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+});
+
+// Deep links such as #xai (from the alert centre) open the collapsed research disclosure they target.
+const openHashDisclosure = () => {
+    const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target instanceof HTMLDetailsElement) {
+        target.open = true;
+        target.scrollIntoView({ block: 'start' });
+    }
+};
+openHashDisclosure();
+window.addEventListener('hashchange', openHashDisclosure);

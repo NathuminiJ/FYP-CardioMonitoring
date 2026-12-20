@@ -172,4 +172,51 @@ class ClinicianDashboardTest extends TestCase
         $this->assertStringContainsString('sl__q_dur_ms &lt;= 0.00', $html);
         $this->assertStringNotContainsString('Unavailable ms', $html);
     }
+
+    /** Fakes two patients: one with a high-priority open alert, one with no alerts but no readings. */
+    private function fakeTwoPatients(): void
+    {
+        $quiet = '11111111-1111-1111-1111-111111111111';
+        $urgent = '22222222-2222-2222-2222-222222222222';
+        $page = fn (array $items) => $this->ok(['items' => $items, 'pagination' => ['page' => 1, 'per_page' => 100, 'total' => count($items)]]);
+        Http::fake([
+            $this->api('/patients/'.$quiet.'/monitoring') => $this->ok([
+                'device' => ['device_id' => null], 'latest_reading' => null, 'latest_model_result' => ['prediction_id' => null], 'active_alerts' => [],
+            ]),
+            $this->api('/patients/'.$urgent.'/monitoring') => $this->ok([
+                'device' => ['device_id' => null], 'latest_reading' => null, 'latest_model_result' => ['prediction_id' => null],
+                'active_alerts' => [['alert_id' => 'a1', 'title' => 'Experimental elevated ECG classification score', 'priority' => 'high', 'status' => 'open', 'reason' => 'r', 'category' => 'ecg', 'created_at' => '2026-12-20T08:00:00+00:00']],
+            ]),
+            $this->api('/patients*') => $page([
+                ['patient_id' => $quiet, 'display_code' => 'CMP-Q', 'given_name' => 'Quiet', 'family_name' => 'Patient', 'sex' => 'female', 'monitoring_status' => 'active', 'data_source' => 'synthetic_demo'],
+                ['patient_id' => $urgent, 'display_code' => 'CMP-U', 'given_name' => 'Urgent', 'family_name' => 'Patient', 'sex' => 'male', 'monitoring_status' => 'active', 'data_source' => 'synthetic_demo'],
+            ]),
+            $this->api('/dashboard/summary') => $this->ok(['totals' => []]),
+            $this->api('/*') => $page([]),
+        ]);
+    }
+
+    public function test_overview_review_queue_lists_high_priority_patients_first(): void
+    {
+        $this->fakeTwoPatients();
+
+        $this->withSession($this->signedIn())->get('/')
+            ->assertOk()
+            ->assertSeeInOrder(['data-testid="review-queue"', 'High priority', 'Urgent Patient', 'Monitoring issue', 'Quiet Patient'], false)
+            ->assertSeeText('No readings received');
+    }
+
+    public function test_patient_list_review_filter_hides_patients_without_review_items(): void
+    {
+        $this->fakeTwoPatients();
+
+        $this->withSession($this->signedIn())->get('/patients?review=needs_review')
+            ->assertOk()
+            ->assertSeeText('Urgent Patient')
+            ->assertSeeText('Quiet Patient'); // no readings + no wearable is still a monitoring issue
+
+        $this->withSession($this->signedIn())->get('/patients')
+            ->assertOk()
+            ->assertSeeInOrder(['Quiet Patient', 'Urgent Patient']); // list keeps backend order
+    }
 }

@@ -17,6 +17,12 @@
     @if ($selectionRule)<details class="mt-2"><summary class="cursor-pointer font-medium text-slate-700">Pre-registered model selection rule</summary><p class="mt-1">{{ $selectionRule }}</p></details>@endif
 </div>
 
+<div class="tab-list mb-4 rounded-t-lg bg-white" role="tablist" aria-label="Research results sections" data-tabs data-tabs-hash>
+    <a href="#performance" id="tab-performance" role="tab" aria-controls="performance" aria-selected="true" class="tab">Model performance</a>
+    <a href="#explainability" id="tab-explainability" role="tab" aria-controls="explainability" aria-selected="false" class="tab">Explainability evaluation</a>
+    <a href="#figures" id="tab-figures" role="tab" aria-controls="figures" aria-selected="false" class="tab">Figures ({{ collect($figures)->flatten()->count() }})</a>
+</div>
+<div id="performance" role="tabpanel" aria-labelledby="tab-performance" tabindex="-1">
 @foreach ($groups as $pathway => $rows)
 <section class="panel mb-6 overflow-hidden">
     <div class="panel-head"><h2 class="panel-title">{{ $pathway === 'A_multilead' ? 'Pathway A · 12-lead clinical features' : 'Pathway B · single-lead wearable features' }}</h2><span class="font-mono text-xs text-slate-400">{{ $pathway }}</span></div>
@@ -39,6 +45,8 @@
     </table></div>
 </section>
 @endforeach
+</div>
+<div id="explainability" role="tabpanel" aria-labelledby="tab-explainability" tabindex="-1">
 
 @if (! empty($benchmark['models']))
 <section class="panel mb-6 overflow-hidden">
@@ -55,7 +63,7 @@
         </tbody>
     </table></div>
     @php $note = collect($benchmark['models'])->pluck('notes')->filter()->first(); @endphp
-    @if ($note)<p class="px-5 py-3 text-[11px] text-slate-500">{{ $note }}</p>@endif
+    @if ($note)<p class="px-5 py-3 text-xs text-slate-500">{{ $note }}</p>@endif
 </section>
 @endif
 
@@ -68,19 +76,22 @@
     <section class="panel overflow-hidden">
         <div class="panel-head"><h2 class="panel-title">Explanation fidelity (|reconstructed − model score|)</h2></div>
         <table class="table-base"><thead><tr><th>Model · method</th><th>Cases</th><th>Mean abs. error</th><th>Max abs. error</th></tr></thead><tbody class="divide-y divide-slate-100">
-            @foreach ($fidSummary as $k => $s)<tr><td class="font-mono text-[11px]">{{ str_replace('|', ' · ', $k) }}</td><td>{{ $s['n'] }}</td><td class="tabular-nums">{{ sprintf('%.2e', $s['mean']) }}</td><td class="tabular-nums">{{ sprintf('%.2e', $s['max']) }}</td></tr>@endforeach
+            @foreach ($fidSummary as $k => $s)<tr><td class="font-mono text-xs">{{ str_replace('|', ' · ', $k) }}</td><td>{{ $s['n'] }}</td><td class="tabular-nums">{{ sprintf('%.2e', $s['mean']) }}</td><td class="tabular-nums">{{ sprintf('%.2e', $s['max']) }}</td></tr>@endforeach
         </tbody></table>
-        <p class="px-5 py-3 text-[11px] text-slate-500">Aggregated here from results/metrics/phase5/explanation_fidelity.csv (computed in Phase 5, in uncalibrated probability space).</p>
+        <p class="px-5 py-3 text-xs text-slate-500">Aggregated here from results/metrics/phase5/explanation_fidelity.csv (computed in Phase 5, in uncalibrated probability space).</p>
     </section>
     <section class="panel overflow-hidden">
         <div class="panel-head"><h2 class="panel-title">SHAP–LIME agreement (mean Jaccard of top-k features)</h2></div>
         <table class="table-base"><thead><tr><th>Model · k</th><th>Cases</th><th>Mean Jaccard</th></tr></thead><tbody class="divide-y divide-slate-100">
-            @foreach ($agrSummary as $k => $s)<tr><td class="font-mono text-[11px]">{{ str_replace('|', ' · ', $k) }}</td><td>{{ $s['n'] }}</td><td class="tabular-nums">{{ number_format($s['jaccard'], 3) }}</td></tr>@endforeach
+            @foreach ($agrSummary as $k => $s)<tr><td class="font-mono text-xs">{{ str_replace('|', ' · ', $k) }}</td><td>{{ $s['n'] }}</td><td class="tabular-nums">{{ number_format($s['jaccard'], 3) }}</td></tr>@endforeach
         </tbody></table>
-        <p class="px-5 py-3 text-[11px] text-slate-500">Low agreement indicates SHAP and LIME highlight different features; LIME is a local surrogate approximation.</p>
+        <p class="px-5 py-3 text-xs text-slate-500">Low agreement indicates SHAP and LIME highlight different features; LIME is a local surrogate approximation.</p>
     </section>
 </div>
 @endif
+@if (empty($benchmark['models']) && empty($fidelity))<x-empty icon="sparkles" title="No explainability evaluation files found" />@endif
+</div>
+<div id="figures" role="tabpanel" aria-labelledby="tab-figures" tabindex="-1">
 
 @foreach ($figures as $phase => $files)
 <section class="panel mb-6">
@@ -89,11 +100,12 @@
         @foreach ($files as $f)
             <figure class="overflow-hidden rounded-lg border border-slate-200">
                 <a href="{{ route('research.figure', [$phase, $f]) }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ route('research.figure', [$phase, $f]) }}" alt="{{ str_replace(['_', '.png'], [' ', ''], $f) }}" class="h-48 w-full bg-white object-contain"></a>
-                <figcaption class="border-t border-slate-100 px-3 py-1.5 font-mono text-[11px] text-slate-500">{{ $f }}</figcaption>
+                <figcaption class="border-t border-slate-100 px-3 py-1.5 font-mono text-xs text-slate-500">{{ $f }}</figcaption>
             </figure>
         @endforeach
     </div>
 </section>
 @endforeach
+</div>
 @endif
 @endsection

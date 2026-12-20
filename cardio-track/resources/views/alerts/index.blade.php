@@ -7,9 +7,9 @@
 
 @section('content')
 <x-backend-error :message="$error" />
-<div class="mb-4 flex flex-wrap gap-1.5" role="tablist" aria-label="Alert status filter">
+<div class="mb-4 flex flex-wrap gap-1.5" aria-label="Alert status filter" role="navigation">
     @foreach ([null => 'All', 'open' => 'Open', 'acknowledged' => 'Acknowledged', 'resolved' => 'Resolved'] as $v => $l)
-        <a href="{{ route('alerts.index', array_filter(['status' => $v ?: null])) }}" role="tab" aria-selected="{{ $status === ($v ?: null) ? 'true' : 'false' }}"
+        <a href="{{ route('alerts.index', array_filter(['status' => $v ?: null])) }}" @if ($status === ($v ?: null)) aria-current="page" @endif
            @class(['rounded-lg px-3 py-1.5 text-sm font-medium', 'bg-navy-900 text-white' => $status === ($v ?: null), 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50' => $status !== ($v ?: null)])>{{ $l }}</a>
     @endforeach
 </div>
@@ -30,7 +30,7 @@
                     </td>
                     <td class="text-xs">@if (isset($patients[$a['patient_id']]))<a class="hover:underline" href="{{ route('patients.show', $a['patient_id']) }}">{{ Display::patientName($patients[$a['patient_id']]) }}</a>@else — @endif</td>
                     <td><x-badge :tone="Display::priorityTone($a['priority'])">{{ ucfirst($a['priority']) }}</x-badge></td>
-                    <td><x-badge :tone="$a['status'] === 'open' ? 'red' : ($a['status'] === 'acknowledged' ? 'amber' : 'slate')">{{ ucfirst($a['status']) }}</x-badge></td>
+                    <td><x-badge :tone="Display::alertStatusTone($a['status'])">{{ ucfirst($a['status']) }}</x-badge></td>
                     <td class="text-xs text-slate-500">{{ Display::time($a['created_at'], true) }}</td>
                 </tr>
             @endforeach
@@ -48,6 +48,20 @@
                 <div><h2 class="panel-title">{{ $selected['title'] }}</h2><p class="text-xs text-slate-500">{{ Display::patientName($patients[$selected['patient_id']] ?? null) }} · {{ Display::time($selected['created_at']) }}</p></div>
                 <div class="flex gap-1"><x-badge :tone="Display::priorityTone($selected['priority'])">{{ ucfirst($selected['priority']) }}</x-badge><x-badge>{{ ucfirst($selected['status']) }}</x-badge></div>
             </div>
+            @php
+                $steps = ['open' => 'Raised', 'acknowledged' => 'Acknowledged', 'resolved' => 'Resolved'];
+                $reached = ['open' => 0, 'acknowledged' => 1, 'resolved' => 2][$selected['status']] ?? 0;
+                $autoResolvable = in_array($selected['category'], ['device_connectivity', 'device_maintenance', 'insufficient_ecg_signal_quality', 'missing_physiological_data', 'sensor_disconnection', 'stale_monitoring_data'], true);
+            @endphp
+            <ol class="flex items-center gap-2 border-b border-slate-100 px-5 py-3 text-xs" aria-label="Alert workflow progress" data-testid="alert-workflow">
+                @foreach (array_values($steps) as $i => $step)
+                    <li class="flex items-center gap-2" @if ($i === $reached) aria-current="step" @endif>
+                        <span @class(['inline-flex h-6 w-6 items-center justify-center rounded-full font-semibold', 'bg-teal-600 text-white' => $i <= $reached, 'bg-slate-100 text-slate-500' => $i > $reached])>{{ $i < $reached ? '✓' : $i + 1 }}</span>
+                        <span @class(['font-medium', 'text-navy-900' => $i <= $reached, 'text-slate-500' => $i > $reached])>{{ $step }}</span>
+                        @if ($i < 2)<span class="h-px w-6 bg-slate-300" aria-hidden="true"></span>@endif
+                    </li>
+                @endforeach
+            </ol>
             <div class="space-y-4 p-5 text-sm">
                 <div>
                     <p class="label">Contextual reason</p>
@@ -80,7 +94,7 @@
                     <p class="label">Model evidence</p>
                     <p class="text-xs text-slate-600">Prediction <span class="font-mono">{{ $ev['prediction_id'] }}</span>@if (! empty($ev['explanation_id'])) · SHAP explanation <span class="font-mono">{{ $ev['explanation_id'] }}</span>@endif</p>
                     <a href="{{ route('patients.show', $selected['patient_id']) }}#xai" class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:underline">View classification and SHAP contributions <x-icon name="arrow-right" class="h-3.5 w-3.5" /></a>
-                    @if (! empty($d['separation']['model_explanation']))<p class="mt-1 text-[11px] text-slate-500">{{ $d['separation']['model_explanation'] }} Contextual reasons are separate.</p>@endif
+                    @if (! empty($d['separation']['model_explanation']))<p class="mt-1 text-xs text-slate-500">{{ $d['separation']['model_explanation'] }} Contextual reasons are separate.</p>@endif
                 </div>
                 @endif
 
@@ -91,12 +105,19 @@
                             <button class="btn btn-secondary w-full"><x-icon name="check" class="h-4 w-4" /> Acknowledge alert</button>
                         </form>
                     @endif
+                    <p class="rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-600" data-testid="resolution-policy">
+                        @if ($autoResolvable)
+                            Monitoring-condition alert: the contextual engine closes it automatically once the condition is no longer observed. A clinician can also resolve it manually with a note.
+                        @else
+                            This alert is <span class="font-semibold">never closed automatically</span> — it stays open until a clinician reviews it and records a manual resolution note (ECG classification and symptom alerts).
+                        @endif
+                    </p>
                     <form method="POST" action="{{ route('alerts.resolve', $selected['id']) }}" class="space-y-2">@csrf
                         <label for="notes" class="label">Resolution notes (required)</label>
                         <textarea id="notes" name="notes" rows="3" required minlength="3" maxlength="1000" class="input" placeholder="e.g. ECG reviewed; patient contacted; no further action in this research demo.">{{ old('notes') }}</textarea>
                         @error('notes')<p class="text-xs text-red-600">{{ $message }}</p>@enderror
                         <button class="btn btn-primary w-full">Resolve manually</button>
-                        <p class="text-[11px] text-slate-500">Resolution records a reviewer decision. It does not imply clinical recovery.</p>
+                        <p class="text-xs text-slate-500">Resolution records a reviewer decision. It does not imply clinical recovery.</p>
                     </form>
                 </div>
                 @endif
@@ -108,7 +129,8 @@
                             @foreach ($history['transitions'] as $t)
                                 <li class="text-xs"><span class="absolute -left-1.5 mt-1 h-3 w-3 rounded-full border-2 border-white bg-teal-500"></span>
                                     <p class="font-medium text-navy-900">{{ Display::label($t['action'] ?? null) }}</p>
-                                    <p class="text-slate-500">{{ Display::time($t['at'] ?? null) }}@if (! empty($t['previous_status'])) · from {{ $t['previous_status'] }}@endif</p>
+                                    <p class="text-slate-500">{{ Display::time($t['at'] ?? null) }}@if (! empty($t['previous_status'])) · from {{ $t['previous_status'] }}@endif · {{ ! empty($t['actor_user_id']) ? 'by clinician account' : 'by monitoring engine' }}</p>
+                                    @if (! empty($t['note']))<p class="text-slate-600">“{{ $t['note'] }}”</p>@endif
                                 </li>
                             @endforeach
                         </ol>

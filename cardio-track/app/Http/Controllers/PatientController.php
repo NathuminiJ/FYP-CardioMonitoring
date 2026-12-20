@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\CardioMonSession;
+use App\Support\Display;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,9 +20,19 @@ class PatientController extends Controller
         ]);
         $result = $this->api->get('/patients', $filters + ['per_page' => 100]);
         $devices = collect($this->api->get('/devices')->items())->groupBy('assigned_patient_id');
+        $review = $request->string('review')->toString();
+        $rows = collect($result->items())->map(function ($p) {
+            $monitoring = $this->api->get('/patients/'.$p['patient_id'].'/monitoring')->data ?: null;
+
+            return $p + ['_monitoring' => $monitoring, '_triage' => Display::triage($monitoring)];
+        });
+        if ($review === 'needs_review') {
+            $rows = $rows->filter(fn ($p) => $p['_triage']['rank'] <= 2);
+        }
 
         return view('patients.index', [
-            'patients' => $result->items(),
+            'patients' => $rows->values()->all(),
+            'review' => $review,
             'devicesByPatient' => $devices,
             'filters' => $filters,
             'error' => $result->ok ? null : $result->error,

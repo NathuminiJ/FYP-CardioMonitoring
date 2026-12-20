@@ -9,14 +9,15 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-screen bg-slate-100/70 text-slate-900 antialiased">
+        <a href="#main-content" class="skip-link">Skip to main content</a>
         @php
             $nav = [
-                ['overview', 'Overview', 'grid', 'overview'],
+                ['overview', 'Review dashboard', 'grid', 'overview'],
                 ['patients.index', 'Patients', 'users', 'patients.*'],
                 ['alerts.index', 'Alerts', 'bell', 'alerts.*'],
                 ['explainability', 'AI & explanations', 'sparkles', 'explainability'],
                 ['devices.index', 'Devices', 'cpu', 'devices.*'],
-                ['research', 'Research results', 'flask', 'research'],
+                ['research', 'Research analytics', 'flask', 'research'],
             ];
         @endphp
         <div class="lg:flex">
@@ -25,7 +26,7 @@
                     <span class="rounded-lg bg-teal-500 p-1.5 text-white"><x-icon name="pulse" class="h-5 w-5" /></span>
                     <div>
                         <p class="text-base font-semibold text-white">Cardio Track</p>
-                        <p class="text-[11px] text-navy-300">Clinician monitoring console</p>
+                        <p class="text-xs text-navy-300">Clinician monitoring console</p>
                     </div>
                 </div>
                 <nav class="flex-1 space-y-1 px-3 py-2" aria-label="Main">
@@ -35,14 +36,14 @@
                         </a>
                     @endforeach
                 </nav>
-                <div class="mx-3 mb-3 rounded-lg border border-navy-700 bg-navy-950/40 p-3 text-[11px] leading-relaxed text-navy-300">
+                <div class="mx-3 mb-3 rounded-lg border border-navy-700 bg-navy-950/40 p-3 text-xs leading-relaxed text-navy-300">
                     <p class="mb-1 font-semibold text-amber-300">Research prototype</p>
                     Experimental PTB-XL MI-pattern classification. Not a diagnosis and not a clinically validated prediction of deterioration.
                 </div>
                 <div class="flex items-center justify-between gap-2 border-t border-navy-800 px-4 py-3">
                     <div class="min-w-0">
                         <p class="truncate text-sm font-medium text-white">{{ $currentUser['name'] ?? 'Signed in' }}</p>
-                        <p class="truncate text-[11px] text-navy-300">{{ ucfirst($currentUser['role'] ?? '') }} · {{ $currentUser['email'] ?? '' }}</p>
+                        <p class="truncate text-xs text-navy-300">{{ ucfirst($currentUser['role'] ?? '') }} · {{ $currentUser['email'] ?? '' }}</p>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">@csrf
                         <button type="submit" class="rounded-md p-2 text-navy-300 hover:bg-navy-800 hover:text-white" title="Sign out" aria-label="Sign out"><x-icon name="logout" class="h-4 w-4" /></button>
@@ -54,7 +55,7 @@
                 <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
                     <div class="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
                         <div class="flex min-w-0 items-center gap-3">
-                            <button type="button" class="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 lg:hidden" data-toggle-sidebar aria-label="Open navigation"><x-icon name="menu" /></button>
+                            <button type="button" class="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden" data-toggle-sidebar aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><x-icon name="menu" /></button>
                             <div class="min-w-0">
                                 <h1 class="truncate text-lg font-semibold text-navy-900">@yield('heading', 'Overview')</h1>
                                 @hasSection('subheading')<p class="truncate text-xs text-slate-500">@yield('subheading')</p>@endif
@@ -62,15 +63,15 @@
                         </div>
                         <div class="flex items-center gap-2">
                             @yield('actions')
-                            <span class="hidden rounded-md bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200 ring-inset sm:inline">Not for clinical use</span>
+                            <span class="hidden rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-900 ring-1 ring-amber-200 ring-inset sm:inline" title="Experimental research prototype. Not a diagnosis.">Research prototype · not for clinical use</span>
                         </div>
                     </div>
                 </header>
-                <main class="px-4 py-6 sm:px-6">
+                <main id="main-content" tabindex="-1" class="px-4 py-6 focus:outline-none sm:px-6">
                     <x-flash />
                     @yield('content')
                 </main>
-                <footer class="px-6 pb-6 text-[11px] text-slate-500">
+                <footer class="px-6 pb-6 text-xs text-slate-500">
                     Cardio Track · FYP research prototype (CB012526) · Data shown is retrieved live from the CardioMonitoring backend API ·
                     <a class="underline hover:text-slate-700" href="{{ route('system.status') }}">System status</a>
                 </footer>
